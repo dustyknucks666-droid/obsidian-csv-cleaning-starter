@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standardize CSV dates to YYYY-MM-DD (ambiguous columns flagged) | DataProof Lite</title>
+<meta name="description" content="Convert unambiguous CSV or TSV dates to ISO YYYY-MM-DD in your browser while leaving ambiguous day/month columns untouched and flagged for review. No upload, free up to 200 rows.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://obsidianventuresystems.tech/fix-csv-dates/">
+<style>
+:root {
+  color-scheme: light;
+  --ink: #15221f;
+  --muted: #53635f;
+  --paper: #f5f7f4;
+  --card: #ffffff;
+  --accent: #176b58;
+  --accent-dark: #104b40;
+  --line: #d7e0da;
+  --warn: #8a4b08;
+  --warn-bg: #fdf3e4;
+  --ok-bg: #eaf4ef;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.6; }
+.wrap { width: min(100% - 2rem, 68rem); margin: 0 auto; }
+header.hero { padding: clamp(1.5rem, 5vw, 3rem) 0 1rem; }
+h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 .5rem; color: var(--accent-dark); }
+h2 { font-size: clamp(1.2rem, 3vw, 1.5rem); margin: 2.2rem 0 .6rem; line-height: 1.2; }
+h3 { font-size: 1.05rem; margin: 1.2rem 0 .4rem; }
+p, li { max-width: 72ch; }
+.lede { font-size: 1.08rem; color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: .9rem; padding: clamp(1rem, 3vw, 1.5rem); margin: 1rem 0; }
+.privacy { background: var(--ok-bg); border-color: #bcd8ca; font-weight: 600; }
+.drop { border: 2px dashed #9db8ab; border-radius: .9rem; padding: 1.6rem 1rem; text-align: center; background: #fbfdfb; }
+.drop.over { border-color: var(--accent); background: var(--ok-bg); }
+.drop input[type=file] { margin-top: .6rem; }
+button, .button { font: inherit; }
+.button, button.primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 2.8rem; padding: .7rem 1.1rem; border-radius: .6rem; border: 1px solid transparent;
+  background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+button.primary:hover, .button:hover { background: var(--accent-dark); }
+button.secondary { background: #fff; color: var(--accent-dark); border-color: var(--accent); }
+button:disabled { background: #c9d4cf; border-color: #c9d4cf; color: #55635e; cursor: not-allowed; }
+button:focus-visible, .button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #d58c18; outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin-top: .9rem; }
+.muted { color: var(--muted); }
+.small { font-size: .9rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .7rem; margin: 1rem 0; }
+.stat { background: #f8faf9; border: 1px solid var(--line); border-radius: .6rem; padding: .7rem .8rem; }
+.stat b { display: block; font-size: 1.3rem; color: var(--accent-dark); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: .6rem; margin: .6rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: .86rem; }
+th, td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: .35rem .5rem; text-align: left; vertical-align: top; white-space: nowrap; }
+th { background: #edf3ef; position: sticky; top: 0; }
+td.wrapcell { white-space: normal; min-width: 14rem; }
+tr.changed td { background: #fff8e8; }
+code, .hash { font-family: ui-monospace, Consolas, monospace; font-size: .82rem; overflow-wrap: anywhere; }
+.hash { background: #f3f6f4; border: 1px solid var(--line); border-radius: .4rem; padding: .35rem .5rem; display: block; }
+.notice { border-left: 4px solid var(--warn); background: var(--warn-bg); padding: .8rem 1rem; border-radius: .4rem; margin: 1rem 0; }
+.gate { background: #fdf6ec; border: 1px solid #ecd4ae; border-radius: .7rem; padding: 1rem; margin: 1rem 0; }
+.gate h3 { margin-top: 0; }
+.paid { background: #eef4f1; border: 1px solid #bcd8ca; border-radius: .7rem; padding: 1rem; margin: 1rem 0; }
+table.prices td, table.prices th { white-space: normal; }
+footer { padding: 2rem 0 3rem; color: var(--muted); font-size: .88rem; }
+ul.tight li { margin: .25rem 0; }
+.badge { display: inline-block; font-size: .78rem; font-weight: 700; padding: .1rem .45rem; border-radius: 999px; background: #e3efe9; color: var(--accent-dark); }
+@media (max-width: 40rem) { .row { align-items: stretch; } .row > * { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <p class="badge">Free tool - no account - no upload</p>
+  <h1>Standardize CSV dates to YYYY-MM-DD (ambiguous columns flagged)</h1>
+  <p class="lede">Convert clear dates like 2026/04/11, Apr 5, 2026 and 05/13/2026 to YYYY-MM-DD in your browser. If a column holds an ambiguous date like 04/05/2026, the whole column is left untouched and flagged instead of guessed.</p>
+</header>
+
+<div class="card privacy" role="note">
+  <p style="margin:0">Your file never leaves this browser. This page has no server, no upload and no tracking: the cleaning runs in the page itself. Close the tab and the data is gone.</p>
+</div>
+
+<section class="card" aria-labelledby="tool-heading">
+  <h2 id="tool-heading" style="margin-top:0">Clean your file</h2>
+  <div id="drop" class="drop">
+    <p style="margin:.2rem 0"><strong>Drop a .csv or .tsv here</strong>, or choose a file.</p>
+    <input id="file" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values">
+    <p class="small muted" style="margin:.6rem 0 0">CSV or TSV only. Excel workbooks (.xlsx) are not accepted - export to CSV first.</p>
+  </div>
+  <div class="row">
+    <button id="sample" type="button" class="secondary">Try a sample file</button>
+    <label class="small" style="display:flex;gap:.4rem;align-items:center">
+      <input id="importready" type="checkbox">
+      My file is going into QuickBooks or Xero
+    </label>
+  </div>
+  <p id="status" class="small muted" role="status" aria-live="polite" style="margin:.8rem 0 0">No file loaded yet.</p>
+</section>
+
+<section id="results" hidden aria-labelledby="results-heading">
+  <h2 id="results-heading">Result</h2>
+  <div class="grid" id="stats"></div>
+
+  <div class="card">
+    <h3 style="margin-top:0">SHA-256 fingerprints</h3>
+    <p class="small muted" style="margin:.2rem 0 .5rem">Anyone can recompute these from the two files. If the output is edited, the hash changes.</p>
+    <p class="small" style="margin:.4rem 0 .2rem"><strong>Input</strong></p>
+    <code class="hash" id="hash-in">-</code>
+    <p class="small" style="margin:.6rem 0 .2rem"><strong>Cleaned output</strong></p>
+    <code class="hash" id="hash-out">-</code>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Before and after</h3>
+    <p class="small muted" style="margin:.2rem 0 .5rem">First rows only. Highlighted cells changed.</p>
+    <p class="small"><strong>Before</strong></p>
+    <div class="table-wrap" id="preview-before"></div>
+    <p class="small"><strong>After</strong></p>
+    <div class="table-wrap" id="preview-after"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Change log</h3>
+    <p class="small muted" id="changes-note" style="margin:.2rem 0 .5rem"></p>
+    <div class="table-wrap" id="changes-table"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Exceptions - values to check before you rely on the file</h3>
+    <p class="small muted" id="exceptions-note" style="margin:.2rem 0 .5rem"></p>
+    <div class="table-wrap" id="exceptions-table"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Download</h3>
+    <div id="download-area"></div>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="paid-heading">
+  <h2 id="paid-heading" style="margin-top:0">When the free tool is not enough</h2>
+  <p>The free page handles files up to <strong>200 rows</strong>. Above that, or when your file is going into QuickBooks or Xero, the same work is done as a paid, verified job: you send the file, and you get the cleaned CSV, change log, exception sheet, summary and a verification report that reconciles the output with your input.</p>
+  <p class="small muted">This page does not promise QuickBooks or Xero import compatibility. That depends on the target system and is agreed before the job starts.</p>
+  <table class="prices">
+    <thead><tr><th scope="col">Package</th><th scope="col">Price</th><th scope="col">Rows</th><th scope="col">Delivery</th><th scope="col">Revisions</th></tr></thead>
+    <tbody>
+      <tr><td>Basic</td><td>US$20</td><td>up to 100</td><td>3 days</td><td>1</td></tr>
+      <tr><td>Standard</td><td>US$100</td><td>up to 2,000</td><td>3 days</td><td>2</td></tr>
+      <tr><td>Premium</td><td>US$200</td><td>up to 10,000</td><td>7 days</td><td>3</td></tr>
+    </tbody>
+  </table>
+  <p class="row"><a class="button" id="gig-link" href="https://www.fiverr.com/dustinrebellato/clean-standardise-and-flag-your-spreadsheet-with-a-verified-report">Open the verified DataProof service on Fiverr</a></p>
+  <p class="small muted">Prices are the published Fiverr package prices. Payment and delivery stay on Fiverr.</p>
+</section>
+
+<section aria-labelledby="how-heading">
+  <h2 id="how-heading">How it works</h2>
+  <ol class="tight">
+    <li><strong>Drop the file.</strong> It is read in this browser tab, not uploaded anywhere.</li>
+    <li><strong>The rules run.</strong> Spaces are trimmed; dates that can only be read one way become YYYY-MM-DD; identifier columns keep their exact text; duplicate rows are flagged; cells a spreadsheet would run as a formula are made safe.</li>
+    <li><strong>You see the evidence.</strong> A before/after preview, every change with its original value, every exception, and SHA-256 hashes of input and output.</li>
+    <li><strong>You download.</strong> Up to 200 rows free. Larger files go to the verified Fiverr service.</li>
+  </ol>
+
+  <h2>Clean messy CSV online, without uploading it</h2>
+  <p>Most "CSV cleaner" sites ask you to upload the file to their server. This one does not: the cleaning code runs in the page. That matters when the file holds customer names, emails or account numbers.</p>
+
+  <h2>Fix dates in a CSV - without guessing</h2>
+  <p>Dates like <code>2026-04-10</code>, <code>2026/04/10</code>, <code>Apr 10, 2026</code> or <code>10-Apr-2026</code> are unambiguous and become <code>2026-04-10</code>. A date like <code>04/05/2026</code> can be two different days; the whole column is left unchanged and flagged once, so you confirm the order instead of discovering the error later.</p>
+
+  <h2>Find duplicate rows in a CSV - without deleting them</h2>
+  <p>An exact duplicate row is flagged with the row it repeats. Nothing is deleted or merged, because only you can decide which copy is right. The same applies to two rows that share an identifier but disagree elsewhere: both are flagged.</p>
+
+  <h2>Leading zeros and ID columns stay intact</h2>
+  <p>Columns named like <code>id</code>, <code>code</code>, <code>sku</code>, <code>zip</code>, <code>account</code> or <code>phone</code> are kept as text, exactly as supplied. <code>007</code> stays <code>007</code>.</p>
+
+  <h2>Formula injection is neutralised</h2>
+  <p>A cell that starts with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> and is not a number is written with a leading apostrophe, so a spreadsheet shows the text instead of running it. The original value is kept in the change log. A plain negative number such as <code>-5</code> is left alone.</p>
+
+  <h2>What this page does not do</h2>
+  <ul class="tight">
+    <li>It does not convert numbers, currencies or percentages; numeric-looking columns are preserved and flagged.</li>
+    <li>It does not open Excel workbooks, merged cells or multi-sheet files.</li>
+    <li>It does not merge duplicates, fill blanks or make accounting decisions.</li>
+    <li>It does not send, store or publish your data.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="faq-heading">
+  <h2 id="faq-heading">Common questions</h2>
+  <h3>Which date formats are converted to YYYY-MM-DD?</h3>
+  <p>Dates in recognized date columns whose day and month can only be read one way - such as 2026/04/10, Apr 10, 2026, 10-Apr-2026 or 05/13/2026 (where 13 can only be the day) - are standardized to ISO YYYY-MM-DD and recorded in the change log.</p>
+  <h3>What happens when a CSV column has a date like 04/05/2026?</h3>
+  <p>Because 04/05/2026 could mean April 5 or May 4, guessing can corrupt an entire column or leave mixed formats. When any cell in a date column is ambiguous, the whole column is left unchanged and flagged once in the exceptions list.</p>
+  <h3>Will cleaning my CSV strip leading zeros from IDs or ZIP codes?</h3>
+  <p>No. Identifier columns such as id, code, sku, zip, account and phone are preserved as exact text (007 stays 007), and everything runs locally in your browser up to 200 rows free.</p>
+</section>
+
+<footer>
+  <p>DataProof Lite runs the same cleaning rules as the paid DataProof service, ported from the same engine and tested against it on three sample files with identical output, change log and exceptions. Sample data on this page is invented. No customer file is shown.</p>
+</footer>
+</div>
+
+<script type="module">
+// OBSIDIAN DataProof Lite - core cleaning logic.
+//
+// A faithful port of the safe subset of the DataProof engine's normalizer and
+// cleaner stages, written to run unchanged in a browser page and in node.
+// No DOM, no network, no dependencies. Parity with the engine is measured by
+// test-lite.mjs against the engine's own output on three sample files.
+//
+// Supported subset, and nothing else:
+//   - whitespace trimmed (collapsed) in text columns; header trimmed;
+//   - unambiguous dates -> YYYY-MM-DD; an ambiguous day/month order freezes the
+//     whole column and is flagged once, never guessed;
+//   - identifier columns (id/code/sku/zip/account/phone/email...) kept as text,
+//     so leading zeros and exact values survive;
+//   - exact duplicate rows flagged, never deleted;
+//   - cells starting with = + - @ (or tab/CR) that are not numbers made safe
+//     with a leading apostrophe in the human file, and logged;
+//   - North American phone formatting where the number is unambiguous.
+// Numeric conversion, workbook handling and any judgement call are OUTSIDE
+// this subset: numeric-looking columns are preserved and flagged.
+//
+// The engine's own rule is kept: nothing is deleted or merged, and nothing
+// uncertain is changed.
+
+const VERSION = "1.0.0";
+
+// ---------------------------------------------------------------- helpers ---
+
+const NULLISH_NORMALIZER = new Set(["n/a", "na", "none", "null", "nil", "-", "--", "?", "unknown", "tbd"]);
+const NULLISH_ENGINE = new Set(["", "n/a", "na", "null", "none", "-", "--"]);
+const NAME_HEADERS = new Set(["name", "firstname", "lastname", "fullname", "givenname", "surname",
+  "customername", "vendorname", "companyname", "contactname"]);
+const FORMULA_LEADERS = new Set(["=", "+", "-", "@", "\t", "\r"]);
+const MONEY = /^\s*-?\s*[$€£]?\s*(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\s*%?\s*$/;
+const PHONE_HEADER = /phone|tel|mobile|cell|fax/i;
+const KEY_NAME = /(^|[_ ])(id|email|e-mail|code)$|(^|[_ ])(id|email)/;
+const IDENTIFIER_NAME = /(^|[_ ])(id|identifier|code|sku|barcode|phone|zip|postcode|postal|account)([_ ]|$)/;
+
+const MONTHS = {};
+["january", "february", "march", "april", "may", "june", "july", "august",
+  "september", "october", "november", "december"].forEach((name, i) => {
+  MONTHS[name] = i + 1;
+  MONTHS[name.slice(0, 3)] = i + 1;
+});
+MONTHS["sept"] = 9;
+
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const YMD_SLASH = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/;
+const NUMERIC_DATE = /^(\d{1,2})([/-])(\d{1,2})\2(\d{4})$/;
+const MDY_NAMED = /^([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})$/;
+const DMY_NAMED = /^(\d{1,2})[\s-]+([A-Za-z]{3,9})\.?[\s-]+(\d{4})$/;
+const PHONE = /^(?:\+?1[\s.-]*)?(?:\((\d{3})\)|(\d{3}))[\s.-]*(\d{3})[\s.-]*(\d{4})$/;
+const SLASH_DATE = /^\s*\d{1,2}[-/]\d{1,2}[-/]\d{2,4}\s*$/;
+const SLASH_DATE_PARTS = /^\s*(\d{1,2})\s*[-/]\s*(\d{1,2})\s*[-/]\s*(\d{2,4})\s*$/;
+const MONTH_NAME_DATE = /^\s*\d{1,2}[ -][A-Za-z]{3,9}[ -]\d{2,4}\s*$/;
+const DATE_SHAPED = /^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}$/;
+
+function collapse(text) {
+  return String(text == null ? "" : text).replace(/\u00a0/g, " ").replace(/[ \t]+/g, " ").trim();
+}
+
+function validDate(y, m, d) {
+  if (!(y >= 1 && y <= 9999) || !(m >= 1 && m <= 12) || d < 1) return null;
+  const days = [31, (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? 29 : 28,
+    31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (d > days[m - 1]) return null;
+  return String(y).padStart(4, "0") + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+}
+
+// ------------------------------------------------------------ table parse ---
+
+function detectDelimiter(text) {
+  const firstLine = String(text).split(/\r?\n/)[0] || "";
+  const counts = { ",": 0, ";": 0, "\t": 0, "|": 0 };
+  let inQuotes = false;
+  for (const ch of firstLine) {
+    if (ch === '"') inQuotes = !inQuotes;
+    else if (!inQuotes && Object.prototype.hasOwnProperty.call(counts, ch)) counts[ch] += 1;
+  }
+  let best = ",";
+  let bestCount = 0;
+  for (const d of [",", ";", "\t", "|"]) {
+    if (counts[d] > bestCount) { best = d; bestCount = counts[d]; }
+  }
+  return bestCount > 0 ? best : ",";
+}
+
+// RFC 4180-style reader: quotes, doubled quotes, embedded newlines.
+function parseDelimited(text, delimiter) {
+  const out = [];
+  let row = [];
+  let cell = "";
+  let inQuotes = false;
+  const src = String(text);
+  for (let i = 0; i < src.length; i += 1) {
+    const ch = src[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') { cell += '"'; i += 1; } else { inQuotes = false; }
+      } else {
+        cell += ch;
+      }
+      continue;
+    }
+    if (ch === '"') { inQuotes = true; continue; }
+    if (ch === delimiter) { row.push(cell); cell = ""; continue; }
+    if (ch === "\r") {
+      if (src[i + 1] === "\n") i += 1;
+      row.push(cell); out.push(row); row = []; cell = "";
+      continue;
+    }
+    if (ch === "\n") { row.push(cell); out.push(row); row = []; cell = ""; continue; }
+    cell += ch;
+  }
+  if (cell !== "" || row.length) { row.push(cell); out.push(row); }
+  return out;
+}
+
+// -------------------------------------------------------------- formulas ----
+
+function isFormulaLike(value) {
+  const text = String(value == null ? "" : value).trim();
+  if (!text) return false;
+  if (!FORMULA_LEADERS.has(text[0])) return false;
+  if (MONEY.test(text)) return false;
+  if ([...text].every((ch) => FORMULA_LEADERS.has(ch) || /\s/.test(ch))) return false;
+  return true;
+}
+
+function guardFormula(value) {
+  const text = String(value == null ? "" : value).trim();
+  if (!isFormulaLike(text)) return { safe: text, guarded: false };
+  return { safe: "'" + text, guarded: true };
+}
+
+// ----------------------------------------------------------------- phone ----
+
+function normalizePhone(value) {
+  const text = collapse(value);
+  if (!text || NULLISH_NORMALIZER.has(text.toLowerCase())) return { value: null, reason: null };
+  if (/\b(ext|extension|x)\b\.?\s*\d|x\d/i.test(text)) return { value: null, reason: "has an extension" };
+  if (/[^\d\s().+-]/.test(text)) return { value: null, reason: "contains letters or unexpected characters" };
+  const m = PHONE.exec(text);
+  if (!m) {
+    const digits = text.replace(/\D/g, "");
+    if (text.startsWith("+") && !text.startsWith("+1")) return { value: null, reason: "not a North American (+1) number" };
+    if (digits.length < 10) return { value: null, reason: digits.length + " digits: too short for a full North American number" };
+    return { value: null, reason: "not a clear 10-digit or 1+10-digit North American number" };
+  }
+  const area = m[1] || m[2];
+  const exchange = m[3];
+  const line = m[4];
+  if ("01".includes(area[0]) || "01".includes(exchange[0])) {
+    return { value: null, reason: "area or exchange code starts with 0 or 1, so it is not a valid number" };
+  }
+  return { value: area + "-" + exchange + "-" + line, reason: null };
+}
+
+// ----------------------------------------------------------------- dates ----
+
+function readDate(value) {
+  const t = collapse(value);
+  if (!t) return { kind: "blank", iso: null };
+  let m = ISO_DATE.exec(t);
+  if (m) {
+    const iso = validDate(+m[1], +m[2], +m[3]);
+    return iso ? { kind: "iso", iso } : { kind: "unreadable", iso: null };
+  }
+  m = YMD_SLASH.exec(t);
+  if (m) {
+    const iso = validDate(+m[1], +m[2], +m[3]);
+    return iso ? { kind: "convert", iso } : { kind: "unreadable", iso: null };
+  }
+  m = NUMERIC_DATE.exec(t);
+  if (m) {
+    const a = +m[1];
+    const b = +m[3];
+    const y = +m[4];
+    if (a > 12 && b > 12) return { kind: "unreadable", iso: null };
+    let iso;
+    if (a > 12) iso = validDate(y, b, a);
+    else if (b > 12) iso = validDate(y, a, b);
+    else if (a === b) iso = validDate(y, a, b);
+    else return { kind: "ambiguous", iso: null };
+    return iso ? { kind: "convert", iso } : { kind: "unreadable", iso: null };
+  }
+  m = MDY_NAMED.exec(t);
+  if (m && Object.prototype.hasOwnProperty.call(MONTHS, m[1].toLowerCase())) {
+    const iso = validDate(+m[3], MONTHS[m[1].toLowerCase()], +m[2]);
+    return iso ? { kind: "convert", iso } : { kind: "unreadable", iso: null };
+  }
+  m = DMY_NAMED.exec(t);
+  if (m && Object.prototype.hasOwnProperty.call(MONTHS, m[2].toLowerCase())) {
+    const iso = validDate(+m[3], MONTHS[m[2].toLowerCase()], +m[1]);
+    return iso ? { kind: "convert", iso } : { kind: "unreadable", iso: null };
+  }
+  if (DATE_SHAPED.test(t)) return { kind: "unreadable", iso: null };
+  const tokens = t.match(/[A-Za-z]+|\d+/g) || [];
+  const words = tokens.filter((w) => /^[A-Za-z]+$/.test(w) && !["st", "nd", "rd", "th"].includes(w.toLowerCase()))
+    .map((w) => w.toLowerCase());
+  if (tokens.length <= 5 && words.some((w) => Object.prototype.hasOwnProperty.call(MONTHS, w))
+      && tokens.some((w) => /^\d+$/.test(w)) && words.every((w) => Object.prototype.hasOwnProperty.call(MONTHS, w))) {
+    return { kind: "unreadable", iso: null };
+  }
+  return { kind: "not-date", iso: null };
+}
+
+function isDateColumn(values) {
+  const filled = values.filter((v) => {
+    const t = collapse(v);
+    return t && !NULLISH_NORMALIZER.has(t.toLowerCase());
+  });
+  if (filled.length < 2) return false;
+  const hits = filled.filter((v) => ["iso", "convert", "ambiguous", "unreadable"].includes(readDate(v).kind)).length;
+  return hits >= 2 && hits * 2 >= filled.length;
+}
+
+function dateProfile(values) {
+  let dayEvidence = 0;
+  let monthEvidence = 0;
+  let named = 0;
+  for (const value of values) {
+    const text = String(value == null ? "" : value).trim();
+    if (!text || ISO_DATE.test(text)) continue;
+    if (MONTH_NAME_DATE.test(text) && readDate(text).kind !== "not-date" && readDate(text).kind !== "unreadable") {
+      named += 1;
+      continue;
+    }
+    if (!SLASH_DATE.test(text)) continue;
+    const parts = SLASH_DATE_PARTS.exec(text);
+    if (!parts) continue;
+    const first = +parts[1];
+    const second = +parts[2];
+    if (first > 12 && validDate(+parts[3], second, first)) dayEvidence += 1;
+    if (second > 12 && validDate(+parts[3], first, second)) monthEvidence += 1;
+  }
+  if (dayEvidence && monthEvidence) return "ambiguous";
+  if (dayEvidence || monthEvidence || named) return "dates";
+  return "not-dates";
+}
+
+function looksLikeKey(header) {
+  const name = collapse(header).toLowerCase();
+  return KEY_NAME.test(name) || ["email", "id", "member id", "member_id"].includes(name);
+}
+
+function isDateHeader(name) {
+  const lower = name.toLowerCase();
+  return ["date", "joined", "dob", "birthday"].includes(lower)
+    || /[_ -]date$/i.test(name) || name.endsWith("Date");
+}
+
+function normaliseNameKey(name) {
+  return name.replace(/[\s_-]+/g, "").toLowerCase();
+}
+
+// ------------------------------------------------------------- the engine ---
+
+function cleanTable(inputText, options = {}) {
+  const source = String(inputText == null ? "" : inputText).replace(/^\uFEFF/, "");
+  const delimiter = options.delimiter || detectDelimiter(source);
+  const raw = parseDelimited(source, delimiter).map((r) => r.map((c) => String(c == null ? "" : c)));
+  const changes = [];
+  const exceptions = [];
+  const notes = [];
+  const result = {
+    version: VERSION, delimiter, header: [], rows: [], cleaned: [], exact: [],
+    changes, exceptions, notes, missing: {}, rowsIn: 0, rowsOut: 0,
+    blankRows: [], ragged: [], columns: [],
+  };
+  if (!raw.length) return result;
+
+  const rawHeader = raw[0];
+  const width = rawHeader.length;
+  const body = [];
+  raw.slice(1).forEach((row, index) => {
+    const number = index + 2;
+    if (row.some((c) => String(c).trim() !== "")) body.push({ number, row });
+    else result.blankRows.push(number);
+  });
+  for (const item of body) {
+    if (item.row.length !== width) {
+      result.ragged.push({ row: item.number, cells: item.row.length, header: width });
+      const padded = item.row.slice(0, width);
+      while (padded.length < width) padded.push("");
+      item.row = padded;
+    }
+  }
+  result.rowsIn = body.length;
+  for (const number of result.blankRows) {
+    exceptions.push({ row: number, column: "(whole row)", type: "blank-row",
+      detail: "row is entirely empty; it is not in the cleaned file and is counted in the source reconciliation", value: "" });
+  }
+  for (const item of result.ragged) {
+    exceptions.push({ row: item.row, column: "(whole row)", type: "ragged-row",
+      detail: "row has " + item.cells + " cells where the header has " + item.header
+        + "; the row was padded or cut so the table stays rectangular", value: "" });
+  }
+
+  // --- header -------------------------------------------------------------
+  const header = rawHeader.map((name) => collapse(name));
+  header.forEach((name, i) => {
+    if (name !== rawHeader[i]) {
+      changes.push({ row: 0, column: rawHeader[i], rule: "header-trim", from: rawHeader[i], to: name });
+    }
+  });
+  const positions = {};
+  header.forEach((name, index) => { (positions[name] = positions[name] || []).push(index); });
+  for (const name of Object.keys(positions)) {
+    if (positions[name].length > 1) {
+      exceptions.push({ row: 1, column: name, type: "duplicate-header",
+        detail: "the header repeats '" + name + "' in " + positions[name].length
+          + " columns; every copy was kept and their values are reported separately", value: name });
+    }
+  }
+
+  // --- pre-step (normalizers.py) -----------------------------------------
+  const rows = body.map((item) => item.row.slice());
+  const preChanges = [];
+  const preExceptions = [];
+  const protectedCells = new Map();
+  const frozenColumns = new Set();
+
+  header.forEach((name, ci) => {
+    const col = rows.map((r) => (ci < r.length ? r[ci] : ""));
+    if (NAME_HEADERS.has(normaliseNameKey(name))) {
+      col.forEach((original, ri) => {
+        const trimmed = original.trim();
+        if (trimmed !== original) {
+          preChanges.push({ row: ri + 2, column: name, rule: "whitespace", from: original, to: trimmed });
+          rows[ri][ci] = trimmed;
+        }
+      });
+      return;
+    }
+    if (PHONE_HEADER.test(name)) {
+      col.forEach((original, ri) => {
+        const number = ri + 2;
+        const { value, reason } = normalizePhone(original);
+        if (value !== null) {
+          if (value !== original) {
+            preChanges.push({ row: number, column: name, rule: "phone-format", from: original, to: value });
+            rows[ri][ci] = value;
+          }
+        } else if (reason) {
+          preExceptions.push({ row: number, column: name, type: "unclear-phone",
+            detail: reason + "; left as supplied", value: original });
+        }
+      });
+      return;
+    }
+    const ambiguous = [];
+    col.forEach((value, ri) => { if (readDate(value).kind === "ambiguous") ambiguous.push(ri); });
+    if (!(isDateColumn(col) || (isDateHeader(name) && ambiguous.length))) return;
+    if (ambiguous.length) {
+      const ri = ambiguous[0];
+      preExceptions.push({ row: ri + 2, column: name, type: "ambiguous-date-order",
+        detail: "column contains an ambiguous date; the whole column was left unchanged; confirm the date order before conversion",
+        value: col[ri] });
+      frozenColumns.add(name);
+      return;
+    }
+    let dayEvidence = false;
+    let monthEvidence = false;
+    for (const value of col) {
+      const m = NUMERIC_DATE.exec(collapse(value));
+      if (!m) continue;
+      if (+m[1] > 12) dayEvidence = true;
+      if (+m[3] > 12) monthEvidence = true;
+    }
+    if (dayEvidence && monthEvidence) return;
+    col.forEach((original, ri) => {
+      const number = ri + 2;
+      const { kind, iso } = readDate(original);
+      if (kind === "blank") return;
+      if (kind === "iso") {
+        if (iso !== original) {
+          preChanges.push({ row: number, column: name, rule: "date-to-iso", from: original, to: iso });
+          rows[ri][ci] = iso;
+        }
+      } else if (kind === "convert") {
+        preChanges.push({ row: number, column: name, rule: "date-to-iso", from: original, to: iso });
+        rows[ri][ci] = iso;
+      } else if (kind === "unreadable" || (kind === "not-date" && !NULLISH_NORMALIZER.has(collapse(original).toLowerCase()))) {
+        preExceptions.push({ row: number, column: name, type: "unreadable-date",
+          detail: kind === "not-date"
+            ? "in a date column but not a date; left as supplied"
+            : "looks like a date but cannot be read with certainty; left as supplied",
+          value: original });
+        protectedCells.set(ri + ":" + ci, original);
+      }
+    });
+  });
+
+  // --- column classification (cleaner.py) --------------------------------
+  const identifiers = new Set(header.filter((name) => looksLikeKey(name) || IDENTIFIER_NAME.test(name.toLowerCase())));
+  const columns = header.map((name, ci) => {
+    const values = rows.map((r) => (ci < r.length ? r[ci] : ""));
+    const numeric = values.filter((v) => v.trim() && !NULLISH_ENGINE.has(v.trim().toLowerCase()));
+    if (frozenColumns.has(name)) return { name, kind: "identifier" };
+    if (identifiers.has(name)) return { name, kind: "identifier" };
+    if (numeric.some((v) => MONEY.test(v.trim()))) {
+      notes.push("Column '" + name + "' has no explicit numeric rule; original values were preserved and flagged for scope confirmation.");
+      return { name, kind: "unconfirmed-number" };
+    }
+    if (dateProfile(values) !== "not-dates") return { name, kind: "date" };
+    if (numeric.length) {
+      notes.push("Column '" + name + "' contains free text; no type conversion was applied. Whitespace cleanup and formula safety marking, if any, are logged.");
+    }
+    return { name, kind: "text" };
+  });
+  result.columns = columns.map((c) => ({ name: c.name, kind: c.kind }));
+
+  // --- rows ---------------------------------------------------------------
+  const cleaned = [];
+  const exact = [];
+  rows.forEach((row, ri) => {
+    const rowNumber = ri + 2;
+    const newRow = [];
+    const exactRow = [];
+    for (let ci = 0; ci < width; ci += 1) {
+      const original = ci < row.length ? row[ci] : "";
+      const kind = columns[ci].kind;
+      const preserve = kind === "identifier" || kind === "unconfirmed-number";
+      let text = String(original).replace(/\u00a0/g, " ");
+      let trimmed = collapse(text);
+      if (preserve) { text = original; trimmed = original; }
+      if (trimmed !== text) {
+        changes.push({ row: rowNumber, column: header[ci], rule: "whitespace", from: text, to: trimmed });
+      }
+      let newValue = trimmed;
+      if (kind === "unconfirmed-number" && trimmed.trim()) {
+        exceptions.push({ row: rowNumber, column: header[ci], type: "unconfirmed-numeric",
+          detail: "numeric-looking column has no explicit numeric rule; original preserved", value: original });
+      } else if (kind === "date" && trimmed) {
+        const { kind: dateKind, iso } = readDate(trimmed);
+        if (dateKind === "convert" && iso !== trimmed) {
+          changes.push({ row: rowNumber, column: header[ci], rule: "date-to-iso", from: trimmed, to: iso });
+          newValue = iso;
+        } else if (dateKind === "unreadable" || dateKind === "ambiguous") {
+          exceptions.push({ row: rowNumber, column: header[ci], type: "unreadable-date",
+            detail: "looks like a date but cannot be read with certainty; left as supplied", value: original });
+        }
+      }
+      if (NULLISH_ENGINE.has(trimmed.toLowerCase()) && trimmed !== "") {
+        exceptions.push({ row: rowNumber, column: header[ci], type: "null-like",
+          detail: "reads as an empty value; left as it was", value: original });
+      }
+      let safeValue;
+      let guarded;
+      if (preserve) {
+        guarded = isFormulaLike(newValue);
+        safeValue = guarded ? "'" + newValue : newValue;
+      } else {
+        const g = guardFormula(newValue);
+        safeValue = g.safe;
+        guarded = g.guarded;
+      }
+      if (guarded) {
+        changes.push({ row: rowNumber, column: header[ci], rule: "formula-guarded", from: newValue, to: safeValue });
+        exceptions.push({ row: rowNumber, column: header[ci], type: "formula-like",
+          detail: "starts with a character a spreadsheet would run as a formula; kept as text in the file you open",
+          value: original });
+      }
+      newRow.push(safeValue);
+      exactRow.push(newValue);
+    }
+    cleaned.push(newRow);
+    exact.push(exactRow);
+  });
+
+  // --- exact duplicate rows (flagged, never deleted) ---------------------
+  const seen = new Map();
+  cleaned.forEach((row, index) => {
+    const number = index + 2;
+    const fingerprint = JSON.stringify(row);
+    if (seen.has(fingerprint)) {
+      exceptions.push({ row: number, column: "(whole row)", type: "duplicate-row",
+        detail: "identical to row " + seen.get(fingerprint) + "; both kept", value: "" });
+    } else {
+      seen.set(fingerprint, number);
+    }
+  });
+
+  // --- conflicting / complementary records on key-like columns -----------
+  let keyIndexes = header.map((name, i) => (looksLikeKey(name) ? i : -1)).filter((i) => i >= 0);
+  for (const keyIndex of keyIndexes) {
+    const groups = new Map();
+    cleaned.forEach((row, index) => {
+      const key = String(row[keyIndex] == null ? "" : row[keyIndex]).trim();
+      if (!key) return;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push({ number: index + 2, row });
+    });
+    for (const members of groups.values()) {
+      if (members.length < 2) continue;
+      const differing = [];
+      header.forEach((name, i) => {
+        if (i === keyIndex) return;
+        const values = new Set(members.map((m) => String(m.row[i] == null ? "" : m.row[i]).trim()).filter((v) => v !== ""));
+        if (values.size > 1) differing.push(name);
+      });
+      if (differing.length) {
+        for (const member of members) {
+          exceptions.push({ row: member.number, column: header[keyIndex], type: "conflicting-record",
+            detail: "same " + header[keyIndex] + " as another row but different values in: " + differing.join(", "),
+            value: "" });
+        }
+        continue;
+      }
+      const first = members[0];
+      for (const member of members.slice(1)) {
+        const filled = [];
+        for (let i = 0; i < header.length; i += 1) {
+          if (i === keyIndex) continue;
+          if (first.row[i] !== member.row[i]) filled.push(header[i]);
+        }
+        if (filled.length) {
+          for (const number of [first.number, member.number]) {
+            exceptions.push({ row: number, column: header[keyIndex], type: "complementary-record",
+              detail: "same " + header[keyIndex] + " as row " + (number === first.number ? member.number : first.number)
+                + "; no contradiction, but one of the two is blank in: " + filled.join(", "), value: "" });
+          }
+        }
+      }
+    }
+  }
+
+  // --- missing values -----------------------------------------------------
+  header.forEach((name, index) => {
+    let label = name;
+    if ((positions[name] || []).length > 1) label = name + " (" + (positions[name].indexOf(index) + 1) + ")";
+    let count = 0;
+    cleaned.forEach((row, i) => {
+      if (String(row[index] == null ? "" : row[index]).trim() === "") {
+        count += 1;
+        exceptions.push({ row: i + 2, column: label, type: "missing-value", detail: "no value in this field", value: "" });
+      }
+    });
+    if (count) result.missing[label] = count;
+  });
+
+  // --- merge, in the engine's order --------------------------------------
+  const merged = preChanges.concat(changes);
+  merged.sort((a, b) => Number(a.row) - Number(b.row));
+  const allExceptions = preExceptions.concat(exceptions);
+  allExceptions.sort((a, b) => {
+    const an = String(a.row).match(/^\d+$/) ? Number(a.row) : 0;
+    const bn = String(b.row).match(/^\d+$/) ? Number(b.row) : 0;
+    return an - bn;
+  });
+  const dropped = allExceptions.filter((e) => String(e.value || "").startsWith("~AMBIG:")).length;
+  result.header = header;
+  result.rows = rows;
+  result.cleaned = cleaned;
+  result.exact = exact;
+  result.changes = merged;
+  result.exceptions = allExceptions.filter((e) => !String(e.value || "").startsWith("~AMBIG:"));
+  result.rowsOut = cleaned.length;
+  if (dropped) notes.push(dropped + " protected cell(s) were restored exactly.");
+  if (preChanges.length || preExceptions.length) {
+    notes.push("Phone and date normalizers ran first: " + preChanges.length + " value(s) were rewritten and "
+      + preExceptions.length + " were flagged and left as supplied.");
+  }
+  return result;
+}
+
+// CSV writer used by both the page download and the test harness.
+function toCsv(rows, delimiter = ",") {
+  const needQuote = new RegExp("[\\r\\n" + (delimiter === "\t" ? "\\t" : delimiter.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) + "]");
+  return rows.map((row) => row.map((cell) => {
+    const text = String(cell == null ? "" : cell);
+    if (needQuote.test(text) || text.startsWith('"') || text.endsWith('"')) {
+      return '"' + text.replace(/"/g, '""') + '"';
+    }
+    return text;
+  }).join(delimiter)).join("\r\n") + "\r\n";
+}
+
+function summarise(result) {
+  const counts = {};
+  for (const e of result.exceptions) counts[e.type] = (counts[e.type] || 0) + 1;
+  return {
+    rowsIn: result.rowsIn,
+    rowsOut: result.rowsOut,
+    changes: result.changes.length,
+    exceptions: result.exceptions.length,
+    exceptionTypes: counts,
+    missing: result.missing,
+    formulaGuarded: result.changes.filter((c) => c.rule === "formula-guarded").length,
+  };
+}
+
+// ------------------------------------------------------------------- page ---
+
+const $ = (id) => document.getElementById(id);
+const FREE_ROW_LIMIT = 200;
+const GIG_URL = "https://www.fiverr.com/dustinrebellato/clean-standardise-and-flag-your-spreadsheet-with-a-verified-report";
+const SAMPLE = [
+  "customer_id,name,email,phone,signup_date,renewal_date,amount,notes",
+  "C001,Alice Smith,alice@example.com,(613) 555-0100,2026-04-10,2027-04-10,$150.00,Initial consultation",
+  "C002,Bob Jones,bob@example.com,6135550101,2026/04/11,2027-04-11,200.00,Follow-up review",
+  "C002,Bob Jones,bob@example.com,6135550101,2026/04/11,2027-04-11,200.00,Follow-up review",
+  "C003,  Carol Lee  ,carol@example.com,555-0102,2026-05-02,11/04/2027,175.00,=CMD|'/C calc'!A0",
+  "C004,Dan Kim,dan@example.com,613-555-0103,\"Apr 5, 2026\",2027-05-03,,Missing amount",
+  "C005,Eve Wu,eve@example.com,(613) 555-0104,2026-06-01,2027-06-01,225.00,Standard row",
+  "C006,Frank Chen,frank@example.com,6135550105,05/13/2026,2027-07-01,180.00,Weekday check"
+].join("\r\n");
+
+let current = null;
+
+function escapeHtml(text) {
+  return String(text == null ? "" : text).replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[ch]);
+}
+
+function fmt(n) { return Number(n).toLocaleString("en-US"); }
+
+async function sha256Hex(bytes) {
+  if (globalThis.crypto && crypto.subtle) {
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  return "";
+}
+
+function decodeBytes(bytes) {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch (error) {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}
+
+function tableHtml(header, rows, changedSet) {
+  const head = "<tr>" + header.map((h) => "<th scope=\"col\">" + escapeHtml(h) + "</th>").join("") + "</tr>";
+  const body = rows.map((row, r) => {
+    const cells = row.map((cell, c) => {
+      const changed = changedSet && changedSet.has(r + ":" + c);
+      return "<td" + (changed ? " class=\"changed\"" : "") + ">" + escapeHtml(cell) + "</td>";
+    }).join("");
+    return "<tr>" + cells + "</tr>";
+  }).join("");
+  return "<table><thead>" + head + "</thead><tbody>" + body + "</tbody></table>";
+}
+
+function previewRows(result) {
+  return {
+    header: result.header,
+    before: result.rows.slice(0, 8),
+    after: result.cleaned.slice(0, 8)
+  };
+}
+
+function changedCells(result) {
+  const set = new Set();
+  for (const change of result.changes) {
+    const row = Number(change.row);
+    if (!Number.isFinite(row) || row < 2) continue;
+    const col = result.header.indexOf(change.column);
+    if (col >= 0) set.add((row - 2) + ":" + col);
+  }
+  return set;
+}
+
+function render(result, inputText, inputBytes, fileName) {
+  const summary = summarise(result);
+  const overLimit = summary.rowsIn > FREE_ROW_LIMIT;
+  const importReady = $("importready").checked;
+
+  $("stats").innerHTML = [
+    ["Rows in", fmt(summary.rowsIn)],
+    ["Rows out", fmt(summary.rowsOut)],
+    ["Changes logged", fmt(summary.changes)],
+    ["Exceptions", fmt(summary.exceptions)],
+    ["Formula cells guarded", fmt(summary.formulaGuarded)]
+  ].map(([label, value]) => "<div class=\"stat\"><b>" + value + "</b>" + label + "</div>").join("");
+
+  const preview = previewRows(result);
+  $("preview-before").innerHTML = tableHtml(preview.header, preview.before, null);
+  $("preview-after").innerHTML = tableHtml(preview.header, preview.after, changedCells(result));
+
+  const changeCap = 200;
+  $("changes-note").textContent = summary.changes === 0
+    ? "No values needed changing."
+    : "Showing " + Math.min(summary.changes, changeCap) + " of " + summary.changes + " changes. Each row shows the original value and the new one.";
+  const changeRows = result.changes.slice(0, changeCap).map((c) => [c.row, c.column, c.rule, c.from, c.to]);
+  $("changes-table").innerHTML = tableHtml(["Row", "Column", "Rule", "Original", "New"], changeRows, null);
+
+  const excCap = 200;
+  $("exceptions-note").textContent = summary.exceptions === 0
+    ? "No exceptions: every value was read with certainty."
+    : "Showing " + Math.min(summary.exceptions, excCap) + " of " + summary.exceptions + " exceptions. Nothing listed here was silently changed or deleted.";
+  const excRows = result.exceptions.slice(0, excCap).map((e) => [e.row, e.column, e.type, e.detail]);
+  $("exceptions-table").innerHTML = tableHtml(["Row", "Column", "Type", "Detail"], excRows, null);
+
+  const outputCsv = toCsv([result.header, ...result.cleaned]);
+  const inputHash = inputBytes ? sha256Hex(inputBytes) : Promise.resolve("");
+  const outputHash = sha256Hex(new TextEncoder().encode(outputCsv));
+  Promise.all([inputHash, outputHash]).then(([hashIn, hashOut]) => {
+    $("hash-in").textContent = hashIn || "not available in this browser";
+    $("hash-out").textContent = hashOut || "not available in this browser";
+  });
+
+  const base = (fileName || "file").replace(/\.[^.]+$/, "");
+  const area = $("download-area");
+  if (overLimit) {
+    area.innerHTML = "<div class=\"gate\"><h3>This file has " + fmt(summary.rowsIn)
+      + " rows - over the free limit of " + FREE_ROW_LIMIT + "</h3>"
+      + "<p>The free page cleans up to " + FREE_ROW_LIMIT + " rows. For this file, use the verified service: you get the same cleaned file plus a change log, exception sheet, summary and a verification report.</p>"
+      + "<p><a class=\"button\" href=\"" + GIG_URL + "\">Take this file to the verified Fiverr service</a></p></div>";
+  } else if (importReady) {
+    area.innerHTML = "<div class=\"gate\"><h3>Going into QuickBooks or Xero?</h3>"
+      + "<p>The free download is a general cleaned CSV. An import-ready file depends on the target system, so it is scoped and checked as a paid job - the free page cannot promise it.</p>"
+      + "<p><a class=\"button\" href=\"" + GIG_URL + "\">Open the verified service on Fiverr</a></p></div>";
+  } else {
+    area.innerHTML = "<button id=\"download\" class=\"primary\" type=\"button\">Download cleaned CSV (free)</button>"
+      + "<p class=\"small muted\">" + fmt(summary.rowsIn) + " of " + FREE_ROW_LIMIT
+      + " free rows used. The download is a UTF-8 CSV with the same columns and row order as your input.</p>";
+    $("download").addEventListener("click", () => {
+      const blob = new Blob([outputCsv], { type: "text/csv;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "cleaned-" + base + ".csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+    });
+  }
+  $("results").hidden = false;
+}
+
+function runText(text, fileName, bytes) {
+  const result = cleanTable(text);
+  current = { result, text, bytes, fileName };
+  const summary = summarise(result);
+  $("status").textContent = "Read " + fileName + ": " + fmt(summary.rowsIn) + " data rows, "
+    + fmt(summary.changes) + " change(s), " + fmt(summary.exceptions) + " exception(s).";
+  render(result, text, bytes, fileName);
+}
+
+async function runFile(file) {
+  const buffer = new Uint8Array(await file.arrayBuffer());
+  if (looksLikeWorkbook(buffer, file.name)) {
+    $("results").hidden = true;
+    $("status").textContent = "CSV or TSV only. This looks like an Excel workbook (" + file.name
+      + "); export it to CSV first, then drop the CSV here.";
+    return;
+  }
+  const text = decodeBytes(buffer);
+  runText(text, file.name, buffer);
+}
+
+function looksLikeWorkbook(bytes, name) {
+  const match = String(name || "").toLowerCase().match(/\.[^.]+$/);
+  if (match && [".xlsx", ".xlsm", ".xlsb", ".xls", ".ods"].includes(match[0])) return true;
+  if (!bytes || bytes.length < 4) return false;
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) return true;
+  if (bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0) return true;
+  return false;
+}
+
+$("file").addEventListener("change", (event) => {
+  const file = event.target.files && event.target.files[0];
+  if (file) runFile(file);
+});
+
+const drop = $("drop");
+["dragenter", "dragover"].forEach((name) => drop.addEventListener(name, (event) => {
+  event.preventDefault(); drop.classList.add("over");
+}));
+["dragleave", "drop"].forEach((name) => drop.addEventListener(name, () => drop.classList.remove("over")));
+drop.addEventListener("drop", (event) => {
+  event.preventDefault();
+  const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+  if (file) runFile(file);
+});
+
+$("sample").addEventListener("click", () => {
+  const bytes = new TextEncoder().encode(SAMPLE);
+  runText(SAMPLE, "sample.csv", bytes);
+});
+
+$("importready").addEventListener("change", () => {
+  if (current) render(current.result, current.text, current.bytes, current.fileName);
+});
+
+if (location.hash === "#sample") {
+  $("sample").click();
+}
+</script>
+</body>
+</html>
