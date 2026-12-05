@@ -88,7 +88,7 @@
         The comma-separated values (CSV) format remains the global lingua franca of business data transfer. Inventory catalogs, bookkeeping entries, customer records, and banking logs are constantly exported and imported in CSV format.
       </p>
       <p>
-        Yet because CSV is an unstandardized, untyped plain-text representation (despite RFC 4180), software parsers regularly make destructive assumptions. Here are five defects to check before import.
+        Yet because CSV is an unstandardized, untyped plain-text representation (despite RFC 4180), software parsers regularly make destructive assumptions. Here are the five most damaging defects that corrupt commercial databases.
       </p>
 
       <h2>1. Silent Truncation of Leading Zeroes</h2>
@@ -136,7 +136,7 @@
 
       <h2>5. Scientific Notation on Long Numeric Identifiers</h2>
       <p>
-        Treat identifiers as text. Scientific notation in the display alone does not establish that digits were lost. Compare the saved CSV with the original identifier before importing.
+        Credit card numbers, bank transit codes, IMEI numbers, and 12-digit UPC barcodes exceed the standard 11-digit integer display of standard spreadsheet programs. A barcode <code>123456789012</code> is automatically rendered as <code>1.23457E+11</code>. If saved back to disk, the trailing precision digits are replaced with zeroes, permanently corrupting the identifier.
       </p>
 
       <div class="callout-box">

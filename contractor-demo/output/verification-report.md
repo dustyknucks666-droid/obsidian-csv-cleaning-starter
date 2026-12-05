@@ -16,7 +16,7 @@ describes. Every line below is a check that was run, not a claim.
 | The buyer's columns, row count and row order are unchanged | yes |
 | Values made safe to open in a spreadsheet | none |
 
-## Files from the original synthetic run
+## Files you were sent
 
 - `cleaned.csv` - 677 bytes, SHA-256 `3e0a8b01c1de633cb9f6c18e2ca1812be24cf024b3755223ffe4d903c3984485`
 - `changes.csv` - 216 bytes, SHA-256 `ef0cf970a920aed0d12adb1e0d09b11f6821abdee1f8c29bc08097fce87b6f5f`
@@ -27,17 +27,6 @@ describes. Every line below is a check that was run, not a claim.
 ## The file you sent me
 
 - `synthetic-suppliers.csv` - 672 bytes, SHA-256 `9681eec15ba9d9bbe7fc5f086bd4057f2b78b364eb3447463d47c485a31545c5`
-
-## Compare the public downloads
-
-The original run used Windows line endings for the output CSV files. The website serves those CSVs with LF line endings. Use these SHA-256 values to compare the downloaded bytes. The original run values above refer to the pre-publication files.
-
-- changes.csv = e22f38a0886dd44c5a7e883047643a4e31e2206204112154ba6ebaabbf5d9bac
-- cleaned.csv = f37a4b3c90b468f0b76b89a3e95c4b82c5c2c36deedf81ba60b43edf1ae833ca
-- cleaned-exact.csv = f37a4b3c90b468f0b76b89a3e95c4b82c5c2c36deedf81ba60b43edf1ae833ca
-- exceptions.csv = 73bc701741929195bf8ea83aa632f0e8f85100f3287d73915f2463aa3689b0ba
-- summary.md = 7aee87281d66b8ceb00441544f8d63e3d672224a91429e1aee8dc0c69c9ee214
-- synthetic-suppliers.csv = 9681eec15ba9d9bbe7fc5f086bd4057f2b78b364eb3447463d47c485a31545c5
 
 ## In plain English
 

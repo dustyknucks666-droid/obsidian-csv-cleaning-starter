@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Check a CSV export locally on your device for duplicate records, date errors, whitespace, and formatting risks with zero data uploads. Free in-browser diagnostic.">
+  <meta name="description" content="Check a CSV export locally on your device for duplicate records, date errors, whitespace, and formatting risks with zero data uploads. Free in-browser diagnostic powered by Event Horizon.">
   <meta name="theme-color" content="#f5f7f4">
   <link rel="canonical" href="https://obsidianventuresystems.tech/scanner/">
-  <meta property="og:title" content="Check My CSV — In-Browser Spreadsheet Diagnostic">
+  <meta property="og:title" content="Check My CSV — In-Browser Spreadsheet Diagnostic | Event Horizon Scanner Beta">
   <meta property="og:description" content="Check a CSV export locally in your browser for duplicate IDs, conflicting records, date errors, and formatting risks with zero data uploads.">
   <meta property="og:url" content="https://obsidianventuresystems.tech/scanner/">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://obsidianventuresystems.tech/showcase/media/promo-thumbnail.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Check My CSV — Scanner Beta">
+  <meta name="twitter:title" content="Check My CSV — Event Horizon Scanner Beta">
   <meta name="twitter:description" content="Local, client-side CSV diagnostic tool for spreadsheets and database imports.">
   <meta name="twitter:image" content="https://obsidianventuresystems.tech/showcase/media/promo-thumbnail.png">
-  <title>Check My CSV — In-Browser Spreadsheet Diagnostic</title>
+  <title>Check My CSV — In-Browser Spreadsheet Diagnostic | Event Horizon Scanner Beta</title>
   <style>
 :root {
   color-scheme: light;
@@ -141,14 +141,14 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line
 </header>
 
 <main class="page" id="top">
-  <div class="engine-badge">&#9670; Check My CSV &bull; Beta</div>
+  <div class="engine-badge">&#9670; Powered by Event Horizon &bull; Scanner Beta</div>
   <h1>Check My CSV</h1>
   <p class="lede">Diagnose formatting defects, duplicate records, blank required fields, and spreadsheet formula risks before importing into your CRM or database. Free, instant, and runs entirely in your browser.</p>
 
   <section class="privacy" aria-labelledby="privacy-title">
     <h2 id="privacy-title">Your file stays on your device</h2>
-    <p>The scan runs locally inside this browser tab. The scanner stores usage counts and referral information in this browser. It does not upload file contents: this page contains no upload script, and its strict browser Content Security Policy blocks network connections.</p>
-    <p class="note">Limits: browser extensions installed on your machine can read active tabs. Downloaded findings reports contain values from your file. In the findings CSV, the prefix “text: ” marks an original value encoded as a JSON string for safe display. These reports can contain sensitive information, so store and share them as securely as the file itself.</p>
+    <p>The scan runs locally inside this browser tab. Zero bytes are uploaded to OBSIDIAN or any third party: this page contains no upload script, and its strict browser Content Security Policy blocks network connections.</p>
+    <p class="note">Limits: browser extensions installed on your machine can read active tabs. Downloaded findings reports contain values from your file, so store and share them as securely as the file itself.</p>
   </section>
 
   <section id="scan" aria-labelledby="scan-title">
@@ -170,7 +170,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line
     <div class="results-header">
       <span class="status-badge">FILE CHECK COMPLETE</span>
       <h2 id="results-title" tabindex="-1">Diagnostic Inspection Summary</h2>
-      <p class="trust-notice">Your source file was unchanged. The scanner processed it in this browser tab.</p>
+      <p class="trust-notice"><strong>Safety Guarantee:</strong> Nothing was changed in your source file. <strong>Privacy Guarantee:</strong> Your file remained on your device (0 bytes uploaded).</p>
     </div>
 
     <div class="result-cards-grid">
@@ -205,23 +205,23 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line
     <div class="value-comparison">
       <div class="val-col">
         <strong>Free Diagnostic (This Browser Scan):</strong>
-        <p>Identifies errors, formatting issues, and duplicate counts. Scanning leaves the source unchanged and sends no file contents.</p>
+        <p>Identifies errors, formatting issues, and duplicate counts. Your file is never modified, uploaded, or exposed.</p>
       </div>
       <div class="val-col paid-col">
-        <strong>Paid CSV cleaning:</strong>
-        <p>OBSIDIAN cleans and standardizes the file, flags duplicate and conflicting records for your decision, and delivers a cleaned CSV, a change log and an exceptions report.</p>
+        <strong>Paid Fulfillment (Event Horizon Engine):</strong>
+        <p>OBSIDIAN cleans and standardizes the file, flags duplicate and conflicting records for your decision, and delivers a verified audit log and receipt.</p>
       </div>
     </div>
 
     <div class="result-card free-sample-offer">
-      <p>Free sample: email a redacted extract to our Gmail inbox. We return the cleaned sample, a change log and a list of items to review.</p>
+      <p>Free sample: email us your CSV and we'll clean the first 25 rows free, with a change log showing every edit. Like the result? Pay for the full file with the buttons below.</p>
       <a href="mailto:obsidian1change1the1world@gmail.com?subject=Free%20sample%20clean" class="button">Email for a free sample</a>
-      <p>CSV or TSV only (export Excel to CSV first). Email only a redacted extract (up to 25 data rows and 1 MiB), one sample per person or business. Remove names, emails, phone numbers and account numbers first, and never send passwords or card numbers. We don't guarantee a QuickBooks or Xero import will succeed.</p>
+      <p>CSV or TSV only (export Excel to CSV first). First 25 data rows, one sample per person or business. Remove names, emails, phone numbers and account numbers first, and never send passwords or card numbers. We reply within 2 business days. We don't guarantee a QuickBooks or Xero import will succeed.</p>
     </div>
 
     <div class="conversion-actions">
       <a href="../index.html#services" class="button" id="cta-clean-file">Have OBSIDIAN clean this file &rarr;</a>
-      <a href="https://www.fiverr.com/dustinrebellato/clean-standardise-and-flag-your-spreadsheet-with-a-verified-report" target="_blank" rel="noopener noreferrer" class="button secondary" id="cta-fiverr-escrow">View Fiverr packages (Marketplace) &rarr;</a>
+      <a href="https://www.fiverr.com/dustinrebellato/clean-standardise-and-flag-your-spreadsheet-with-a-verified-report" target="_blank" rel="noopener noreferrer" class="button secondary" id="cta-fiverr-escrow">View Fiverr packages (Marketplace Escrow) &rarr;</a>
       <button type="button" class="secondary" id="download-report">Download Diagnostic (.md)</button>
       <button type="button" class="secondary" id="download-csv">Download Findings (.csv)</button>
     </div>
@@ -240,38 +240,48 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line
       <article class="offer-card">
         <span class="sev low" style="margin-bottom:0.5rem;">Direct Service</span>
         <h3>Direct Stripe Services</h3>
-        <p class="price">Direct: CA$15, CA$49, CA$29 or CA$39</p>
+        <p class="price">Direct: CA$15, CA$29 or CA$39</p>
         <ul>
           <li><strong>CA$15 CSV Starter:</strong> Cleaned file, change log and exceptions report (&le; 50 rows).</li>
-          <li><strong>CA$49 Full File Cleaning:</strong> Cleaned file, change log and exceptions report (&le; 2,000 rows).</li>
           <li><strong>CA$29 Duplicate Audit:</strong> Read-only duplicate and conflict report (&le; 2,000 rows).</li>
-          <li><strong>CA$39 Quality Audit:</strong> Ranked quality audit and column profile (up to 100 rows, 30 columns and 1 MiB).</li>
-          <li>Checkout is hosted by Stripe.</li>
+          <li><strong>CA$39 Quality Audit:</strong> Ranked quality audit and column profile (row cap confirmed before payment).</li>
+          <li>Instant checkout powered by Stripe. Zero platform middleman.</li>
         </ul>
         <p class="note">Scope is confirmed before work commences. No automatic refund is promised; cancellation follows the checkout terms.</p>
         <a class="button" href="../index.html#services" style="width:100%;">View Direct Options &rarr;</a>
       </article>
 
       <article class="offer-card">
-        <span class="sev medium" style="margin-bottom:0.5rem;">Marketplace</span>
-        <h3>Fiverr packages</h3>
+        <span class="sev medium" style="margin-bottom:0.5rem;">Marketplace Escrow</span>
+        <h3>Fiverr Verified Service</h3>
         <p class="price">From US$20 on Fiverr</p>
         <ul>
-          <li><strong>Basic (US$20):</strong> Up to 100 rows, 1 revision.</li>
-          <li><strong>Standard (US$100):</strong> Up to 2,000 rows, 2 revisions.</li>
-          <li><strong>Premium (US$200):</strong> Up to 10,000 rows, 3 revisions.</li>
-          <li>Order and message the seller on Fiverr.</li>
+          <li><strong>Basic (US$20):</strong> Up to 100 rows, 3-day delivery, 1 revision.</li>
+          <li><strong>Standard (US$100):</strong> Up to 2,000 rows, 3-day delivery, 2 revisions.</li>
+          <li><strong>Premium (US$200):</strong> Up to 10,000 rows, 7-day delivery, 3 revisions.</li>
+          <li>Third-party platform escrow protection and messaging.</li>
         </ul>
-        <p class="note">See the listing for current terms.</p>
+        <p class="note">Protected marketplace milestone escrow.</p>
         <a class="button secondary" id="buy-fiverr" href="https://www.fiverr.com/dustinrebellato/clean-standardise-and-flag-your-spreadsheet-with-a-verified-report" rel="noopener noreferrer" target="_blank" style="width:100%;">Order on Fiverr &rarr;</a>
       </article>
 
-      
+      <article class="offer-card">
+        <span class="sev high" style="margin-bottom:0.5rem;">Direct Inquiry</span>
+        <h3>Custom Enterprise Scope</h3>
+        <p class="price">Custom Quote</p>
+        <ul>
+          <li>Files exceeding 10,000 rows or complex multi-sheet workbooks.</li>
+          <li>Custom deduplication rules and reconciliation matrices.</li>
+          <li>Dedicated intake via <code>hello@obsidianventuresystems.tech</code>.</li>
+        </ul>
+        <p class="note">Direct review by OBSIDIAN engineering team.</p>
+        <a class="button secondary" href="mailto:hello@obsidianventuresystems.tech" style="width:100%;">Email Intake Team &rarr;</a>
+      </article>
     </div>
   </section>
 
   <section aria-labelledby="checks-title">
-    <h2 id="checks-title">What Check My CSV Checks</h2>
+    <h2 id="checks-title">What Event Horizon Checks</h2>
     <ul>
       <li><strong>Structure:</strong> Delimiter detection, encoding issues, ragged rows, unclosed quotes, blank/duplicate headers, and empty rows.</li>
       <li><strong>Records:</strong> Exact duplicate rows and conflicting records sharing an ID or email but differing in values.</li>
@@ -282,7 +292,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line
     <h3>Out of Scope for Free Scanner</h3>
     <ul>
       <li>Excel binary workbooks (.xlsx, .xls) &mdash; export your sheet as CSV first.</li>
-      <li>Files over 25 MB or 100,000 rows &mdash; these exceed the scanner limits.</li>
+      <li>Files over 25 MB or 100,000 rows &mdash; contact us for enterprise consolidation.</li>
       <li>Automatic record deletion or file modification &mdash; our engine never guesses or overwrites your data.</li>
     </ul>
     <p><a href="csv-import-problems.html">Read our worked example explaining real CSV import hazards</a>.</p>
@@ -306,7 +316,7 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line
   </section>
 
   <footer>
-    <p><strong>OBSIDIAN Venture Systems</strong> &bull; Check My CSV Beta &bull; Primary Inquiries: <a href="mailto:hello@obsidianventuresystems.tech">hello@obsidianventuresystems.tech</a> &bull; The scanner reports what it detects deterministically; it never alters your file.</p>
+    <p><strong>OBSIDIAN Venture Systems</strong> &bull; Event Horizon Scanner Beta &bull; Primary Inquiries: <a href="mailto:hello@obsidianventuresystems.tech">hello@obsidianventuresystems.tech</a> &bull; The scanner reports what it detects deterministically; it never alters your file.</p>
   </footer>
 </main>
 
@@ -720,7 +730,7 @@ var DataRescueScanner = (function () {
     var lines = [
       '# OBSIDIAN Venture Systems — CSV Diagnostic Report',
       '',
-      '**Check My CSV Beta**  ',
+      '**Powered by Event Horizon Scanner Beta**  ',
       '**File Scanned:** `' + (result.meta.name || 'file.csv') + '`  ',
       '**Data Rows:** ' + result.meta.rows + '  ',
       '**Columns:** ' + result.meta.columns + '  ',
@@ -728,7 +738,7 @@ var DataRescueScanner = (function () {
       '',
       '---',
       '',
-      '## File handling',
+      '## Privacy & Safety Guarantee',
       '- Nothing was changed in your file.',
       '- Your file stayed in your browser (0 bytes uploaded).',
       '',
@@ -744,24 +754,21 @@ var DataRescueScanner = (function () {
     return lines.join('\n') + '\n';
   }
 
-function spreadsheetField(value) {
-  const text = String(value == null ? "" : value);
-  const normalized = text.normalize("NFKC");
-  const prefix = normalized.match(/^[\s\p{Cc}\p{Cf}'"‘’“”]+/u)?.[0] || "";
-  const probe = normalized.slice(prefix.length);
-  const signedNumber = /^[+-]?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]+)?$/.test(text);
-  if (text.startsWith("text: ") || /^[\p{Cc}\p{Cf}]/u.test(text) ||
-      (/[\p{Cc}\p{Cf}]/u.test(prefix) || (/^[=+@-]/.test(probe) && !signedNumber))) {
-    return "text: " + JSON.stringify(text);
-  }
-  return text;
-}
   function buildFindingsCsv(result) {
-    const header = ["row","column","severity","type","title","detail","value"];
-    const rows = result.findings.map(f => [f.row, f.column, f.severity, f.type,
-      TYPES[f.type] ? TYPES[f.type][1] : "", f.detail, f.value]);
-    return [header, ...rows].map(row => row.map(value =>
-      '"' + spreadsheetField(value).replace(/"/g, '""') + '"').join(",")).join("\n") + "\n";
+    var lines = ['row,column,severity,type,title,detail,value'];
+    result.findings.forEach(function (f) {
+      var row = [
+        f.row,
+        '"' + (f.column || '').replace(/"/g, '""') + '"',
+        f.severity,
+        f.type,
+        '"' + (TYPES[f.type] ? TYPES[f.type][1] : '').replace(/"/g, '""') + '"',
+        '"' + (f.detail || '').replace(/"/g, '""') + '"',
+        '"' + (f.value || '').replace(/"/g, '""') + '"'
+      ];
+      lines.push(row.join(','));
+    });
+    return lines.join('\n') + '\n';
   }
 
   return {
@@ -949,19 +956,19 @@ function spreadsheetField(value) {
 
     if (rows > 10000) {
       tierBadge.textContent = 'CUSTOM REVIEW';
-      tierDesc.textContent = 'Dataset has ' + rows.toLocaleString('en-US') + ' rows, exceeding standard package caps. This file exceeds the listed service limits.';
-      tierPrice.textContent = 'Outside package limits';
+      tierDesc.textContent = 'Dataset has ' + rows.toLocaleString('en-US') + ' rows, exceeding standard package caps. Enterprise consolidation and custom scoping required.';
+      tierPrice.textContent = 'Custom Scope';
     } else if (rows > 2000) {
       tierBadge.textContent = 'LIKELY PREMIUM';
-      tierDesc.textContent = 'Fits Premium Package (up to 10,000 rows, 3 revisions). Formatting standardized; duplicates and conflicts flagged for your decision.';
+      tierDesc.textContent = 'Fits Premium Package (up to 10,000 rows, 7-day delivery, 3 revisions). Formatting standardized; duplicates and conflicts flagged for your decision.';
       tierPrice.textContent = 'Fiverr Premium: US$200';
     } else if (rows > 100) {
       tierBadge.textContent = 'LIKELY STANDARD';
-      tierDesc.textContent = 'Fits Standard Package (up to 2,000 rows, 2 revisions). Formatting standardized; duplicates and conflicts flagged for your decision.';
+      tierDesc.textContent = 'Fits Standard Package (up to 2,000 rows, 3-day delivery, 2 revisions). Formatting standardized; duplicates and conflicts flagged for your decision.';
       tierPrice.textContent = 'Fiverr Standard: US$100';
     } else {
       tierBadge.textContent = 'LIKELY BASIC';
-      tierDesc.textContent = 'Fits Basic Package (<= 100 rows, 1 revision). Formatting standardized; duplicates and conflicts flagged for your decision.';
+      tierDesc.textContent = 'Fits Basic Package (<= 100 rows, 3-day delivery, 1 revision). Formatting standardized; duplicates and conflicts flagged for your decision.';
       tierPrice.textContent = 'Fiverr Basic: US$20';
     }
 

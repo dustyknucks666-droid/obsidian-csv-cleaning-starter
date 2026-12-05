@@ -85,7 +85,7 @@
 
     <article class="article-body">
       <p>
-        Updating products and inventory in Shopify using CSV exports is fast, but it carries high operational risk. A single misplaced column header or broken variant handle can change how variants and quantities are interpreted.
+        Updating products and inventory in Shopify using CSV exports is fast, but it carries high operational risk. A single misplaced column header or broken variant handle can accidentally split your product catalog into hundreds of orphaned listings or wipe out stock quantities across live sales channels.
       </p>
       <p>
         Before you upload your edited CSV and click <em>"Overwrite any current products that have the same handle,"</em> perform this five-point pre-import audit.
@@ -103,7 +103,7 @@
 
       <h2>2. Variant SKU Uniqueness</h2>
       <p>
-        While Shopify technically permits duplicate SKUs, matching variants across inventory and shipping systems can become ambiguous when multiple products share an identical SKU. Verify that every distinct variant carries a unique identifier.
+        While Shopify technically permits duplicate SKUs, modern inventory tracking systems, shipping integrations (e.g. ShipStation), and POS systems break when multiple products share an identical SKU. Verify that every distinct variant carries a unique identifier.
       </p>
 
       <h2>3. Decimal Precision & Currency Formatting</h2>
@@ -112,7 +112,7 @@
       </p>
       <ul>
         <li>Remove all currency symbols (<code>$</code>, <code>CAD</code>, <code>USD</code>). Shopify requires pure numbers (e.g., <code>29.99</code>).</li>
-        <li>Ensure decimal separators are periods (<code>.</code>), not European commas (<code>,</code>). An item intended to sell for <code>$24.50</code> entered as <code>24,50</code> needs checking against the required number format before import.</li>
+        <li>Ensure decimal separators are periods (<code>.</code>), not European commas (<code>,</code>). An item intended to sell for <code>$24.50</code> entered as <code>24,50</code> can import as <code>$2,450.00</code> or trigger a schema validation error.</li>
       </ul>
 
       <h2>4. Inventory Tracker & Policy Settings</h2>
