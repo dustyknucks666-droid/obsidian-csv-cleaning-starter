@@ -1,1222 +1,436 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OBSIDIAN Venture Systems — Precision Spreadsheet Cleaning &amp; Data Verification</title>
-  <meta name="description" content="Clean, verify, and transform messy business data into reliable, review-ready outputs. Deterministic spreadsheet cleanup, duplicate audits, and verification powered by Event Horizon.">
-  <link rel="stylesheet" href="style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,10 90,50 50,90 10,50' fill='%23176b58'/></svg>">
-  <link rel="canonical" href="https://obsidianventuresystems.tech/">
-  <meta property="og:title" content="OBSIDIAN Venture Systems — Precision Spreadsheet Cleaning &amp; Data Verification">
-  <meta property="og:description" content="Clean, verify, and transform messy business data into reliable, review-ready outputs. Deterministic spreadsheet cleanup, duplicate audits, and verification powered by Event Horizon.">
-  <meta property="og:url" content="https://obsidianventuresystems.tech/">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://obsidianventuresystems.tech/showcase/media/promo-thumbnail.png">
-  <meta property="og:site_name" content="OBSIDIAN Venture Systems">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="OBSIDIAN Venture Systems — Precision Spreadsheet Cleaning &amp; Data Verification">
-  <meta name="twitter:description" content="Clean, verify, and transform messy business data into reliable, review-ready outputs. Deterministic spreadsheet cleanup, duplicate audits, and verification powered by Event Horizon.">
-  <meta name="twitter:image" content="https://obsidianventuresystems.tech/showcase/media/promo-thumbnail.png">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    "name": "OBSIDIAN Venture Systems",
-    "url": "https://obsidianventuresystems.tech/",
-    "image": "https://obsidianventuresystems.tech/showcase/media/promo-thumbnail.png",
-    "description": "Clean, verify, and transform messy business data into reliable, review-ready outputs. Deterministic spreadsheet cleanup, duplicate audits, and verification powered by Event Horizon.",
-    "founder": {
-      "@type": "Person",
-      "name": "Dustin Rebellato",
-      "jobTitle": "Founder & Principal Systems Engineer",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Ottawa",
-        "addressRegion": "ON",
-        "addressCountry": "CA"
-      }
-    },
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Ottawa",
-      "addressRegion": "ON",
-      "addressCountry": "CA"
-    },
-    "areaServed": ["Ottawa", "Gatineau", "Canada", "Worldwide"],
-    "knowsAbout": [
-      "Spreadsheet Data Cleanup",
-      "Non-Destructive Duplicate Detection",
-      "CSV Format Standardization",
-      "RFC 4180 Compliance",
-      "Shopify Product Import Auditing",
-      "ERP Data Migration"
-    ],
-    "hasOfferCatalog": {
-      "@type": "OfferCatalog",
-      "name": "Data Integrity & Cleaning Services",
-      "itemListElement": [
-        {
-          "@type": "Offer",
-          "name": "CSV Cleaning Starter (Fiverr Basic)",
-          "price": "20.00",
-          "priceCurrency": "USD",
-          "url": "https://www.fiverr.com/dustinrebellato/clean-standardise-and-flag-your-spreadsheet-with-a-verified-report"
-        },
-        {
-          "@type": "Offer",
-          "name": "Ottawa Local Small Business Starter",
-          "price": "29.00",
-          "priceCurrency": "CAD",
-          "url": "https://www.kijiji.ca/v-buy-sell-other/ottawa/excel-&-csv-cleanup-duplicates-formatting-&-import-problems/1745182098"
-        },
-        {
-          "@type": "Offer",
-          "name": "Direct Stripe Duplicate Detection & Audit",
-          "price": "29.00",
-          "priceCurrency": "CAD",
-          "availability": "https://schema.org/OutOfStock",
-          "url": "https://buy.stripe.com/14A5kw1Gf1Eq1BZcnv04801?client_reference_id=guide-page"
-        }
-      ]
-    },
-    "sameAs": [
-      "https://www.fiverr.com/dustinrebellato/clean-standardise-and-flag-your-spreadsheet-with-a-verified-report",
-      "https://www.kijiji.ca/v-buy-sell-other/ottawa/excel-&-csv-cleanup-duplicates-formatting-&-import-problems/1745182098"
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean bank CSVs for QuickBooks and Xero | OBSIDIAN Venture Systems</title>
+<meta name="description" content="Bank CSV and spreadsheet cleanup for QuickBooks and Xero. Every edit logged, possible duplicates flagged, nothing deleted. Free 25-row sample, then from CA$15.">
+<link rel="canonical" href="https://obsidianventuresystems.tech/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,10 90,50 50,90 10,50' fill='%23176b58'/></svg>">
+<meta property="og:title" content="Clean bank CSVs for QuickBooks and Xero">
+<meta property="og:description" content="Every edit logged, possible duplicates flagged, nothing deleted. Free 25-row sample, then from CA$15.">
+<meta property="og:url" content="https://obsidianventuresystems.tech/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://obsidianventuresystems.tech/showcase/media/promo-thumbnail.png">
+<meta property="og:site_name" content="OBSIDIAN Venture Systems">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Clean bank CSVs for QuickBooks and Xero">
+<meta name="twitter:description" content="Every edit logged, possible duplicates flagged, nothing deleted. Free 25-row sample, then from CA$15.">
+<meta name="twitter:image" content="https://obsidianventuresystems.tech/showcase/media/promo-thumbnail.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "name": "OBSIDIAN Venture Systems",
+  "url": "https://obsidianventuresystems.tech/",
+  "description": "Bank CSV and spreadsheet cleanup for QuickBooks and Xero, with a change log of every edit and possible duplicates flagged instead of deleted.",
+  "founder": { "@type": "Person", "name": "Dustin Rebellato" },
+  "address": { "@type": "PostalAddress", "addressLocality": "Ottawa", "addressRegion": "ON", "addressCountry": "CA" },
+  "areaServed": ["Canada", "Worldwide"],
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "CSV cleaning",
+    "itemListElement": [
+      { "@type": "Offer", "name": "CSV Cleaning Starter (up to 50 rows)", "price": "15.00", "priceCurrency": "CAD", "url": "https://buy.stripe.com/14A9AT0qB6wc22Sffp7N600" },
+      { "@type": "Offer", "name": "Full File CSV Cleaning (up to 2,000 rows)", "price": "49.00", "priceCurrency": "CAD", "url": "https://buy.stripe.com/dRm9AT6OZ9IofTId7h7N603" },
+      { "@type": "Offer", "name": "Duplicate Detection & Audit (up to 2,000 rows)", "price": "29.00", "priceCurrency": "CAD", "url": "https://buy.stripe.com/7sY9ATehrdYEfTI7MX7N601" },
+      { "@type": "Offer", "name": "Spreadsheet Quality Audit (up to 100 rows, 30 columns)", "price": "39.00", "priceCurrency": "CAD", "url": "https://buy.stripe.com/aFadR98X72fW5f4aZ97N602" }
     ]
   }
-  </script>
+}
+</script>
 <style>
-    @media (min-width: 1250px) {
-      .site-header .header-inner { max-width: 98rem; gap: .85rem; }
-      .site-header .nav-list { gap: .45rem; flex-wrap: wrap; justify-content: flex-end; }
-    }
-  </style>
+:root{
+  --ink:#0F1A17; --surface:#16241F; --surface-2:#1B2C26; --line:#2A3B34;
+  --paper:#EAF0EB; --muted:#9FB2A8; --mark:#E9B44C; --mark-soft:rgba(233,180,76,.14);
+  --brand:#176B58;
+  --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,"Liberation Mono",monospace;
+  --wrap:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--ink);color:var(--paper);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--paper);text-decoration-color:rgba(234,240,235,.35);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--paper)}
+:focus-visible{outline:2px solid var(--mark);outline-offset:3px;border-radius:4px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--paper);color:var(--ink);padding:8px 12px;border-radius:6px;z-index:10}
+.skip:focus{left:12px}
+p{margin:0 0 1em}
+h1,h2,h3{font-family:var(--display);font-weight:650;letter-spacing:-.02em;line-height:1.12;margin:0}
+h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:14px}
+h3{font-size:19px;letter-spacing:-.01em;line-height:1.3}
+.lede{color:var(--muted);max-width:62ch}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:10px;font:600 16px/1 var(--sans);text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.btn-primary{background:var(--paper);color:var(--ink)}
+.btn-primary:hover{background:#fff}
+.btn-quiet{border-color:var(--line);color:var(--paper);background:transparent}
+.btn-quiet:hover{border-color:var(--muted)}
+.btn-sm{min-height:40px;padding:0 16px;font-size:15px}
+
+/* header */
+.site-header{position:sticky;top:0;z-index:5;background:rgba(15,26,23,.88);backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid var(--line)}
+.site-header .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:700 16px/1 var(--display);letter-spacing:.02em;text-decoration:none;color:var(--paper)}
+.logo svg{width:18px;height:18px}
+.nav{display:flex;gap:22px;margin-left:auto}
+.nav a{color:var(--muted);text-decoration:none;font-size:15px}
+.nav a:hover{color:var(--paper)}
+@media (max-width:820px){.nav{display:none}.site-header .btn{margin-left:auto}}
+
+/* hero */
+.hero{padding:72px 0 64px;border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(38px,4.6vw,56px);font-weight:700;letter-spacing:-.035em;line-height:1.04;max-width:16ch}
+.hero .lede{font-size:19px;margin:22px 0 28px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.hero-note{margin-top:18px;font-size:14px;color:var(--muted)}
+@media (max-width:960px){.hero .wrap{grid-template-columns:1fr;gap:40px}.hero h1{max-width:16ch}}
+
+/* change log panel (signature element) */
+.log{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.log-head{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:baseline;padding:14px 18px;border-bottom:1px solid var(--line);font-size:14px}
+.log-head strong{font-weight:600}
+.log-head span{color:var(--muted)}
+.log ol{list-style:none;margin:0;padding:6px 0}
+.log li{display:grid;grid-template-columns:44px 1fr;gap:0 10px;padding:12px 18px;border-left:3px solid transparent}
+.log li + li{border-top:1px solid rgba(42,59,52,.6)}
+.log .row{font:500 13px/1.5 var(--mono);color:var(--muted);padding-top:2px}
+.log .cell{font:13.5px/1.5 var(--mono);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.log del{color:var(--muted);text-decoration-color:rgba(159,178,168,.7)}
+.log ins{text-decoration:none;color:var(--paper);background:var(--mark-soft);box-shadow:inset 0 -2px 0 var(--mark);padding:0 3px;border-radius:3px}
+.log .why{grid-column:2;font:400 13.5px/1.45 var(--sans);color:var(--muted);margin-top:3px}
+.log li.flag{border-left-color:var(--mark);background:linear-gradient(90deg,rgba(233,180,76,.07),transparent 60%)}
+.log li.flag .why{color:var(--paper)}
+.log-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line);font:13px/1.4 var(--mono);color:var(--muted)}
+.log-foot b{color:var(--paper);font-weight:600}
+@media (prefers-reduced-motion:no-preference){
+  .log li{animation:settle .5s ease-out both}
+  .log li:nth-child(1){animation-delay:.15s}.log li:nth-child(2){animation-delay:.3s}.log li:nth-child(3){animation-delay:.45s}.log li:nth-child(4){animation-delay:.6s}.log li:nth-child(5){animation-delay:.75s}
+  @keyframes settle{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+}
+
+/* sections */
+section{padding:84px 0;border-bottom:1px solid var(--line);scroll-margin-top:64px}
+.section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:40px;align-items:end;margin-bottom:40px}
+.section-head .lede{margin:0}
+@media (max-width:820px){.section-head{grid-template-columns:1fr;gap:10px}section{padding:64px 0}}
+
+/* free tools: a plain list, not cards */
+.tools{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.tool{padding:26px 28px 6px 0}
+.tool + .tool{padding-left:28px;border-left:1px solid var(--line)}
+.tool h3{margin-bottom:8px}
+.tool p{color:var(--muted);font-size:16px}
+.tool a{font-weight:600}
+@media (max-width:820px){.tools{grid-template-columns:1fr}.tool,.tool + .tool{padding:22px 0;border-left:0;border-bottom:1px solid var(--line)}}
+
+/* demo */
+.demo{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:center}
+.demo video{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#000;display:block}
+@media (max-width:900px){.demo{grid-template-columns:1fr}}
+
+/* pricing ledger */
+.sample{display:grid;grid-template-columns:1fr auto;gap:12px 32px;align-items:center;padding:24px 26px;border:1px solid var(--mark);border-radius:14px;background:linear-gradient(120deg,rgba(233,180,76,.10),rgba(233,180,76,0) 55%);margin-bottom:34px}
+.sample p{margin:0}
+.sample .terms{grid-column:1 / -1;color:var(--muted);font-size:14px}
+.sample .lead{font-size:18px;font-weight:600}
+@media (max-width:720px){.sample{grid-template-columns:1fr}}
+.ledger{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.stripe-card{display:grid;grid-template-columns:150px minmax(0,1fr) 120px auto;gap:6px 28px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
+.stripe-tier{color:var(--muted);font-size:14px}
+.stripe-card h4{margin:0;font:600 18px/1.3 var(--display);letter-spacing:-.01em}
+.stripe-card p{grid-column:2;margin:0;color:var(--muted);font-size:15px}
+.stripe-price{grid-row:1 / span 2;grid-column:3;font:600 22px/1 var(--display);letter-spacing:-.02em;text-align:right}
+.stripe-card .btn{grid-row:1 / span 2;grid-column:4}
+@media (max-width:820px){
+  .stripe-card{grid-template-columns:1fr auto;gap:4px 16px}
+  .stripe-tier{grid-row:1;grid-column:1 / -1}
+  .stripe-card h4{grid-row:2;grid-column:1}
+  .stripe-price{grid-row:2;grid-column:2;text-align:right}
+  .stripe-card p{grid-row:3;grid-column:1 / -1}
+  .stripe-card .btn{grid-row:4;grid-column:1 / -1;justify-self:start;margin-top:10px}
+}
+.other-ways{margin-top:26px;color:var(--muted);font-size:15px}
+
+/* steps */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:32px;counter-reset:s}
+.steps li{counter-increment:s;padding-top:18px;border-top:2px solid var(--paper)}
+.steps li::before{content:counter(s);display:block;font:700 15px/1 var(--display);color:var(--muted);margin-bottom:14px}
+.steps h3{margin-bottom:8px}
+.steps p{color:var(--muted);font-size:16px;margin:0}
+.files{margin-top:52px;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.files div{padding:20px 22px;background:var(--surface)}
+.files div + div{border-left:1px solid var(--line)}
+.files code{font:600 14px/1.3 var(--mono);color:var(--paper)}
+.files p{margin:8px 0 0;color:var(--muted);font-size:15px}
+@media (max-width:900px){.steps{grid-template-columns:1fr}.files{grid-template-columns:1fr 1fr}.files div:nth-child(3){border-left:0}.files div:nth-child(n+3){border-top:1px solid var(--line)}}
+@media (max-width:520px){.files{grid-template-columns:1fr}.files div + div{border-left:0;border-top:1px solid var(--line)}}
+
+/* guides + faq */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+@media (max-width:900px){.two{grid-template-columns:1fr;gap:40px}}
+.links{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.links li{break-inside:avoid;padding:9px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.links a{text-decoration:none}
+.links a:hover{text-decoration:underline}
+@media (max-width:620px){.links{columns:1}}
+details{border-bottom:1px solid var(--line)}
+details:first-of-type{border-top:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:16px 28px 16px 0;font-weight:600;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:13px;font:400 22px/1 var(--display);color:var(--muted)}
+details[open] summary::after{content:"\2212"}
+details p{color:var(--muted);margin:0 0 18px;max-width:64ch}
+
+/* about + contact */
+.about p{max-width:60ch}
+.contact-list{list-style:none;margin:0;padding:0}
+.contact-list li{padding:12px 0;border-bottom:1px solid var(--line)}
+.contact-list span{display:block;color:var(--muted);font-size:14px}
+
+footer{padding:40px 0 56px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer nav{display:flex;flex-wrap:wrap;gap:10px 22px}
+footer a{color:var(--muted)}
+</style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+<a class="skip" href="#main-content">Skip to main content</a>
 
-  <!-- Top Announcement Bar -->
-  <aside class="announcement-bar">
-    <div class="container announcement-inner">
-      <span class="badge">Commercial Headquarters</span>
-      <p>Accepting private spreadsheet audits and data standardization projects. Order via Fiverr escrow, connect locally on Kijiji, or compile a direct inquiry.</p>
-      <a href="#services" class="announcement-link">View Packages &amp; Order &rarr;</a>
-    </div>
-  </aside>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="#home" aria-label="OBSIDIAN Venture Systems, home">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 94,50 50,94 6,50" fill="#3E9C83"/></svg>
+      OBSIDIAN
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#tools">Free tools</a>
+      <a href="#services">Pricing</a>
+      <a href="#technology">How it works</a>
+      <a href="#articles">Guides</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="mailto:obsidian1change1the1world@gmail.com?subject=Free%20sample%20clean">Get a free sample</a>
+  </div>
+</header>
 
-  <!-- Navigation -->
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="#home" class="brand-link" aria-label="OBSIDIAN Venture Systems">
-        <span class="brand-glyph" aria-hidden="true">&#9670;</span>
-        <span class="brand-name">OBSIDIAN</span>
-        <span class="brand-sub" style="font-size:0.75rem; letter-spacing:0.06em; color:var(--text-muted); margin-left:0.35rem; font-weight:700;">VENTURE SYSTEMS</span>
-      </a>
-
-      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="siteNav" aria-label="Toggle navigation menu">
-        <span class="hamburger"></span>
-      </button>
-
-      <nav class="site-nav" id="siteNav">
-        <ul class="nav-list">
-          <li><a href="#home" class="nav-link active">Home</a></li>
-          <li><a href="#services" class="nav-link">Services &amp; Pricing</a></li>
-          <li><a href="scanner/" class="nav-link">Check Your CSV Free</a></li>
-          <li><a href="/pdf-to-csv/" class="nav-link">PDF to CSV</a></li>
-          <li><a href="dataproof-lite/" class="nav-link">Free CSV Cleaner</a></li>
-          <li><a href="csv-import-guide.html" class="nav-link">Import Guide</a></li>
-          <li><a href="contractors.html" class="nav-link">Contractor Starter</a></li>
-          <li><a href="#articles" class="nav-link">Articles</a></li>
-          <li><a href="#technology" class="nav-link">Technology</a></li>
-          <li><a href="#demonstrations" class="nav-link">Demonstration</a></li>
-          <li><a href="#about" class="nav-link">About</a></li>
-          <li><a href="#contact" class="btn btn-sm btn-primary">Start Inquiry</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
-
-  <main id="main-content">
-    <!-- Hero Section -->
-    <section class="hero-section" id="home">
-      <div class="container hero-grid">
-        <div class="hero-content">
-          <div class="eyebrow-tag">
-            <span class="pulse-dot"></span>
-            OBSIDIAN VENTURE SYSTEMS :: PRECISION DATA VERIFICATION
-          </div>
-          <h1 class="hero-title">
-            Clean, verify, and transform messy business data into <span class="text-accent">reliable, review-ready outputs.</span>
-          </h1>
-          <p class="hero-lead">
-            We eliminate spreadsheet errors, resolve duplicate records without silent data loss, and deliver mathematical verification receipts for businesses, bookkeepers, and operators who require reliable data.
-          </p>
-          <div class="free-sample-offer">
-            <p>Free sample: email us your CSV and we'll clean the first 25 rows free, with a change log showing every edit. Like the result? Pay for the full file with the buttons below.</p>
-            <a href="mailto:obsidian1change1the1world@gmail.com?subject=Free%20sample%20clean" class="btn btn-primary">Email for a free sample</a>
-            <p>CSV or TSV only (export Excel to CSV first). First 25 data rows, one sample per person or business. Remove names, emails, phone numbers and account numbers first, and never send passwords or card numbers. We reply within 2 business days. We don't guarantee a QuickBooks or Xero import will succeed.</p>
-          </div>
-          <div class="hero-cta-group">
-            <a href="#services" class="btn btn-primary">Clean My Spreadsheet &rarr;</a>
-            <a href="scanner/" class="btn btn-secondary">Check Your CSV Free &rarr;</a>
-          </div>
-          <div class="hero-proof-strip">
-            <div class="proof-item">
-              <strong class="proof-number">100%</strong>
-              <span class="proof-label">Non-destructive preservation</span>
-            </div>
-            <div class="proof-item">
-              <strong class="proof-number">0</strong>
-              <span class="proof-label">Rows silently deleted</span>
-            </div>
-            <div class="proof-item">
-              <strong class="proof-number">Event Horizon</strong>
-              <span class="proof-label">Deterministic receipts</span>
-            </div>
-            <div class="proof-item">
-              <strong class="proof-number">Fiverr Escrow</strong>
-              <span class="proof-label">Buyer protection</span>
-            </div>
-          </div>
+<main id="main-content">
+<div id="home" class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Clean bank CSVs for QuickBooks and Xero, with a record of every edit.</h1>
+      <p class="lede">Send a messy bank export or spreadsheet. You get back a cleaned file, a change log showing every cell we touched, and anything doubtful flagged for you to decide. Rows are never quietly deleted.</p>
+      <div class="free-sample-offer">
+        <div class="cta-row">
+          <a class="btn btn-primary" href="mailto:obsidian1change1the1world@gmail.com?subject=Free%20sample%20clean">Get 25 rows cleaned free</a>
+          <a class="btn btn-quiet" href="/scanner/">Check my file for free</a>
         </div>
-
-        <div class="hero-card">
-          <div class="terminal-card">
-            <div class="terminal-header">
-              <div class="window-buttons">
-                <span class="dot red"></span>
-                <span class="dot yellow"></span>
-                <span class="dot green"></span>
-              </div>
-              <span class="terminal-title">event-horizon-engine :: status-ready</span>
-            </div>
-            <div class="terminal-body">
-              <div class="code-line"><span class="cmd-prompt">&gt;</span> <span class="cmd-text">eventhorizon process --input client_export.csv --manifest manifest.json</span></div>
-              <div class="code-output text-muted">[INFO] Event Horizon Core v0.1.0 :: Scope validated</div>
-              <div class="code-output text-success">[PASS] Record preservation check: 8 in &rarr; 8 out (0 deleted).</div>
-              <div class="code-output text-accent">[FLAG] 2 duplicate rows isolated in exceptions.csv</div>
-              <div class="code-output text-accent">[FLAG] 1 conflicting SKU quantity isolated for human review</div>
-              <div class="code-output text-accent">[LOG]  2 whitespace transformations logged in changes.csv</div>
-              <div class="code-output text-success">[DONE] Verification summary &amp; cryptographic receipt generated.</div>
-              <div class="code-line mt-2"><span class="cmd-prompt">&gt;</span> <span class="cmd-cursor">_</span></div>
-            </div>
-            <div class="terminal-footer">
-              <span class="status-indicator online"></span> Powered by Event Horizon Core v0.1 · Air-gapped local workstation
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Services & Pricing Section -->
-    <section class="services-section section-padding" id="services">
-      <div class="container">
-        <div class="section-header text-center">
-          <span class="section-eyebrow">Verified Commercial Packages</span>
-          <h2 class="section-title">Transparent Pricing. Protected Checkout.</h2>
-          <p class="section-lead">
-            All spreadsheet cleaning packages include non-destructive duplicate detection, cell-level change logs, exceptions reports, and mathematical reconciliation. Choose your tier below to order directly via Fiverr escrow protection.
-          </p>
-        </div>
-
-        <div class="free-sample-offer">
-          <p>Free sample: email us your CSV and we'll clean the first 25 rows free, with a change log showing every edit. Like the result? Pay for the full file with the buttons below.</p>
-          <a href="mailto:obsidian1change1the1world@gmail.com?subject=Free%20sample%20clean" class="btn btn-primary">Email for a free sample</a>
-          <p>CSV or TSV only (export Excel to CSV first). First 25 data rows, one sample per person or business. Remove names, emails, phone numbers and account numbers first, and never send passwords or card numbers. We reply within 2 business days. We don't guarantee a QuickBooks or Xero import will succeed.</p>
-        </div>
-
-        <!-- Fiverr Verified Packages -->
-        <div class="packages-block">
-          <div class="packages-grid">
-            <!-- Basic Package -->
-            <div class="package-card">
-              <span class="package-tag">Fiverr Basic</span>
-              <h4 class="package-name">Basic CSV Cleanup</h4>
-              <div class="package-price">US$20 <span class="price-type">/ fixed</span></div>
-              <p class="package-desc">Ideal for small tabular files needing whitespace normalization, duplicate flagging, and date standardization.</p>
-              <ul class="package-checklist">
-                <li>Up to <strong>100 data rows</strong></li>
-                <li>Clean master CSV (0 rows deleted)</li>
-                <li>Cell-level reversible change log</li>
-                <li>Exceptions sheet for human review</li>
-                <li>Summary &amp; verification report</li>
-                <li><strong>3-day delivery</strong> · <strong>1 revision</strong></li>
-              </ul>
-              <a href="https://www.fiverr.com/dustinrebellato/clean-standardise-and-flag-your-spreadsheet-with-a-verified-report" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-block">Order Basic on Fiverr &rarr;</a>
-            </div>
-
-            <!-- Standard Package -->
-            <div class="package-card featured-package">
-              <span class="package-tag featured-tag">Most Popular</span>
-              <h4 class="package-name">Standard Data Audit</h4>
-              <div class="package-price">US$100 <span class="price-type">/ fixed</span></div>
-              <p class="package-desc">Comprehensive data normalization, duplicate detection, and conflict isolation for operational datasets.</p>
-              <ul class="package-checklist">
-                <li>Up to <strong>2,000 data rows</strong></li>
-                <li>Deep duplicate &amp; conflict isolation</li>
-                <li>Whitespace &amp; character trimming</li>
-                <li>Complete cell-by-cell change log</li>
-                <li>Exceptions checklist for owner sign-off</li>
-                <li><strong>3-day delivery</strong> · <strong>2 revisions</strong></li>
-              </ul>
-              <a href="https://www.fiverr.com/dustinrebellato/clean-standardise-and-flag-your-spreadsheet-with-a-verified-report" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">Order Standard on Fiverr &rarr;</a>
-            </div>
-
-            <!-- Premium Package -->
-            <div class="package-card">
-              <span class="package-tag">High Volume</span>
-              <h4 class="package-name">Premium Dataset Scrub</h4>
-              <div class="package-price">US$200 <span class="price-type">/ fixed</span></div>
-              <p class="package-desc">Full-scale standardization, deduplication, and schema validation for customer, inventory, or order catalogs.</p>
-              <ul class="package-checklist">
-                <li>Up to <strong>10,000 data rows</strong></li>
-                <li>Multi-column duplicate &amp; key conflict audit</li>
-                <li>CSV formula injection defense</li>
-                <li>Full verification &amp; reconciliation report</li>
-                <li>7-day air-gapped deletion receipt</li>
-                <li><strong>7-day delivery</strong> · <strong>3 revisions</strong></li>
-              </ul>
-              <a href="https://www.fiverr.com/dustinrebellato/clean-standardise-and-flag-your-spreadsheet-with-a-verified-report" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-block">Order Premium on Fiverr &rarr;</a>
-            </div>
-          </div>
-          
-          <div class="packages-footer text-center mt-3">
-            <p class="packages-disclaimer">
-              *All packages above are backed by Fiverr’s secure payment escrow. Funds are held safely until you review and approve the final deliverable. Handled under local air-gapped workstation security.
-            </p>
-          </div>
-        </div>
-
-        <!-- Separate Ottawa Local Service Option -->
-        <div class="local-service-card mt-4">
-          <div class="local-service-inner">
-            <div class="local-service-content">
-              <span class="badge-local">Ottawa Local Service</span>
-              <h3>Local Small Business Data Prep Starter</h3>
-              <p>
-                Operating in the Ottawa National Capital Region? We offer a local starter package for small business operators, bookkeepers, and trades: <strong>CA$29 fixed</strong> for 1 UTF-8 CSV (up to 100 rows, 6 columns, 1 MiB) with 2 agreed cleanup rules and an exceptions review sheet.
-              </p>
-            </div>
-            <div class="local-service-action">
-              <a href="https://www.kijiji.ca/v-buy-sell-other/ottawa/excel-&-csv-cleanup-duplicates-formatting-&-import-problems/1745182098" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">View Kijiji Listing &rarr;</a>
-              <a href="contractors.html" class="btn btn-outline" style="margin-left:0.5rem;">Contractor Demo &rarr;</a>
-              <span class="local-payment-note">Direct local order: paid via Interac e-Transfer or Stripe invoice upon scope agreement (not platform escrow)</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Direct Stripe Checkout One-Time Services -->
-        <div class="stripe-services-block mt-4">
-          <div class="stripe-header">
-            <span class="badge">Direct One-Time Services (CAD)</span>
-            <h3>Direct Services (CAD)</h3>
-            <p class="text-muted">Pay securely with Stripe. Direct orders are not platform escrow.</p>
-          </div>
-          <div class="stripe-grid mt-3">
-            <div class="stripe-card">
-              <span class="stripe-tier">Starter</span>
-              <h4>CSV Cleaning Starter</h4>
-              <div class="stripe-price">CA$15.00</div>
-              <p>One CSV file up to 50 data rows. A cleaned copy, change log with every original value, and exceptions report.</p>
-              <a href="https://buy.stripe.com/14A9AT0qB6wc22Sffp7N600" class="btn btn-outline btn-sm btn-block">Pay CA$15 with Stripe &rarr;</a>
-            </div>
-            <div class="stripe-card">
-              <span class="stripe-tier">FULL FILE</span>
-              <h4>Full File CSV Cleaning</h4>
-              <div class="stripe-price">CA$49.00</div>
-              <p>One CSV file up to 2,000 data rows. A cleaned copy, change log with every original value, and exceptions report.</p>
-              <a href="https://buy.stripe.com/dRm9AT6OZ9IofTId7h7N603" class="btn btn-outline btn-sm btn-block">Pay CA$49 with Stripe &rarr;</a>
-            </div>
-            <div class="stripe-card">
-              <span class="stripe-tier">Audit</span>
-              <h4>Duplicate Detection &amp; Audit</h4>
-              <div class="stripe-price">CA$29.00</div>
-              <p>One CSV file up to 2,000 data rows. Read-only report of duplicate groups, row numbers, and input SHA-256 fingerprint.</p>
-              <a href="https://buy.stripe.com/7sY9ATehrdYEfTI7MX7N601" class="btn btn-outline btn-sm btn-block">Pay CA$29 with Stripe &rarr;</a>
-            </div>
-            <div class="stripe-card">
-              <span class="stripe-tier">Quality</span>
-              <h4>Spreadsheet Quality Audit</h4>
-              <div class="stripe-price">CA$39.00</div>
-              <p>Ranked audit and column profile for one CSV up to 100 data rows, 30 columns and 1 MiB. Read-only data health findings.</p>
-              <a href="https://buy.stripe.com/aFadR98X72fW5f4aZ97N602" class="btn btn-outline btn-sm btn-block">Pay CA$39 with Stripe &rarr;</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Free Scanner & Guide Tools Block -->
-        <div class="tools-banner-card mt-4">
-          <div class="tools-banner-grid">
-            <div class="tools-banner-col">
-              <span class="badge">Free Browser Tool</span>
-              <h3>In-Browser CSV Import Scanner</h3>
-              <p>Check your CSV file directly in your browser before software ingestion. Detects formula injection strings, ambiguous dates, duplicates, and delimiter errors. 100% private: files are processed locally on your device and are never uploaded.</p>
-              <div class="tools-links mt-2">
-                <a href="scanner/" class="btn btn-secondary btn-sm">Launch Free Scanner &rarr;</a>
-                <a href="scanner/csv-import-problems.html" class="link-subtle">Sample Findings &rarr;</a>
-              </div>
-            </div>
-            <div class="tools-banner-col">
-              <span class="badge">Reference Guide</span>
-              <h3>Five-Step CSV Import Preparation Guide</h3>
-              <p>Read the technical guide to five checks that catch common CSV import problems before they reach your accounting or CRM database, with a worked example on synthetic data.</p>
-              <div class="tools-links mt-2">
-                <a href="csv-import-guide.html" class="btn btn-outline btn-sm">Read Import Guide &rarr;</a>
-                <a href="showcase/" class="link-subtle">Explore Showcase &rarr;</a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Capabilities Breakdown -->
-        <div class="services-grid mt-5">
-          <article class="service-card">
-            <div class="service-icon">&#9635;</div>
-            <h3 class="service-title">Non-Destructive Duplicate Detection</h3>
-            <p class="service-desc">
-              Automatic duplicate removal can delete entire rows before conflicting values have been reviewed. We take a non-destructive approach: records are preserved, formatting changes are logged, and duplicates or conflicting values are isolated in an exceptions report for your final decision.
-            </p>
-          </article>
-
-          <article class="service-card">
-            <div class="service-icon">&#9634;</div>
-            <h3 class="service-title">CSV Standardization &amp; Whitespace Alignment</h3>
-            <p class="service-desc">
-              Transform messy exports into structured, uniform datasets. We normalize padding whitespace, align inconsistent dates into standard ISO formats (YYYY-MM-DD), and standardize numeric delimiters with a reversible cell-by-cell modification trail.
-            </p>
-          </article>
-
-          <article class="service-card">
-            <div class="service-icon">&#9638;</div>
-            <h3 class="service-title">Structured Data Management &amp; Schema Validation</h3>
-            <p class="service-desc">
-              Prepare reliable tabular records for internal databases, ERPs, or bookkeeping workflows. We structure multi-source CSV files, enforce required headers, preserve leading zeros, and neutralize CSV formula injection hazards.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Technology Section -->
-    <section class="technology-section section-padding bg-alt" id="technology">
-      <div class="container">
-        <div class="technology-grid">
-          <div class="technology-content">
-            <span class="section-eyebrow">Proprietary Engine Architecture</span>
-            <h2 class="section-title">Powered by Event Horizon</h2>
-            <p class="lead">
-              <strong>Event Horizon Core v0.1</strong> is OBSIDIAN's deterministic data processing and verification engine. It replaces unpredictable AI heuristics with audited, rule-based transformation and rigorous mathematical verification.
-            </p>
-
-            <div class="tech-points">
-              <div class="tech-point">
-                <div class="tech-point-icon">&#10003;</div>
-                <div class="tech-point-body">
-                  <h4>Deterministic Scope Validation</h4>
-                  <p>Every dataset is strictly validated against required headers, character encoding, delimiter integrity, and contract thresholds before processing begins.</p>
-                </div>
-              </div>
-
-              <div class="tech-point">
-                <div class="tech-point-icon">&#10003;</div>
-                <div class="tech-point-body">
-                  <h4>Safe Rule-Based Processing</h4>
-                  <p>Transformations—whitespace normalization, ISO date standardization, and spreadsheet injection neutralization—execute deterministically without opaque hallucinations or unlogged modifications.</p>
-                </div>
-              </div>
-
-              <div class="tech-point">
-                <div class="tech-point-icon">&#10003;</div>
-                <div class="tech-point-body">
-                  <h4>Deep Duplicate &amp; Exception Isolation</h4>
-                  <p>Exact and conflicting duplicates are isolated into an exceptions register for human sign-off rather than being silently deleted or guessed.</p>
-                </div>
-              </div>
-
-              <div class="tech-point">
-                <div class="tech-point-icon">&#10003;</div>
-                <div class="tech-point-body">
-                  <h4>Cryptographic Receipts &amp; Row Reconciliation</h4>
-                  <p>Every run generates an immutable <code>event-horizon-receipt.json</code> with SHA-256 digests and mathematical proof that input records reconcile with output records.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="technology-outputs">
-            <div class="outputs-card">
-              <h3 class="outputs-title">The Four Standard Deliverables</h3>
-              <p class="outputs-sub">Every Event Horizon execution delivers four distinct, review-ready files:</p>
-
-              <div class="output-item">
-                <div class="output-file-badge">01</div>
-                <div class="output-file-info">
-                  <strong>Cleaned Master File (<code>cleaned.csv</code>)</strong>
-                  <span>Your original tabular data, standardized and preserved with zero rows deleted.</span>
-                </div>
-              </div>
-
-              <div class="output-item">
-                <div class="output-file-badge">02</div>
-                <div class="output-file-info">
-                  <strong>Cell-Level Change Log (<code>changes.csv</code>)</strong>
-                  <span>Every adjustment recorded cell-by-cell showing row, column, rule, and original value.</span>
-                </div>
-              </div>
-
-              <div class="output-item">
-                <div class="output-file-badge">03</div>
-                <div class="output-file-info">
-                  <strong>Exceptions &amp; Conflict Sheet (<code>exceptions.csv</code>)</strong>
-                  <span>Duplicates, contradictory records, and ambiguous fields isolated for your review.</span>
-                </div>
-              </div>
-
-              <div class="output-item">
-                <div class="output-file-badge">04</div>
-                <div class="output-file-info">
-                  <strong>Verification Summary &amp; Receipt (<code>summary.md</code>)</strong>
-                  <span>Mathematical reconciliation proving input rows match output rows with cryptographic SHA-256 fingerprinting.</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Synthetic Demonstrations Section -->
-    <section class="demonstrations-section section-padding" id="demonstrations">
-      <div class="container">
-        <figure>
-          <video controls muted playsinline preload="none" width="1280" height="720" poster="/launch/pdf-to-csv-demo-poster.jpg" style="max-width:100%;height:auto">
-            <source src="/launch/pdf-to-csv-demo.mp4" type="video/mp4">
-          </video>
-          <figcaption>30-second demo with sample statements: one passes every balance check; one has two running-balance mismatches, so the export is blocked. No audio.</figcaption>
-          <a href="/pdf-to-csv/">Try the free PDF to CSV converter &rarr;</a>
-        </figure>
-        <div class="section-header text-center">
-          <span class="section-eyebrow">Interactive Verification</span>
-          <h2 class="section-title">The 60-Second Data Safety Demonstration</h2>
-          <p class="section-lead">
-            Inspect our exact synthetic demonstration data. See how conventional deduplication deletes critical records, and how our audit process preserves your data without erasing a single row.
-          </p>
-        </div>
-
-        <div class="synthetic-notice-banner">
-          <span class="notice-icon">&#9888;</span>
-          <span class="notice-text"><strong>SYNTHETIC DEMONSTRATION — NOT CUSTOMER WORK:</strong> The sample below uses fictional inventory records tested directly on our production audit engine.</span>
-        </div>
-
-        <aside aria-labelledby="invoice-audit-demo-title" style="margin:24px 0;padding:24px;border:1px solid #cbd7c9;border-radius:12px;background:#f3f7ef;color:#17241e">
-          <p style="font-size:0.8rem;font-weight:700;letter-spacing:0.06em">READ-ONLY CSV AUDIT · SYNTHETIC EXAMPLE</p>
-          <h3 id="invoice-audit-demo-title">One invoice reference. Two amounts. A CA$50 difference to review.</h3>
-          <p>Inspect ten fictional supplier records and the three duplicate or conflict groups found by the existing audit engine. Open the real reports and source fingerprint. CSV exports only; native Excel workbook processing is not demonstrated.</p>
-          <a class="btn btn-primary" href="audit-demo/index.html">Explore the invoice audit example &rarr;</a>
-          <p style="font-size:0.8rem;margin:12px 0 0">Local preview of existing audit capabilities. No new offer or verified payment flow is implied.</p>
-        </aside>
-
-        <!-- Demonstration Tabs -->
-        <div class="demo-wrapper">
-          <div class="demo-tabs" role="tablist" aria-label="Demonstration Views">
-            <button class="demo-tab active" role="tab" aria-selected="true" aria-controls="demoBefore" id="tabBefore">1. Raw Input (Messy)</button>
-            <button class="demo-tab" role="tab" aria-selected="false" aria-controls="demoAfter" id="tabAfter">2. Cleaned Master</button>
-            <button class="demo-tab" role="tab" aria-selected="false" aria-controls="demoChanges" id="tabChanges">3. Change Log</button>
-            <button class="demo-tab" role="tab" aria-selected="false" aria-controls="demoExceptions" id="tabExceptions">4. Exceptions Report</button>
-            <button class="demo-tab" role="tab" aria-selected="false" aria-controls="demoSummary" id="tabSummary">5. Reconciliation</button>
-          </div>
-
-          <div class="demo-tab-panels">
-            <!-- Panel 1: Raw Input -->
-            <div class="demo-panel active" id="demoBefore" role="tabpanel" aria-labelledby="tabBefore">
-              <div class="table-responsive">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Row</th>
-                      <th>SKU</th>
-                      <th>Description</th>
-                      <th>Quantity</th>
-                      <th>Unit Price</th>
-                      <th>Date</th>
-                      <th>Flaw Present</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr class="highlight-warn">
-                      <td>2</td>
-                      <td><code>SKU-001</code></td>
-                      <td><code>&quot; Blue widget &quot;</code></td>
-                      <td>10</td>
-                      <td><code>&quot;1,250.00&quot;</code></td>
-                      <td>2026/10/23</td>
-                      <td>Extra padding spaces; quoted formatted number</td>
-                    </tr>
-                    <tr class="highlight-danger">
-                      <td>3</td>
-                      <td><code>SKU-001</code></td>
-                      <td><code>&quot; Blue widget &quot;</code></td>
-                      <td>10</td>
-                      <td><code>&quot;1,250.00&quot;</code></td>
-                      <td>2026/10/23</td>
-                      <td><strong>Exact duplicate of Row 2</strong></td>
-                    </tr>
-                    <tr class="highlight-warn">
-                      <td>4</td>
-                      <td><code>SKU-001</code></td>
-                      <td><code>Blue widget</code></td>
-                      <td>11</td>
-                      <td><code>1250.00</code></td>
-                      <td>2026-10-23</td>
-                      <td><strong>Conflicting quantity (11 vs 10)</strong> on same SKU</td>
-                    </tr>
-                    <tr>
-                      <td>5</td>
-                      <td><code>SKU-001</code></td>
-                      <td><code>Blue widget</code></td>
-                      <td>10</td>
-                      <td><code>1250.00</code></td>
-                      <td>2026-10-23</td>
-                      <td>ISO date formatting</td>
-                    </tr>
-                    <tr>
-                      <td>6</td>
-                      <td><code>SKU-002</code></td>
-                      <td><code>Cable</code></td>
-                      <td>5</td>
-                      <td><code>20.00</code></td>
-                      <td>2026-10-23</td>
-                      <td>Standard entry</td>
-                    </tr>
-                    <tr class="highlight-danger">
-                      <td>7</td>
-                      <td><code>SKU-002</code></td>
-                      <td><code>Cable</code></td>
-                      <td>5</td>
-                      <td><code>20.00</code></td>
-                      <td>2026-10-23</td>
-                      <td><strong>Exact duplicate of Row 6</strong></td>
-                    </tr>
-                    <tr>
-                      <td>8</td>
-                      <td><code>SKU-003</code></td>
-                      <td><code>Bracket</code></td>
-                      <td>0</td>
-                      <td><code>0.00</code></td>
-                      <td>2026-10-24</td>
-                      <td>Zero quantity entry</td>
-                    </tr>
-                    <tr class="highlight-warn">
-                      <td>9</td>
-                      <td><code>SKU-004</code></td>
-                      <td><em>(empty)</em></td>
-                      <td>3</td>
-                      <td><code>?</code></td>
-                      <td>10/11/2026</td>
-                      <td>Missing description; unparseable price symbol (<code>?</code>)</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p class="table-caption text-muted">Raw synthetic inventory dataset showing 8 data records with whitespace, duplicate, and ambiguity defects.</p>
-            </div>
-
-            <!-- Panel 2: Cleaned Master -->
-            <div class="demo-panel" id="demoAfter" role="tabpanel" aria-labelledby="tabAfter" hidden>
-              <div class="table-responsive">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Row</th>
-                      <th>SKU</th>
-                      <th>Description</th>
-                      <th>Quantity</th>
-                      <th>Unit Price</th>
-                      <th>Date</th>
-                      <th>Preservation Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr class="highlight-success">
-                      <td>2</td>
-                      <td><code>SKU-001</code></td>
-                      <td><code>Blue widget</code></td>
-                      <td>10</td>
-                      <td>1,250.00</td>
-                      <td>2026/10/23</td>
-                      <td>Whitespace normalized; preserved</td>
-                    </tr>
-                    <tr class="highlight-success">
-                      <td>3</td>
-                      <td><code>SKU-001</code></td>
-                      <td><code>Blue widget</code></td>
-                      <td>10</td>
-                      <td>1,250.00</td>
-                      <td>2026/10/23</td>
-                      <td><strong>Preserved (0 rows deleted)</strong></td>
-                    </tr>
-                    <tr class="highlight-success">
-                      <td>4</td>
-                      <td><code>SKU-001</code></td>
-                      <td><code>Blue widget</code></td>
-                      <td>11</td>
-                      <td>1250.00</td>
-                      <td>2026-10-23</td>
-                      <td>Preserved; conflict isolated in audit</td>
-                    </tr>
-                    <tr class="highlight-success">
-                      <td>5</td>
-                      <td><code>SKU-001</code></td>
-                      <td><code>Blue widget</code></td>
-                      <td>10</td>
-                      <td>1250.00</td>
-                      <td>2026-10-23</td>
-                      <td>Preserved</td>
-                    </tr>
-                    <tr class="highlight-success">
-                      <td>6</td>
-                      <td><code>SKU-002</code></td>
-                      <td><code>Cable</code></td>
-                      <td>5</td>
-                      <td>20.00</td>
-                      <td>2026-10-23</td>
-                      <td>Preserved</td>
-                    </tr>
-                    <tr class="highlight-success">
-                      <td>7</td>
-                      <td><code>SKU-002</code></td>
-                      <td><code>Cable</code></td>
-                      <td>5</td>
-                      <td>20.00</td>
-                      <td>2026-10-23</td>
-                      <td><strong>Preserved (0 rows deleted)</strong></td>
-                    </tr>
-                    <tr class="highlight-success">
-                      <td>8</td>
-                      <td><code>SKU-003</code></td>
-                      <td><code>Bracket</code></td>
-                      <td>0</td>
-                      <td>0.00</td>
-                      <td>2026-10-24</td>
-                      <td>Preserved</td>
-                    </tr>
-                    <tr class="highlight-success">
-                      <td>9</td>
-                      <td><code>SKU-004</code></td>
-                      <td><em>(empty)</em></td>
-                      <td>3</td>
-                      <td><code>?</code></td>
-                      <td>10/11/2026</td>
-                      <td>Preserved; ambiguous fields flagged for human review</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p class="table-caption text-success">Cleaned master table: 100% of rows preserved, whitespace trimmed, and zero records silently dropped.</p>
-            </div>
-
-            <!-- Panel 3: Change Log -->
-            <div class="demo-panel" id="demoChanges" role="tabpanel" aria-labelledby="tabChanges" hidden>
-              <div class="table-responsive">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Row</th>
-                      <th>Column</th>
-                      <th>Transformation Rule</th>
-                      <th>Original Value</th>
-                      <th>Standardized Value</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>2</td>
-                      <td><code>description</code></td>
-                      <td><code>whitespace_trim</code></td>
-                      <td><code>&quot; Blue widget &quot;</code></td>
-                      <td><code>&quot;Blue widget&quot;</code></td>
-                    </tr>
-                    <tr>
-                      <td>3</td>
-                      <td><code>description</code></td>
-                      <td><code>whitespace_trim</code></td>
-                      <td><code>&quot; Blue widget &quot;</code></td>
-                      <td><code>&quot;Blue widget&quot;</code></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p class="table-caption text-muted">Cell-by-cell modification trail documenting every single normalization so changes can be audited or reversed.</p>
-            </div>
-
-            <!-- Panel 4: Exceptions -->
-            <div class="demo-panel" id="demoExceptions" role="tabpanel" aria-labelledby="tabExceptions" hidden>
-              <div class="table-responsive">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Row</th>
-                      <th>Target Column</th>
-                      <th>Exception Category</th>
-                      <th>Audit Detail</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr class="highlight-danger">
-                      <td>3</td>
-                      <td><code>(whole row)</code></td>
-                      <td><code>duplicate-row</code></td>
-                      <td>Identical to Row 2; both rows preserved, flagged for client confirmation.</td>
-                    </tr>
-                    <tr class="highlight-danger">
-                      <td>7</td>
-                      <td><code>(whole row)</code></td>
-                      <td><code>duplicate-row</code></td>
-                      <td>Identical to Row 6; both rows preserved, flagged for client confirmation.</td>
-                    </tr>
-                    <tr class="highlight-warn">
-                      <td>9</td>
-                      <td><code>description</code></td>
-                      <td><code>missing-value</code></td>
-                      <td>Empty cell; isolated for human review rather than guessing data.</td>
-                    </tr>
-                    <tr class="highlight-warn">
-                      <td>2, 3</td>
-                      <td><code>unit_price</code></td>
-                      <td><code>ambiguous-value</code></td>
-                      <td>Formatted currency string with comma; preserved without lossy type coercion.</td>
-                    </tr>
-                    <tr class="highlight-warn">
-                      <td>9</td>
-                      <td><code>unit_price</code></td>
-                      <td><code>ambiguous-value</code></td>
-                      <td>Contains unparseable symbol <code>?</code>; isolated rather than coerced to zero.</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p class="table-caption text-muted">Exceptions Review Sheet isolating ambiguities, conflicts, and duplicates for explicit owner sign-off.</p>
-            </div>
-
-            <!-- Panel 5: Summary -->
-            <div class="demo-panel" id="demoSummary" role="tabpanel" aria-labelledby="tabSummary" hidden>
-              <div class="summary-metrics-grid">
-                <div class="summary-metric-card">
-                  <span class="metric-title">Input Rows</span>
-                  <span class="metric-value">8</span>
-                </div>
-                <div class="summary-metric-card">
-                  <span class="metric-title">Output Rows</span>
-                  <span class="metric-value">8</span>
-                </div>
-                <div class="summary-metric-card highlight-metric">
-                  <span class="metric-title">Rows Deleted</span>
-                  <span class="metric-value">0</span>
-                </div>
-                <div class="summary-metric-card">
-                  <span class="metric-title">Logged Changes</span>
-                  <span class="metric-value">2</span>
-                </div>
-                <div class="summary-metric-card">
-                  <span class="metric-title">Exceptions Flagged</span>
-                  <span class="metric-value">6</span>
-                </div>
-                <div class="summary-metric-card">
-                  <span class="metric-title">Execution Speed</span>
-                  <span class="metric-value">0.01s</span>
-                </div>
-              </div>
-              <p class="table-caption text-center text-success mt-3">
-                <strong>Reconciliation Verified:</strong> Input row count matches output row count exactly. Zero data loss.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- The 30-Second Comparison Card -->
-        <div class="comparison-card mt-4">
-          <div class="comparison-header">
-            <h3>Why Conventional Deduplication Destroys Business Data</h3>
-          </div>
-          <div class="comparison-grid">
-            <div class="comparison-col danger-border">
-              <h4>Conventional Deduplication</h4>
-              <p class="text-muted">Tools like Excel "Remove Duplicates" make silent, irreversible assumptions:</p>
-              <ul>
-                <li>Forces you to choose between leaving conflicts unflagged or permanently deleting rows.</li>
-                <li>Silently discards updated customer phone numbers or addresses without a change log.</li>
-                <li>Leaves you with zero audit trail and zero way to recover erased records.</li>
-              </ul>
-            </div>
-            <div class="comparison-col success-border">
-              <h4>Our Non-Destructive Protocol</h4>
-              <p class="text-muted">A deterministic, non-destructive process designed to protect business records:</p>
-              <ul>
-                <li>100% of rows are retained in the master file; zero rows deleted without authorization.</li>
-                <li>All formatting adjustments are logged cell-by-cell in a reversible audit trail.</li>
-                <li>Duplicates and conflicting values are flagged in an exceptions sheet so you stay in control.</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    
-    <!-- Technical Articles & Resources Section -->
-    <section class="articles-section section-padding" id="articles">
-      <div class="container">
-        <div class="section-header text-center">
-          <span class="section-eyebrow">Practical Data Engineering</span>
-          <h2 class="section-title">Technical Articles &amp; Operational Guides</h2>
-          <p class="section-subtitle">
-            Ground-level operational knowledge for operators, small businesses, and ecommerce teams managing mission-critical spreadsheets.
-          </p>
-        </div>
-
-        <div class="articles-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.5rem; margin-top:2.5rem;">
-          <!-- Article Card 1 -->
-          <article class="card article-card" style="display:flex; flex-direction:column; justify-content:space-between; padding:1.75rem; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-card);">
-            <div>
-              <span class="badge" style="font-size:0.75rem;">Data Integrity</span>
-              <h3 style="font-size:1.25rem; margin:0.8rem 0; color:var(--text-heading); line-height:1.35;">
-                Why Removing Duplicate Spreadsheet Rows Can Destroy Important Customer Information
-              </h3>
-              <p class="text-muted" style="font-size:0.95rem; line-height:1.6;">
-                How naive "first-row-wins" deduplication silently deletes updated shipping addresses, phone numbers, and recent orders without an audit trail.
-              </p>
-            </div>
-            <div style="margin-top:1.5rem; border-top:1px solid var(--border-color); padding-top:1rem;">
-              <a href="articles/duplicate-removal-risks.html" class="btn btn-sm btn-outline btn-block">Read Article &rarr;</a>
-            </div>
-          </article>
-
-          <!-- Article Card 2 -->
-          <article class="card article-card" style="display:flex; flex-direction:column; justify-content:space-between; padding:1.75rem; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-card);">
-            <div>
-              <span class="badge" style="font-size:0.75rem;">Import Architecture</span>
-              <h3 style="font-size:1.25rem; margin:0.8rem 0; color:var(--text-heading); line-height:1.35;">
-                Five CSV Import Problems That Cause Silent Business Data Errors
-              </h3>
-              <p class="text-muted" style="font-size:0.95rem; line-height:1.6;">
-                A deep dive into leading zero loss, transposed calendar dates, unescaped multi-line text, encoding mismatches, and scientific notation errors.
-              </p>
-            </div>
-            <div style="margin-top:1.5rem; border-top:1px solid var(--border-color); padding-top:1rem;">
-              <a href="articles/five-csv-import-problems.html" class="btn btn-sm btn-outline btn-block">Read Article &rarr;</a>
-            </div>
-          </article>
-
-          <!-- Article Card 3 -->
-          <article class="card article-card" style="display:flex; flex-direction:column; justify-content:space-between; padding:1.75rem; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-card);">
-            <div>
-              <span class="badge" style="font-size:0.75rem;">Ecommerce Operations</span>
-              <h3 style="font-size:1.25rem; margin:0.8rem 0; color:var(--text-heading); line-height:1.35;">
-                How to Audit a Shopify Product Export Before Importing Inventory Changes
-              </h3>
-              <p class="text-muted" style="font-size:0.95rem; line-height:1.6;">
-                Five critical pre-import checks for Shopify merchants to prevent catalog splitting, inventory overwrites, and decimal pricing bugs.
-              </p>
-            </div>
-            <div style="margin-top:1.5rem; border-top:1px solid var(--border-color); padding-top:1rem;">
-              <a href="articles/shopify-inventory-audit.html" class="btn btn-sm btn-outline btn-block">Read Article &rarr;</a>
-            </div>
-          </article>
-        </div>
-
-        <section aria-labelledby="bank-import-errors">
-          <h3 id="bank-import-errors">QuickBooks and Xero import errors</h3>
-          <ul>
-            <li><a href="/guides/qbo-amount/">QuickBooks: invalid transaction amount</a></li>
-            <li><a href="/guides/qbo-account-type/">QuickBooks: different account type</a></li>
-            <li><a href="/guides/xero-statement/">Xero: no valid statement data</a></li>
-            <li><a href="/guides/xero-import/">Xero: problem importing the file</a></li>
-            <li><a href="/guides/xero-file-type/">Xero: file type is invalid</a></li>
-            <li><a href="/guides/qbo-some-info-missing/">QuickBooks: some info may be missing from your file</a></li>
-            <li><a href="/guides/pdf-statement-to-quickbooks/">Import a PDF bank statement into QuickBooks Online</a></li>
-            <li><a href="/guides/pdf-statement-to-xero/">Import a PDF bank statement into Xero</a></li>
-            <li><a href="/guides/qbo-date-format/">Fix wrong or rejected dates in QuickBooks Online</a></li>
-            <li><a href="/guides/qbo-duplicate-transactions/">Fix duplicate bank transactions after a QuickBooks CSV upload</a></li>
-          </ul>
-        </section>
-
-        <!-- Banner to Free Scanner -->
-        <div class="callout-banner mt-4" style="background:var(--bg-alt); border:2px dashed var(--primary-accent); border-radius:8px; padding:1.75rem; text-align:center;">
-          <h3 style="margin-top:0; color:var(--primary-accent);">Test Your Own Spreadsheet Before Importing</h3>
-          <p class="text-muted" style="max-width:650px; margin:0.5rem auto 1.25rem;">
-            Run our free browser-based diagnostic scanner on any CSV file up to 25 MB. Checks duplicates, formatting defects, and formula risks with zero data uploads.
-          </p>
-          <a href="scanner/" class="btn btn-primary">Launch Free In-Browser CSV Scanner &rarr;</a>
-          <a href="csv-import-guide.html" class="btn btn-outline" style="margin-left:0.5rem;">5-Step Import Guide &rarr;</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- About the Founder Section -->
-    <section class="about-section section-padding bg-alt" id="about">
-      <div class="container about-grid">
-        <div class="about-image-col">
-          <div class="founder-badge-card">
-            <div class="founder-avatar-placeholder">
-              <span class="avatar-initials">DR</span>
-            </div>
-            <div class="founder-identity">
-              <h3 class="founder-name">Dustin Rebellato</h3>
-              <p class="founder-role">Founder &amp; Principal Systems Engineer</p>
-              <p class="founder-location">&#128205; Ottawa, Ontario, Canada</p>
-            </div>
-            <div class="founder-stats">
-              <div class="stat-row">
-                <span>Company:</span>
-                <strong>OBSIDIAN Venture Systems</strong>
-              </div>
-              <div class="stat-row">
-                <span>Founder &amp; Principal:</span>
-                <strong>Dustin Rebellato</strong>
-              </div>
-              <div class="stat-row">
-                <span>Core Discipline:</span>
-                <strong>Data Integrity &amp; Verification</strong>
-              </div>
-              <div class="stat-row">
-                <span>Philosophy:</span>
-                <strong>Intelligent Sufficiency</strong>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="about-content-col">
-          <span class="section-eyebrow">About OBSIDIAN Venture Systems</span>
-          <h2 class="section-title">Rooted in Real Operations. Driven by Intelligent Sufficiency.</h2>
-          
-          <div class="about-body">
-            <p>
-              <strong>OBSIDIAN Venture Systems</strong> is an independent operational technology company headquartered in Ottawa, Ontario, founded by Dustin Rebellato. We specialize in precision spreadsheet data cleanup, non-destructive duplicate audits, and mathematical data verification for businesses, bookkeepers, and operators who require reliable records.
-            </p>
-            <p>
-              Dustin’s background bridges five years of demanding physical operations in construction, demolition, and document control with competitive athletic coaching and computational data architecture. In physical construction, unverified assumptions lead to structural failures. The same law governs business data: a single corrupted delimiter, dropped leading zero, or silently deleted customer record can cripple operations.
-            </p>
-            <blockquote class="founder-quote">
-              &ldquo;Less waste. More intelligence. Greater human benefit. We do not invent complexity to justify software fees. We build lean, verifiable systems that solve real operational problems and keep humans in complete control of their decisions.&rdquo;
-            </blockquote>
-            <p>
-              Every project is powered by <strong>Event Horizon Core</strong> under strict confidentiality protocols: zero third-party AI exposure, isolated local workstation execution, mathematical verification, and signed cryptographic deletion receipts.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Contact & Qualified Inquiry Section -->
-    <section class="contact-section section-padding" id="contact">
-      <div class="container">
-        <div class="section-header text-center">
-          <span class="section-eyebrow">Direct Commercial Inquiry</span>
-          <h2 class="section-title">Start a Qualified Commercial Inquiry</h2>
-          <p class="section-lead">
-            Tell us about your data or operational challenge. We review your requirements and confirm scope, compatibility, and turnaround within 24 hours before any order is accepted.
-          </p>
-        </div>
-
-        <div class="contact-grid">
-          <!-- Inquiry Form -->
-          <div class="contact-form-card">
-            <div class="form-intro-note">
-              <strong>Data Privacy &amp; Inquiry Process:</strong>
-              <p class="text-muted text-xs">
-                This client-side scope tool compiles your non-confidential project requirements into a structured inquiry package. It does NOT upload files or data to unverified servers. Review your summary below, then send it to our operational inbox or use our verified platform channels.
-              </p>
-            </div>
-
-            <form id="inquiryForm" class="inquiry-form" novalidate>
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="contactName">Your Name <span class="required">*</span></label>
-                  <input type="text" id="contactName" name="name" class="form-control" placeholder="e.g. Jane Doe" required>
-                </div>
-                <div class="form-group">
-                  <label for="contactEmail">Business Email <span class="required">*</span></label>
-                  <input type="email" id="contactEmail" name="email" class="form-control" placeholder="e.g. jane@business.com" required>
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="serviceNeeded">Service Tier Required <span class="required">*</span></label>
-                  <select id="serviceNeeded" name="service" class="form-control" required>
-                    <option value="" disabled selected>Select a commercial service</option>
-                    <option value="fiverr-basic">Fiverr Basic (US$20 / Up to 100 Rows)</option>
-                    <option value="fiverr-standard">Fiverr Standard Audit (US$100 / Up to 2,000 Rows)</option>
-                    <option value="fiverr-premium">Fiverr Premium Scrub (US$200 / Up to 10,000 Rows)</option>
-                    <option value="ottawa-starter">Ottawa Local Starter (CA$29 / Up to 100 Rows)</option>
-                    <option value="invoice-ca15">Direct invoice: CSV Cleaning Starter (CA$15 / up to 50 rows)</option>
-                    <option value="invoice-ca29">Direct invoice: Duplicate Detection &amp; Audit (CA$29 / up to 2,000 rows)</option>
-                    <option value="invoice-ca39">Direct invoice: Spreadsheet Quality Audit (CA$39 / up to 100 rows, 30 columns)</option>
-                    <option value="custom-consultation">Custom Operational Consultation</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label for="rowCount">Estimated Row &amp; Column Count</label>
-                  <input type="text" id="rowCount" name="row_count" class="form-control" placeholder="e.g. ~500 rows, 8 columns">
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="destinationSoftware">Where do you plan to use the cleaned file? <span class="required">*</span></label>
-                <input type="text" id="destinationSoftware" name="destination" class="form-control" placeholder="e.g. Internal Excel review, QuickBooks Online, custom ERP, inventory database" required>
-              </div>
-
-              <div class="form-group">
-                <label for="projectDescription">Non-Confidential Problem Description <span class="required">*</span></label>
-                <textarea id="projectDescription" name="description" class="form-control" rows="4" placeholder="Describe the formatting issues, duplicates, or errors you need resolved. (Do NOT include confidential client data, passwords, or personal identifying numbers)." required></textarea>
-              </div>
-
-              <div class="form-check">
-                <input type="checkbox" id="privacyConsent" name="privacy_consent" class="form-check-input" required>
-                <label for="privacyConsent" class="form-check-label">
-                  I understand that client data is processed under strict local confidentiality, and I have omitted confidential, banking, or sensitive customer details from this initial inquiry.
-                </label>
-              </div>
-
-              <div class="form-actions mt-3">
-                <button type="submit" class="btn btn-primary btn-block" id="submitBtn">
-                  <span>Compile Inquiry Summary &rarr;</span>
-                </button>
-              </div>
-
-              <div id="formStatus" class="form-status" role="status" aria-live="polite"></div>
-            </form>
-
-            <!-- Generated Draft Staging Box -->
-            <div id="inquiryDraftBox" class="inquiry-draft-box" hidden>
-              <div class="draft-header">
-                <strong>Inquiry Package Compiled</strong>
-                <button type="button" class="btn-close" id="closeDraftBtn" aria-label="Close draft view">&times;</button>
-              </div>
-              <p class="draft-notice">Review your structured project summary. You can send it directly to our operations inbox or copy it below:</p>
-              <textarea id="draftText" class="form-control draft-textarea" readonly rows="8"></textarea>
-              <div class="draft-actions">
-                <a id="emailMailtoBtn" href="mailto:hello@obsidianventuresystems.tech" class="btn btn-primary btn-sm">Send to Operations Inbox</a>
-                <button type="button" id="copyDraftBtn" class="btn btn-outline btn-sm">Copy Summary to Clipboard</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Commercial Safeguards & Alternate Channels -->
-          <div class="contact-info-card">
-            <h3 class="info-card-title">Commercial Purchase Routes</h3>
-            
-            <div class="info-block">
-              <h4>Company Inquiries &amp; Operations</h4>
-              <p>Primary business inquiries:</p>
-              <p class="contact-email"><code>hello@obsidianventuresystems.tech</code></p>
-              <p class="text-muted text-xs" style="margin-top:0.35rem;">Operational Dispatch: <code>obsidian1change1the1world@gmail.com</code></p>
-              <span class="text-muted text-xs">Standard response time: within 24 hours.</span>
-            </div>
-
-            <div class="info-block">
-              <h4>Verified Commercial Channels</h4>
-              <p>Choose your preferred route: order via Fiverr's protected milestone escrow, or connect on Kijiji for Ottawa local service:</p>
-              <ul class="marketplace-links">
-                <li>
-                  <a href="https://www.fiverr.com/dustinrebellato/clean-standardise-and-flag-your-spreadsheet-with-a-verified-report" target="_blank" rel="noopener noreferrer" class="channel-link">
-                    <strong>Fiverr Gig #512446708</strong>
-                    <span>Spreadsheet Cleanup &amp; Duplicate Audit (Basic US$20 · Standard US$100 · Premium US$200) &rarr;</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="https://www.kijiji.ca/v-buy-sell-other/ottawa/excel-&-csv-cleanup-duplicates-formatting-&-import-problems/1745182098" target="_blank" rel="noopener noreferrer" class="channel-link">
-                    <strong>Kijiji Ottawa Ad #1745182098</strong>
-                    <span>Ottawa Local Small Business Data Prep (CA$29 Starter) &rarr;</span>
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div class="info-block privacy-guarantee">
-              <h4>Privacy &amp; Data Security Protocol</h4>
-              <ul>
-                <li>Local air-gapped workstation processing</li>
-                <li>Zero uploading to third-party public AI models</li>
-                <li>Cryptographic file hash verification</li>
-                <li>Permanent 7-day data deletion with signed certificate</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Site Footer -->
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-brand">
-        <a href="#home" class="brand-link">
-          <span class="brand-glyph">&#9670;</span>
-          <span class="brand-name">OBSIDIAN</span>
-          <span class="brand-sub" style="font-size:0.75rem; letter-spacing:0.06em; color:var(--text-muted); margin-left:0.35rem; font-weight:700;">VENTURE SYSTEMS</span>
-        </a>
-        <p class="footer-tagline">
-          Precision Spreadsheet Cleaning &amp; Data Verification
-        </p>
-        <p class="footer-sub">
-          Powered by Event Horizon Core v0.1. Providing verified data cleaning, spreadsheet audits, and structured operational intelligence from Ottawa, Ontario. Founder: Dustin Rebellato.
-        </p>
-      </div>
-
-      <div class="footer-links">
-        <div class="footer-col">
-          <h4>Navigation</h4>
-          <ul>
-            <li><a href="#home">Home</a></li>
-            <li><a href="#services">Services &amp; Pricing</a></li>
-            <li><a href="contractors.html">Contractor Data Cleanup</a></li>
-            <li><a href="#technology">Technology</a></li>
-            <li><a href="#demonstrations">Synthetic Demonstration</a></li>
-            <li><a href="#about">About Dustin</a></li>
-            <li><a href="#articles">Articles &amp; Guides</a></li>
-            <li><a href="#contact">Contact &amp; Inquiries</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h4>Commercial Services</h4>
-          <ul>
-            <li><a href="#services">Non-Destructive Auditing</a></li>
-            <li><a href="#services">CSV Standardization</a></li>
-            <li><a href="contractors.html">Contractor &amp; Trade Supplier Cleanup (CA$29)</a></li>
-            <li><a href="#services">Duplicate &amp; Conflict Detection</a></li>
-            <li><a href="#services">Structured Register Research</a></li>
-            <li><a href="#services">Operational Workflow Design</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h4>Operating Standards</h4>
-          <ul>
-            <li>Non-Destructive Auditing</li>
-            <li>Mathematical Reconciliation</li>
-            <li>Air-Gapped Local Privacy</li>
-            <li>Signed 7-Day Deletion</li>
-            <li>Human-First Control</li>
-          </ul>
-        </div>
+        <p class="hero-note">Free sample: the first 25 rows of one CSV, with the change log. Then from CA$15, paid by card through Stripe.</p>
       </div>
     </div>
 
-    <div class="container footer-bottom">
-      <p class="copyright">
-        &copy; 2026 OBSIDIAN Venture Systems. Founder: Dustin Rebellato. All rights reserved.
-      </p>
-      <p class="legal-notice">
-        <strong>Notice &amp; Disclaimer:</strong> OBSIDIAN Venture Systems is an independent operational technology studio founded by Dustin Rebellato. Demonstrations presented on this site are synthetic and illustrative; no customer results or financial warranties are implied. Client data is handled under strict confidentiality, local air-gapped isolation, and 7-day deletion protocols.
-      </p>
-    </div>
-  </footer>
+    <figure class="log" aria-label="Sample change log for an invented bank export">
+      <div class="log-head"><strong>Change log</strong><span>sample bank export, invented data</span></div>
+      <ol>
+        <li><span class="row">row 2</span>
+          <span class="cell"><del>"  SHELL  CANADA 4410 "</del><ins>SHELL CANADA 4410</ins></span>
+          <span class="why">Extra spaces removed</span></li>
+        <li><span class="row">row 3</span>
+          <span class="cell"><del>$1,250.00</del><ins>1250.00</ins></span>
+          <span class="why">Currency sign and comma removed</span></li>
+        <li class="flag"><span class="row">row 4</span>
+          <span class="cell">same as row 3</span>
+          <span class="why">Possible duplicate. Kept and flagged for you</span></li>
+        <li><span class="row">row 5</span>
+          <span class="cell"><del>, , ,</del></span>
+          <span class="why">Empty row left out, and counted in the row check</span></li>
+        <li class="flag"><span class="row">row 6</span>
+          <span class="cell">03/04/2026</span>
+          <span class="why">Day or month first? Left as is and flagged</span></li>
+      </ol>
+      <div class="log-foot"><span><b>25</b> rows in</span><span><b>24</b> rows out + <b>1</b> empty row accounted for</span></div>
+    </figure>
+  </div>
+</div>
 
-  <script src="app.js"></script>
+<section id="tools" aria-labelledby="tools-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="tools-h">Try it yourself first</h2>
+      <p class="lede">These run in your browser. Your file stays on your computer.</p>
+    </div>
+    <div class="tools">
+      <div class="tool">
+        <h3>Check My CSV</h3>
+        <p>Finds rows with the wrong number of fields, dates that won't parse, duplicates, empty values and cells a spreadsheet would treat as formulas.</p>
+        <p><a href="/scanner/">Check a file</a></p>
+      </div>
+      <div class="tool">
+        <h3>PDF statement to CSV <span class="muted small">beta</span></h3>
+        <p>Turns a text-based PDF bank statement into a CSV, and pauses the export if any running balance doesn't add up.</p>
+        <p><a href="/pdf-to-csv/">Convert a statement</a></p>
+      </div>
+      <div class="tool">
+        <h3>Import error guides</h3>
+        <p>Plain fixes for the QuickBooks and Xero messages people get stuck on, with links to the official help pages.</p>
+        <p><a href="#articles">Find your error</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="demonstrations" aria-labelledby="demo-h">
+  <div class="wrap demo">
+    <video controls muted playsinline preload="none" width="1280" height="720" poster="/launch/pdf-to-csv-demo-poster.jpg">
+      <source src="/launch/pdf-to-csv-demo.mp4" type="video/mp4">
+    </video>
+    <div>
+      <h2 id="demo-h">See the balance check catch a mistake</h2>
+      <p class="lede">30 seconds, no audio. One sample statement passes every check. The other has two running balances off by a dollar, so the export stays locked until you look.</p>
+      <p><a href="/pdf-to-csv/">Try the converter</a> <span class="muted">or</span> <a href="/scanner/csv-import-problems.html">see sample scanner findings</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="services" aria-labelledby="price-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="price-h">Prices</h2>
+      <p class="lede">One CSV or TSV file per order. Pay by card, then email the file from the same address with your receipt number. Delivery within 3 business days.</p>
+    </div>
+
+    <div class="sample free-sample-offer">
+      <p class="lead">Not sure yet? We'll clean the first 25 rows free.</p>
+      <a class="btn btn-primary" href="mailto:obsidian1change1the1world@gmail.com?subject=Free%20sample%20clean">Email for a free sample</a>
+      <p class="terms">CSV or TSV only (export Excel to CSV first). One sample per person or business. Remove names, emails, phone numbers and account numbers first, and never send passwords or card numbers. We reply within 2 business days.</p>
+    </div>
+
+    <ul class="ledger">
+      <li class="stripe-card">
+        <span class="stripe-tier">Starter</span>
+        <h4>CSV Cleaning Starter</h4>
+        <p>One file up to 50 data rows. Cleaned copy, change log with every original value, and an exceptions report.</p>
+        <div class="stripe-price">CA$15</div>
+        <a class="btn btn-quiet btn-sm" href="https://buy.stripe.com/14A9AT0qB6wc22Sffp7N600">Pay CA$15</a>
+      </li>
+      <li class="stripe-card">
+        <span class="stripe-tier">Full file</span>
+        <h4>Full File CSV Cleaning</h4>
+        <p>One file up to 2,000 data rows. Cleaned copy, change log with every original value, and an exceptions report.</p>
+        <div class="stripe-price">CA$49</div>
+        <a class="btn btn-primary btn-sm" href="https://buy.stripe.com/dRm9AT6OZ9IofTId7h7N603">Pay CA$49</a>
+      </li>
+      <li class="stripe-card">
+        <span class="stripe-tier">Audit</span>
+        <h4>Duplicate Detection &amp; Audit</h4>
+        <p>Up to 2,000 data rows. Read-only report of duplicate groups with row numbers, and a fingerprint of your file. Nothing is changed.</p>
+        <div class="stripe-price">CA$29</div>
+        <a class="btn btn-quiet btn-sm" href="https://buy.stripe.com/7sY9ATehrdYEfTI7MX7N601">Pay CA$29</a>
+      </li>
+      <li class="stripe-card">
+        <span class="stripe-tier">Audit</span>
+        <h4>Spreadsheet Quality Audit</h4>
+        <p>Up to 100 rows, 30 columns and 1 MiB. Ranked read-only findings and a profile of every column.</p>
+        <div class="stripe-price">CA$39</div>
+        <a class="btn btn-quiet btn-sm" href="https://buy.stripe.com/aFadR98X72fW5f4aZ97N602">Pay CA$39</a>
+      </li>
+    </ul>
+    <p class="other-ways">Prefer a marketplace? <a href="https://www.fiverr.com/dustinrebellato/clean-standardise-and-flag-your-spreadsheet-with-a-verified-report">Order on Fiverr</a> with escrow (US$20 to US$200, up to 10,000 rows), or clean a file yourself on <a href="https://apify.com/obsidian-venture-systems/dataproof-csv-fix">Apify</a> for US$2. Ottawa trades and contractors: <a href="/contractors.html">see the local starter</a>.</p>
+  </div>
+</section>
+
+<section id="technology" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="how-h">How it works</h2>
+      <p class="lede">Rule-based cleanup, not guesswork. When a value could mean two things, it's flagged for you instead of changed.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Send your file</h3><p>Email one CSV or TSV after paying, or for your free sample. Leave out anything personal the cleanup doesn't need.</p></li>
+      <li><h3>We clean it</h3><p>Spacing, currency signs, number formats and empty rows are fixed. Possible duplicates and unclear dates are flagged, never deleted or guessed.</p></li>
+      <li><h3>You review and import</h3><p>Check the flagged rows, then import the cleaned file. We can't guarantee QuickBooks or Xero will accept it, but it's prepared to their published formats.</p></li>
+    </ol>
+    <div class="files" aria-label="What you get back">
+      <div><code>cleaned.csv</code><p>Your rows, cleaned, in the same order.</p></div>
+      <div><code>changes.csv</code><p>Every edit: row, column, before and after.</p></div>
+      <div><code>exceptions.csv</code><p>Possible duplicates and conflicts for you to decide.</p></div>
+      <div><code>summary.md</code><p>Rows in and rows out, reconciled.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="articles" aria-labelledby="guides-h">
+  <div class="wrap two">
+    <div>
+      <h2 id="guides-h">QuickBooks and Xero import fixes</h2>
+      <p class="lede">Find the message you're seeing.</p>
+      <ul class="links">
+        <li><a href="/guides/qbo-some-info-missing/">QuickBooks: some info may be missing from your file</a></li>
+        <li><a href="/guides/qbo-amount/">QuickBooks: invalid transaction amount</a></li>
+        <li><a href="/guides/qbo-account-type/">QuickBooks: different account type</a></li>
+        <li><a href="/guides/qbo-date-format/">QuickBooks: wrong or rejected dates</a></li>
+        <li><a href="/guides/qbo-duplicate-transactions/">QuickBooks: duplicates after a CSV upload</a></li>
+        <li><a href="/guides/pdf-statement-to-quickbooks/">PDF bank statement into QuickBooks Online</a></li>
+        <li><a href="/guides/xero-statement/">Xero: no valid statement data</a></li>
+        <li><a href="/guides/xero-import/">Xero: problem importing the file</a></li>
+        <li><a href="/guides/xero-file-type/">Xero: file type is invalid</a></li>
+        <li><a href="/guides/pdf-statement-to-xero/">PDF bank statement into Xero</a></li>
+      </ul>
+      <p class="small muted" style="margin-top:18px">Longer reads: <a href="/articles/five-csv-import-problems.html">five CSV import problems</a>, <a href="/articles/duplicate-removal-risks.html">why deleting duplicate rows is risky</a>, <a href="/articles/shopify-inventory-audit.html">auditing a Shopify export</a>.</p>
+    </div>
+    <div id="faq">
+      <h2>Questions</h2>
+      <details><summary>Can you work with Excel files?</summary><p>Export the sheet to CSV first (File, Save As, CSV). Native .xlsx files aren't accepted.</p></details>
+      <details><summary>Will the cleaned file import into QuickBooks or Xero?</summary><p>It's prepared to their published CSV formats, and the free tools can check it first. We can't guarantee an import will succeed, because each account's settings differ.</p></details>
+      <details><summary>Do you delete duplicate rows?</summary><p>No. Possible duplicates are kept and listed in the exceptions file with their row numbers, so you decide which one is real.</p></details>
+      <details><summary>What should I leave out of my file?</summary><p>Anything the cleanup doesn't need: names, emails, phone numbers and account numbers. Never send passwords or card numbers.</p></details>
+      <details><summary>How fast is it?</summary><p>Free samples within 2 business days. Paid files within 3 business days of receiving your file.</p></details>
+      <details><summary>Do you do bookkeeping?</summary><p>No. We prepare and check the file. Categorising transactions and tax work stay with you or your bookkeeper.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="about" aria-labelledby="about-h">
+  <div class="wrap two">
+    <div class="about">
+      <h2 id="about-h">Who's behind it</h2>
+      <p>OBSIDIAN Venture Systems is a small data-cleanup business in Ottawa, run by Dustin Rebellato.</p>
+      <p class="muted">Before working with data, Dustin spent years in construction and document control, where one unchecked assumption costs real money. The same goes for a bank file: one stray comma or deleted row can throw off a whole reconciliation. So every change is written down, and nothing is removed without telling you.</p>
+    </div>
+    <div id="contact">
+      <h2>Contact</h2>
+      <ul class="contact-list">
+        <li><span>Free sample or a file for a paid order</span><a href="mailto:obsidian1change1the1world@gmail.com?subject=Free%20sample%20clean">obsidian1change1the1world@gmail.com</a></li>
+        <li><span>Questions about a larger or unusual job</span><a href="mailto:hello@obsidianventuresystems.tech">hello@obsidianventuresystems.tech</a></li>
+        <li><span>Replies</span>Within 2 business days</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 OBSIDIAN Venture Systems, Ottawa, Canada</span>
+    <nav aria-label="More">
+      <a href="/scanner/">Check My CSV</a>
+      <a href="/pdf-to-csv/">PDF to CSV</a>
+      <a href="/dataproof-lite/">Free CSV cleaner</a>
+      <a href="/csv-import-guide.html">Import guide</a>
+      <a href="/contractors.html">Contractors</a>
+      <a href="/showcase/">Showcase</a>
+      <a href="https://github.com/dustyknucks666-droid/check-my-csv">GitHub</a>
+      <a href="https://www.kijiji.ca/v-buy-sell-other/ottawa/excel-&amp;-csv-cleanup-duplicates-formatting-&amp;-import-problems/1745182098">Kijiji</a>
+    </nav>
+  </div>
+</footer>
 </body>
 </html>
