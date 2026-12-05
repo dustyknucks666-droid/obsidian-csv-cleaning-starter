@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>QuickBooks Online CSV date format: fix reversed dates or rejected bank rows</title>
+<meta name="description" content="Tell day/month from month/day using a bank statement, inspect the actual saved CSV, and choose the matching date format during QuickBooks Online upload."><link rel="canonical" href="https://obsidianventuresystems.tech/guides/qbo-date-format/">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; color: #173833; background: #f8f8f2; font: 1rem/1.6 'Segoe UI', sans-serif; }
+header, main { max-width: 50rem; margin: auto; padding: 1.4rem clamp(1rem, 4vw, 2.5rem); }
+header { border-bottom: 1px solid #c3cec4; display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.brand { color: #173833; font-weight: 700; text-decoration: none; }
+h1, h2 { font-family: Georgia, serif; font-weight: 500; line-height: 1.15; }
+h1 { font-size: clamp(2rem, 5vw, 3.4rem); margin: .4em 0; }
+h2 { font-size: 1.6rem; margin-bottom: .4em; }
+.kicker { font-weight: 600; color: #445c50; }
+a { color: #075b48; }
+.actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 2rem 0; }
+.button { padding: .6rem 1rem; background: #105743; color: white; text-decoration: none; border-radius: .35rem; }
+a:focus-visible { outline: 3px solid #aa5700; outline-offset: 3px; }
+
+li { margin-block: .65rem; } li strong { color: #173833; }
+pre { overflow-x:auto; padding:.85rem; background:#edf1ea; border-left:3px solid #8dab9c; font: .9rem/1.55 ui-monospace,monospace; }
+.sample-label { margin-bottom:0; font-weight:600; }
+.offer { display:block; margin:2rem 0; padding:1rem 1.3rem; border:1px solid #b2c8b7; background:#eef4ed; border-radius:.4rem; }
+.offer:hover { background:#e4eee4; }</style></head><body><header><a class="brand" href="/">▦ DataProof</a><span>Bank CSV tools</span></header><main><article>
+<h1>Why did QuickBooks Online import the wrong dates or reject my CSV dates?</h1><p>Identify the date order from the bank statement, then open the saved CSV as text to see which order you are actually uploading. Use one format throughout the file and select that same order in the QuickBooks upload mapping step.</p>
+<h2>Likely causes</h2><p>The entry 04/05/2026 could mean April 5 or May 4. If the file includes both April and May, the statement period alone cannot settle the question. A spreadsheet also lets you change the appearance of a date that it has already interpreted incorrectly. Another clue is a weekday attached to the date: Intuit recommends separating it and using a consistent date format throughout the file.</p>
+<h2>How to fix it by hand</h2><ol><li><strong>Find an unambiguous reference.</strong> Choose a printed transaction with a day above twelve, such as April 17. Locate it in the CSV using the description and amount, then write down the date exactly as the file shows it. Next check a transaction from early in the month against the original. This second check matters if data from two different exports was pasted into one sheet.</li>
+<li><strong>Correct the underlying values.</strong> Work in a copy and keep the original date strings beside your corrections until you have checked them. If the printed date is April 5 but the sheet already treats it as May 4, enter the verified date again. Changing the cell’s display format will still describe May 4. For a file assembled from several exports, repeat the comparison at each boundary.</li>
+<li><strong>Inspect the file you will send.</strong> Intuit recommends day/month/four-digit year for the Canadian upload. Use that order consistently if you choose it. Save as CSV, then view the result in a text editor. Find the two reference transactions again. A text editor shows the characters that will reach the uploader without applying your spreadsheet’s local date preferences a second time.</li>
+<li><strong>Match the import setting and review.</strong> In the upload workflow, select the date format that matches the saved characters and identify the date column. Compare your reference transactions at review, especially a date that is valid in either order. If the wrong dates have already been imported, first identify the affected entries in the account. Uploading the entire month again risks introducing a second copy of otherwise correct transactions.</li>
+<li><strong>Correct an entry already in the register.</strong> Find the transaction in the account history and expand it. For an unreconciled entry, correct the verified date if the field is available, or use Edit to open the full transaction form and then save. An R marks a reconciled entry. If you see that mark, check with the person who reconciled the period before changing the date.</li></ol>
+<h2>Before and after: a fictional example</h2><p>The fictional statement spells out April. Its first row settles the source order, while the second demonstrates why guessing from a small day number is risky. Both rows below describe the same purchases before and after conversion.</p>
+<p class="sample-label">Before</p><pre>Statement: 17 Apr and 5 Apr 2026
+04/17/2026,Imaginary Orchard crate,-9.00
+04/05/2026,Imaginary Orchard label,-2.00</pre>
+<p class="sample-label">After</p><pre>Date,Description,Amount
+17/04/2026,Imaginary Orchard crate,-9.00
+05/04/2026,Imaginary Orchard label,-2.00</pre>
+<p><a class="button" href="/scanner/">Check it free with the CSV scanner</a></p><p>The scanner checks the CSV in your browser. Use your statement to confirm the dates, amounts and which transactions belong to this account.</p>
+<p>Related help: <a href="/fix-csv-dates/">Check dates in a CSV</a> · <a href="/guides/qbo-duplicate-transactions/">Check for duplicates before a second upload</a>.</p><h2>Sources</h2><ul><li><a href="https://quickbooks.intuit.com/learn-support/en-ca/help-article/import-transactions/manually-upload-transactions-quickbooks-online/L0rE9OXBz_CA_en_CA">Intuit Canada · Manually upload transactions</a></li>
+<li><a href="https://quickbooks.intuit.com/learn-support/en-us/help-article/bank-transactions/upload-transactions-manually-quickbooks-online/L2aSXFkQC_US_en_US">Intuit · Walkthrough of the upload and mapping screens</a></li>
+<li><a href="https://quickbooks.intuit.com/learn-support/en-ca/help-article/bank-registers/find-review-edit-transactions-account-history/L2zTRtQRZ_CA_en_CA">Intuit Canada · Find and edit transactions in account history</a></li></ul>
+<a class="offer" href="/#services">Rather not fix it by hand? We&#x27;ll clean the first 25 rows free, with a change log of every edit. Full files from CA$15 (up to 50 rows) or CA$49 (up to 2,000 rows).</a>
+</article></main></body></html>

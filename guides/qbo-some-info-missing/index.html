@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>QuickBooks CSV upload error: “Some info may be missing from your file”</title>
+<meta name="description" content="Find the missing or misplaced field in a bank CSV, check the QuickBooks column mapping, and compare the corrected row with your statement before retrying."><link rel="canonical" href="https://obsidianventuresystems.tech/guides/qbo-some-info-missing/">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; color: #173833; background: #f8f8f2; font: 1rem/1.6 'Segoe UI', sans-serif; }
+header, main { max-width: 50rem; margin: auto; padding: 1.4rem clamp(1rem, 4vw, 2.5rem); }
+header { border-bottom: 1px solid #c3cec4; display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.brand { color: #173833; font-weight: 700; text-decoration: none; }
+h1, h2 { font-family: Georgia, serif; font-weight: 500; line-height: 1.15; }
+h1 { font-size: clamp(2rem, 5vw, 3.4rem); margin: .4em 0; }
+h2 { font-size: 1.6rem; margin-bottom: .4em; }
+.kicker { font-weight: 600; color: #445c50; }
+a { color: #075b48; }
+.actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 2rem 0; }
+.button { padding: .6rem 1rem; background: #105743; color: white; text-decoration: none; border-radius: .35rem; }
+a:focus-visible { outline: 3px solid #aa5700; outline-offset: 3px; }
+
+li { margin-block: .65rem; } li strong { color: #173833; }
+pre { overflow-x:auto; padding:.85rem; background:#edf1ea; border-left:3px solid #8dab9c; font: .9rem/1.55 ui-monospace,monospace; }
+.sample-label { margin-bottom:0; font-weight:600; }
+.offer { display:block; margin:2rem 0; padding:1rem 1.3rem; border:1px solid #b2c8b7; background:#eef4ed; border-radius:.4rem; }
+.offer:hover { background:#e4eee4; }</style></head><body><header><a class="brand" href="/">▦ DataProof</a><span>Bank CSV tools</span></header><main><article>
+<h1>QuickBooks says “We can&#x27;t upload everything from your file. Some info may be missing from your file.”</h1><p>Start with a transaction you can find on the bank statement and follow its date, description and amount across the saved CSV and the QuickBooks mapping screen. Correct the first place where those values stop matching, then check which transactions are already in the account before retrying.</p>
+<h2>Likely causes</h2><p>A line can look complete in a spreadsheet and still have an empty Amount field in the upload. A comma in a description can push the amount into an extra field, or a second header copied from another statement can sit where a transaction belongs. Another possibility is a mapping choice: if Balance is selected as Amount, the numbers in the preview are balances even though each looks like a perfectly plausible dollar value.</p>
+<h2>How to fix it by hand</h2><ol><li><strong>Find a row you can prove.</strong> Keep the download untouched and work on a copy. Pick a payment and a deposit you can locate on the original statement. Note the posted dates, descriptions and amounts. If a field really is missing, recover it from that record. Entering zero just to fill the cell changes the meaning of the transaction.</li>
+<li><strong>Count fields in the saved file.</strong> Intuit documents a three-column layout with Date, Description and Amount, and a four-column layout with separate Credit and Debit fields. Pick the layout your data supports. Open the saved CSV in a plain-text viewer. Compare the header with the suspect line. If a description contains a comma, keep the whole description in one spreadsheet cell and export again so it is quoted correctly.</li>
+<li><strong>Check the mapping against both examples.</strong> In Bank transactions, choose the target bank account and use Upload from file. Match the columns by what they contain. For a signed Amount column, the payment in your preview should be negative and the deposit positive. Also compare their dates with your two notes. Stop at the preview if either transaction has moved to a different month.</li>
+<li><strong>Check what still needs importing.</strong> Compare the transactions offered for selection with the entries already recorded for this period. Select only the outstanding entries. Keep the corrected CSV beside the original so that, if another row is flagged, you can see exactly which field you changed and whether the same correction applies there.</li></ol>
+<h2>Before and after: a fictional example</h2><p>The fictional shop name below includes a comma. The first line has four fields under a three-field header. Quoting the description keeps the shop name together and puts the payment back under Amount.</p>
+<p class="sample-label">Before</p><pre>Date,Description,Amount
+18/03/2026,Pretend Paper, North,-8.40</pre>
+<p class="sample-label">After</p><pre>Date,Description,Amount
+18/03/2026,&quot;Pretend Paper, North&quot;,-8.40</pre>
+<p><a class="button" href="/scanner/">Check it free with the CSV scanner</a></p><p>The scanner checks the CSV in your browser. Use your statement to confirm the dates, amounts and which transactions belong to this account.</p>
+<p>Related help: <a href="/guides/qbo-amount/">QuickBooks reports an invalid amount</a> · <a href="/guides/qbo-account-type/">QuickBooks reports a different account type</a>.</p><h2>Sources</h2><ul><li><a href="https://quickbooks.intuit.com/learn-support/en-ca/help-article/bank-transactions/format-csv-files-excel-bank-transactions-quickbooks/L4BjLWckq_CA_en_CA">Intuit Canada · CSV formats for bank transactions</a></li>
+<li><a href="https://quickbooks.intuit.com/learn-support/en-ca/help-article/import-transactions/manually-upload-transactions-quickbooks-online/L0rE9OXBz_CA_en_CA">Intuit Canada · Manually upload transactions</a></li>
+<li><a href="https://quickbooks.intuit.com/learn-support/en-us/help-article/bank-transactions/upload-transactions-manually-quickbooks-online/L2aSXFkQC_US_en_US">Intuit · Walkthrough of the upload and mapping screens</a></li></ul>
+<a class="offer" href="/#services">Rather not fix it by hand? We&#x27;ll clean the first 25 rows free, with a change log of every edit. Full files from CA$15 (up to 50 rows) or CA$49 (up to 2,000 rows).</a>
+</article></main></body></html>

@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>How to import a PDF bank statement into Xero or prepare a Xero CSV</title>
+<meta name="description" content="Check whether Xero offers direct PDF import for your organization, or prepare a signed-amount CSV and verify it against the printed statement."><link rel="canonical" href="https://obsidianventuresystems.tech/guides/pdf-statement-to-xero/">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; color: #173833; background: #f8f8f2; font: 1rem/1.6 'Segoe UI', sans-serif; }
+header, main { max-width: 50rem; margin: auto; padding: 1.4rem clamp(1rem, 4vw, 2.5rem); }
+header { border-bottom: 1px solid #c3cec4; display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.brand { color: #173833; font-weight: 700; text-decoration: none; }
+h1, h2 { font-family: Georgia, serif; font-weight: 500; line-height: 1.15; }
+h1 { font-size: clamp(2rem, 5vw, 3.4rem); margin: .4em 0; }
+h2 { font-size: 1.6rem; margin-bottom: .4em; }
+.kicker { font-weight: 600; color: #445c50; }
+a { color: #075b48; }
+.actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 2rem 0; }
+.button { padding: .6rem 1rem; background: #105743; color: white; text-decoration: none; border-radius: .35rem; }
+a:focus-visible { outline: 3px solid #aa5700; outline-offset: 3px; }
+
+li { margin-block: .65rem; } li strong { color: #173833; }
+pre { overflow-x:auto; padding:.85rem; background:#edf1ea; border-left:3px solid #8dab9c; font: .9rem/1.55 ui-monospace,monospace; }
+.sample-label { margin-bottom:0; font-weight:600; }
+.offer { display:block; margin:2rem 0; padding:1rem 1.3rem; border:1px solid #b2c8b7; background:#eef4ed; border-radius:.4rem; }
+.offer:hover { background:#e4eee4; }</style></head><body><header><a class="brand" href="/">▦ DataProof</a><span>Bank CSV tools</span></header><main><article>
+<h1>My bank only gives me PDF statements. How do I get them into Xero?</h1><p>Xero documents direct PDF imports for organizations in Canada and the United States, except those on the Xero Ledger plan. If that route is unavailable, use the statement to fill out a CSV for the same bank account, with a date and a signed amount for each transaction.</p>
+<h2>Likely causes</h2><p>A PDF often gives withdrawals and deposits their own columns and prints a balance alongside both. Xero’s bank-statement CSV uses one amount column for income and expenses. Copying the rightmost number from each printed line can therefore turn every balance into an apparent deposit. A summary page covering several accounts presents another trap: two accounts can have transactions on the same date while having completely separate balances.</p>
+<h2>How to fix it by hand</h2><ol><li><strong>Start with one account.</strong> Read the account name, period and currency on the statement. Locate the first and last transaction pages for that account. If direct PDF import is available to you, consult Xero’s statement requirements and review the extracted lines against those pages. For a manual CSV, go to Bank accounts under Accounting, open the account menu and choose Import a Statement to get Xero’s template.</li>
+<li><strong>Transcribe and sign each amount.</strong> Give each movement its own row. For a deposit account put money received in Amount as a positive number and money spent as a negative number. Carry the description across so you can locate the same line later. Keep a second worksheet for the balances you use to check the transcription. Xero’s CSV instructions say to leave opening and closing balances out of the import file.</li>
+<li><strong>Check the page breaks.</strong> Add the signed amounts to the opening balance. Compare with the printed balance at the end of each page where one is available. At a page break, check whether the first figure on the next page is simply the previous balance brought forward. Count it as a transaction only if the statement actually records a movement of money there.</li>
+<li><strong>Map and inspect the file.</strong> Save as CSV and return to Import a Statement for that bank account. When prompted, assign the date and amount fields and map the description. Compare a payment and a receipt in the review with the printed lines. For an ambiguous date, use the statement period and a clearly dated entry to confirm which number denotes the month before completing the import.</li></ol>
+<h2>Before and after: a fictional example</h2><p>This fictional account starts at 50.00. A fare of 7.00 and a refund of 2.00 leave 45.00. The check uses both balances; the file sent to Xero contains only the two movements.</p>
+<p class="sample-label">Before</p><pre>20 Apr | Imaginary Ferry | Withdrawal 7.00 | Balance 43.00
+21 Apr | Imaginary Ferry | Deposit 2.00    | Balance 45.00</pre>
+<p class="sample-label">After</p><pre>Date,Amount,Description
+20/04/2026,-7.00,Imaginary Ferry fare
+21/04/2026,2.00,Imaginary Ferry refund</pre>
+<p><a class="button" href="/pdf-to-csv/">Check it free with the PDF-to-CSV beta</a></p><p>This browser beta works with text-based PDFs. Scanned and password-protected files are unsupported. Compare the rows with your statement before importing.</p>
+<p>Related help: <a href="/guides/xero-file-type/">Xero says the file type is invalid</a> · <a href="/guides/xero-statement/">Xero finds no valid statement data</a> · <a href="/guides/xero-import/">Xero reports a problem importing the file</a>.</p><h2>Sources</h2><ul><li><a href="https://central.xero.com/0/article/Import-a-PDF-bank-statement">Xero Central · Import a PDF bank statement</a></li>
+<li><a href="https://central.xero.com/0/article/Import-a-CSV-bank-statement">Xero Central · Import a bank statement in CSV format</a></li></ul>
+<a class="offer" href="/#services">Rather not fix it by hand? We&#x27;ll clean the first 25 rows free, with a change log of every edit. Full files from CA$15 (up to 50 rows) or CA$49 (up to 2,000 rows).</a>
+</article></main></body></html>

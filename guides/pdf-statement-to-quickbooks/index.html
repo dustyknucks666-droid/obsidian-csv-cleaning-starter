@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>How to import a PDF bank statement into QuickBooks Online</title>
+<meta name="description" content="Use the QuickBooks statement upload where available, or turn a PDF into a three-column CSV and verify the dates, signs and closing balance before import."><link rel="canonical" href="https://obsidianventuresystems.tech/guides/pdf-statement-to-quickbooks/">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; color: #173833; background: #f8f8f2; font: 1rem/1.6 'Segoe UI', sans-serif; }
+header, main { max-width: 50rem; margin: auto; padding: 1.4rem clamp(1rem, 4vw, 2.5rem); }
+header { border-bottom: 1px solid #c3cec4; display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.brand { color: #173833; font-weight: 700; text-decoration: none; }
+h1, h2 { font-family: Georgia, serif; font-weight: 500; line-height: 1.15; }
+h1 { font-size: clamp(2rem, 5vw, 3.4rem); margin: .4em 0; }
+h2 { font-size: 1.6rem; margin-bottom: .4em; }
+.kicker { font-weight: 600; color: #445c50; }
+a { color: #075b48; }
+.actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 2rem 0; }
+.button { padding: .6rem 1rem; background: #105743; color: white; text-decoration: none; border-radius: .35rem; }
+a:focus-visible { outline: 3px solid #aa5700; outline-offset: 3px; }
+
+li { margin-block: .65rem; } li strong { color: #173833; }
+pre { overflow-x:auto; padding:.85rem; background:#edf1ea; border-left:3px solid #8dab9c; font: .9rem/1.55 ui-monospace,monospace; }
+.sample-label { margin-bottom:0; font-weight:600; }
+.offer { display:block; margin:2rem 0; padding:1rem 1.3rem; border:1px solid #b2c8b7; background:#eef4ed; border-radius:.4rem; }
+.offer:hover { background:#e4eee4; }</style></head><body><header><a class="brand" href="/">▦ DataProof</a><span>Bank CSV tools</span></header><main><article>
+<h1>My bank only gives me PDF statements. How do I get them into QuickBooks Online?</h1><p>If your QuickBooks Online account offers statement upload, Intuit’s US instructions let you upload the PDF and review the extracted rows beside the original. If you use the CSV upload instead, build a list of transactions from the statement and check the balance before you import it.</p>
+<h2>Likely causes</h2><p>A printed statement does two jobs on the same page. It lists individual payments and deposits, and it shows how much money was in the account after each one. When you copy text out of a PDF, the amount and the balance can land next to each other without their column headings. A merchant name that wraps onto a second line can also look like the start of another transaction.</p>
+<h2>How to fix it by hand</h2><ol><li><strong>Check which upload you have.</strong> Open Bank transactions for the appropriate account and look under the upload options. If you use the direct statement option described by Intuit US, compare the extracted dates and amounts in its side-by-side review before saving. If you are preparing a CSV, keep the original PDF open at the first page of transactions and start a separate worksheet.</li>
+<li><strong>Build one row per movement of money.</strong> For a deposit account, use Date, Description and Amount. Enter withdrawals as negative amounts and deposits as positive amounts. Join a wrapped description only after checking that the next printed line belongs to the same transaction. Leave the page headings, opening balance, closing balance and amounts carried forward off the list of movements.</li>
+<li><strong>Use the printed balances as a cross-check.</strong> Start with the opening balance and add each signed amount in order. Where the statement prints a running balance, compare your total at that exact row. A difference that appears halfway down the page is easier to trace there than at the end of the month. Two mistakes can cancel each other and leave a convincing closing total.</li>
+<li><strong>Save and review the transaction list.</strong> Export the worksheet as CSV. In the QuickBooks file upload, select the account named on the PDF, match your three columns and choose the date format used in the saved file. Look up one withdrawal and one deposit in the preview and compare both with the PDF before selecting the rows to import.</li></ol>
+<h2>Before and after: a fictional example</h2><p>In this fictional statement, 84.00 is the balance after buying supplies. The amount to import is the 16.00 withdrawal. Starting at 100.00, the payment and the later refund leave 89.00, which you can check against the statement.</p>
+<p class="sample-label">Before</p><pre>18 Mar | Pretend Kite Supplies | Withdrawal 16.00 | Balance 84.00
+19 Mar | Pretend Kite Refund   | Deposit 5.00     | Balance 89.00</pre>
+<p class="sample-label">After</p><pre>Date,Description,Amount
+18/03/2026,Pretend Kite Supplies,-16.00
+19/03/2026,Pretend Kite Refund,5.00</pre>
+<p><a class="button" href="/pdf-to-csv/">Check it free with the PDF-to-CSV beta</a></p><p>This browser beta works with text-based PDFs. Scanned and password-protected files are unsupported. Compare the rows with your statement before importing.</p>
+<p>Related help: <a href="/guides/qbo-account-type/">Check the destination account</a> · <a href="/guides/qbo-amount/">Troubleshoot an invalid transaction amount</a>.</p><h2>Sources</h2><ul><li><a href="https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/manually-upload-transactions-quickbooks-online/L0rE9OXBz_US_en_US">Intuit US · Upload an account statement or transaction list</a></li>
+<li><a href="https://quickbooks.intuit.com/learn-support/en-ca/help-article/bank-transactions/format-csv-files-excel-bank-transactions-quickbooks/L4BjLWckq_CA_en_CA">Intuit Canada · CSV formats for bank transactions</a></li>
+<li><a href="https://quickbooks.intuit.com/learn-support/en-us/help-article/bank-transactions/upload-transactions-manually-quickbooks-online/L2aSXFkQC_US_en_US">Intuit · Walkthrough of the upload and mapping screens</a></li></ul>
+<a class="offer" href="/#services">Rather not fix it by hand? We&#x27;ll clean the first 25 rows free, with a change log of every edit. Full files from CA$15 (up to 50 rows) or CA$49 (up to 2,000 rows).</a>
+</article></main></body></html>

@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>How to fix duplicate bank transactions after a QuickBooks Online CSV upload</title>
+<meta name="description" content="Distinguish a duplicate CSV row from a genuine repeat payment, then use the appropriate QuickBooks workflow for a pending or already posted duplicate."><link rel="canonical" href="https://obsidianventuresystems.tech/guides/qbo-duplicate-transactions/">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; color: #173833; background: #f8f8f2; font: 1rem/1.6 'Segoe UI', sans-serif; }
+header, main { max-width: 50rem; margin: auto; padding: 1.4rem clamp(1rem, 4vw, 2.5rem); }
+header { border-bottom: 1px solid #c3cec4; display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.brand { color: #173833; font-weight: 700; text-decoration: none; }
+h1, h2 { font-family: Georgia, serif; font-weight: 500; line-height: 1.15; }
+h1 { font-size: clamp(2rem, 5vw, 3.4rem); margin: .4em 0; }
+h2 { font-size: 1.6rem; margin-bottom: .4em; }
+.kicker { font-weight: 600; color: #445c50; }
+a { color: #075b48; }
+.actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 2rem 0; }
+.button { padding: .6rem 1rem; background: #105743; color: white; text-decoration: none; border-radius: .35rem; }
+a:focus-visible { outline: 3px solid #aa5700; outline-offset: 3px; }
+
+li { margin-block: .65rem; } li strong { color: #173833; }
+pre { overflow-x:auto; padding:.85rem; background:#edf1ea; border-left:3px solid #8dab9c; font: .9rem/1.55 ui-monospace,monospace; }
+.sample-label { margin-bottom:0; font-weight:600; }
+.offer { display:block; margin:2rem 0; padding:1rem 1.3rem; border:1px solid #b2c8b7; background:#eef4ed; border-radius:.4rem; }
+.offer:hover { background:#e4eee4; }</style></head><body><header><a class="brand" href="/">▦ DataProof</a><span>Bank CSV tools</span></header><main><article>
+<h1>Why do I have duplicate bank transactions in QuickBooks after uploading a CSV?</h1><p>First compare the two entries with the bank statement to establish whether the bank recorded one movement of money or two. For a confirmed duplicate, Intuit’s procedure depends on where the extra copy is now: exclude a pending copy, or undo a posted copy before excluding it.</p>
+<h2>Likely causes</h2><p>Overlapping exports can put the same statement line in a month-end file and again in the next file. Another possibility is an upload covering days already present in the account through a bank feed. A scanner can help find repeated rows inside one CSV, but it cannot see the register in QuickBooks. Conversely, two charges can have identical dates, merchants and amounts even when both really happened.</p>
+<h2>How to fix it by hand</h2><ol><li><strong>Count the movements on the statement.</strong> Find the affected bank account and the date range around the suspected pair. Compare the signed amount, bank reference where available, description and running balance. A separate fall in balance for each purchase is evidence of two movements. If the statement does not settle the question, leave both entries alone until you can identify them.</li>
+<li><strong>Locate the extra copy in QuickBooks.</strong> In Accounting, open Bank transactions and select the account the statement belongs to. Check Pending and Posted. Write down which entry you intend to keep and why, especially if one entry is already matched to an existing record. Similar names in different bank accounts are a reason to check the account again before changing anything.</li>
+<li><strong>Use the action for that entry’s status.</strong> For a duplicate in Pending, select just the extra transaction and choose Exclude. Intuit says it moves to Excluded. If the duplicate was already categorized or matched, locate the extra copy in Posted and use Undo to return it to Pending. From there select that copy and exclude it. Check the remaining entry against the statement before considering any permanent deletion.</li>
+<li><strong>Set a boundary for the next upload.</strong> Save the list of dates covered by this CSV and the last statement line you have verified in the account. Before uploading another date range, compare the first few lines with that boundary. Check the final day individually if it contains several transactions: one purchase may already be present while another from later that same day is still missing.</li></ol>
+<h2>Before and after: a fictional example</h2><p>In this fictional example the statement contains one fare with reference KITE-A. The March CSV and a later overlapping export each supply a copy. The retained row represents the one bank movement; the second file’s copy is the one to exclude if it is pending.</p>
+<p class="sample-label">Before</p><pre>March file:    31/03/2026,Imaginary Tram KITE-A,-4.25
+Overlap file:  31/03/2026,Imaginary Tram KITE-A,-4.25</pre>
+<p class="sample-label">After</p><pre>Retain:   31/03/2026,Imaginary Tram KITE-A,-4.25
+Excluded: overlapping copy of the same statement line</pre>
+<p><a class="button" href="/scanner/">Check it free with the CSV scanner</a></p><p>The scanner checks the CSV in your browser. Use your statement to confirm the dates, amounts and which transactions belong to this account.</p>
+<p>Related help: <a href="/find-duplicate-rows-csv/">Find duplicate rows in the source CSV</a> · <a href="/guides/qbo-account-type/">Check that the upload went to the intended account</a>.</p><h2>Sources</h2><ul><li><a href="https://quickbooks.intuit.com/learn-support/en-ca/help-article/bank-transactions/remove-duplicate-bank-transactions-quickbooks/L3X1ZPiEW_CA_en_CA">Intuit Canada · Remove duplicate bank transactions</a></li>
+<li><a href="https://quickbooks.intuit.com/learn-support/en-ca/help-article/import-transactions/manually-upload-transactions-quickbooks-online/L0rE9OXBz_CA_en_CA">Intuit Canada · Manually upload transactions</a></li></ul>
+<a class="offer" href="/#services">Rather not fix it by hand? We&#x27;ll clean the first 25 rows free, with a change log of every edit. Full files from CA$15 (up to 50 rows) or CA$49 (up to 2,000 rows).</a>
+</article></main></body></html>
