@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Find duplicate rows in a CSV (flagged, never deleted) | DataProof Lite</title>
-<meta name="description" content="Find exact duplicate rows and conflicting IDs in a CSV or TSV right in your browser. Nothing is deleted: every duplicate is flagged with its row number, spaces are trimmed, and your file is never uploaded. Free up to 200 rows.">
+<meta name="description" content="Find exact duplicate rows and conflicting IDs in a CSV or TSV right in your browser. The tool flags duplicate rows for review, spaces are trimmed, and your file is never uploaded. Free up to 200 rows.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://obsidianventuresystems.tech/find-duplicate-rows-csv/">
 <style>
@@ -80,7 +80,7 @@ ul.tight li { margin: .25rem 0; }
 </header>
 
 <div class="card privacy" role="note">
-  <p style="margin:0">Your file never leaves this browser. This page has no server, no upload and no tracking: the cleaning runs in the page itself. Close the tab and the data is gone.</p>
+  <p style="margin:0">This tool processes the file in your browser. The host serves the page without receiving your file. Downloads you save remain on your device. In downloaded CSVs, “text: ” followed by a JSON string preserves a spreadsheet-sensitive field.</p>
 </div>
 
 <section class="card" aria-labelledby="tool-heading">
@@ -142,17 +142,17 @@ ul.tight li { margin: .25rem 0; }
 
 <section class="card" aria-labelledby="paid-heading">
   <h2 id="paid-heading" style="margin-top:0">When the free tool is not enough</h2>
-  <p>The free page handles files up to <strong>200 rows</strong>. Above that, or when your file is going into QuickBooks or Xero, the same work is done as a paid, verified job: you send the file, and you get the cleaned CSV, change log, exception sheet, summary and a verification report that reconciles the output with your input.</p>
+  <p>The free page handles files up to <strong>200 rows</strong>. Above that, or when your file is going into QuickBooks or Xero, the same work is done as a paid cleaning job: you send the file, and you get the cleaned CSV, change log, exception sheet, summary and a verification report that reconciles the output with your input.</p>
   <p class="small muted">This page does not promise QuickBooks or Xero import compatibility. That depends on the target system and is agreed before the job starts.</p>
   <table class="prices">
-    <thead><tr><th scope="col">Package</th><th scope="col">Price</th><th scope="col">Rows</th><th scope="col">Delivery</th><th scope="col">Revisions</th></tr></thead>
+    <thead><tr><th scope="col">Package</th><th scope="col">Price</th><th scope="col">Rows</th><th scope="col">Revisions</th></tr></thead>
     <tbody>
-      <tr><td>Basic</td><td>US$20</td><td>up to 100</td><td>3 days</td><td>1</td></tr>
-      <tr><td>Standard</td><td>US$100</td><td>up to 2,000</td><td>3 days</td><td>2</td></tr>
-      <tr><td>Premium</td><td>US$200</td><td>up to 10,000</td><td>7 days</td><td>3</td></tr>
+      <tr><td>Basic</td><td>US$20</td><td>up to 100</td><td>1</td></tr>
+      <tr><td>Standard</td><td>US$100</td><td>up to 2,000</td><td>2</td></tr>
+      <tr><td>Premium</td><td>US$200</td><td>up to 10,000</td><td>3</td></tr>
     </tbody>
   </table>
-  <p class="row"><a class="button" id="gig-link" href="https://www.fiverr.com/dustinrebellato/clean-standardise-and-flag-your-spreadsheet-with-a-verified-report">Open the verified DataProof service on Fiverr</a></p>
+  <p class="row"><a class="button" id="gig-link" href="https://www.fiverr.com/dustinrebellato/clean-standardise-and-flag-your-spreadsheet-with-a-verified-report">View CSV cleaning packages on Fiverr</a></p>
   <p class="small muted">Prices are the published Fiverr package prices. Payment and delivery stay on Fiverr.</p>
 </section>
 
@@ -162,17 +162,17 @@ ul.tight li { margin: .25rem 0; }
     <li><strong>Drop the file.</strong> It is read in this browser tab, not uploaded anywhere.</li>
     <li><strong>The rules run.</strong> Spaces are trimmed; dates that can only be read one way become YYYY-MM-DD; identifier columns keep their exact text; duplicate rows are flagged; cells a spreadsheet would run as a formula are made safe.</li>
     <li><strong>You see the evidence.</strong> A before/after preview, every change with its original value, every exception, and SHA-256 hashes of input and output.</li>
-    <li><strong>You download.</strong> Up to 200 rows free. Larger files go to the verified Fiverr service.</li>
+    <li><strong>You download.</strong> Up to 200 rows free. Larger files go to the Fiverr service.</li>
   </ol>
 
   <h2>Clean messy CSV online, without uploading it</h2>
-  <p>Most "CSV cleaner" sites ask you to upload the file to their server. This one does not: the cleaning code runs in the page. That matters when the file holds customer names, emails or account numbers.</p>
+  <p>The cleaning code runs in this page without uploading the file. That matters when the file holds customer names, emails or account numbers.</p>
 
   <h2>Fix dates in a CSV - without guessing</h2>
   <p>Dates like <code>2026-04-10</code>, <code>2026/04/10</code>, <code>Apr 10, 2026</code> or <code>10-Apr-2026</code> are unambiguous and become <code>2026-04-10</code>. A date like <code>04/05/2026</code> can be two different days; the whole column is left unchanged and flagged once, so you confirm the order instead of discovering the error later.</p>
 
   <h2>Find duplicate rows in a CSV - without deleting them</h2>
-  <p>An exact duplicate row is flagged with the row it repeats. Nothing is deleted or merged, because only you can decide which copy is right. The same applies to two rows that share an identifier but disagree elsewhere: both are flagged.</p>
+  <p>An exact duplicate row is flagged with the row it repeats. Matching records are kept so you can decide which copy is right. The same applies to two rows that share an identifier but disagree elsewhere: both are flagged.</p>
 
   <h2>Leading zeros and ID columns stay intact</h2>
   <p>Columns named like <code>id</code>, <code>code</code>, <code>sku</code>, <code>zip</code>, <code>account</code> or <code>phone</code> are kept as text, exactly as supplied. <code>007</code> stays <code>007</code>.</p>
@@ -196,7 +196,7 @@ ul.tight li { margin: .25rem 0; }
   <h3>Why flag duplicates instead of removing them automatically?</h3>
   <p>Two rows with the same customer ID or email often hold different dates, phone numbers or amounts, and even an exact repeat can represent two separate events. Flagging lets you inspect the row numbers before deleting anything.</p>
   <h3>Is my CSV uploaded to a server when checking for duplicates?</h3>
-  <p>No. The check runs inside this browser tab with no server, no upload and no tracking. You can download the cleaned CSV for free up to 200 rows, with SHA-256 hashes of both input and output.</p>
+  <p>No. The check runs inside this browser tab without uploading the file. You can download the cleaned CSV for free up to 200 rows, with SHA-256 hashes of both input and output.</p>
 </section>
 
 <footer>
@@ -772,11 +772,23 @@ function cleanTable(inputText, options = {}) {
 }
 
 // CSV writer used by both the page download and the test harness.
+function spreadsheetField(value) {
+  const text = String(value == null ? "" : value);
+  const normalized = text.normalize("NFKC");
+  const prefix = normalized.match(/^[\s\p{Cc}\p{Cf}'"‘’“”]+/u)?.[0] || "";
+  const probe = normalized.slice(prefix.length);
+  const signedNumber = /^[+-]?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]+)?$/.test(text);
+  if (text.startsWith("text: ") || /^[\p{Cc}\p{Cf}]/u.test(text) ||
+      (/[\p{Cc}\p{Cf}]/u.test(prefix) || (/^[=+@-]/.test(probe) && !signedNumber))) {
+    return "text: " + JSON.stringify(text);
+  }
+  return text;
+}
 function toCsv(rows, delimiter = ",") {
   const needQuote = new RegExp("[\\r\\n" + (delimiter === "\t" ? "\\t" : delimiter.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) + "]");
   return rows.map((row) => row.map((cell) => {
-    const text = String(cell == null ? "" : cell);
-    if (needQuote.test(text) || text.startsWith('"') || text.endsWith('"')) {
+    const text = spreadsheetField(cell);
+    if (needQuote.test(text) || text.includes('"')) {
       return '"' + text.replace(/"/g, '""') + '"';
     }
     return text;
@@ -914,12 +926,12 @@ function render(result, inputText, inputBytes, fileName) {
   if (overLimit) {
     area.innerHTML = "<div class=\"gate\"><h3>This file has " + fmt(summary.rowsIn)
       + " rows - over the free limit of " + FREE_ROW_LIMIT + "</h3>"
-      + "<p>The free page cleans up to " + FREE_ROW_LIMIT + " rows. For this file, use the verified service: you get the same cleaned file plus a change log, exception sheet, summary and a verification report.</p>"
-      + "<p><a class=\"button\" href=\"" + GIG_URL + "\">Take this file to the verified Fiverr service</a></p></div>";
+      + "<p>The free page cleans up to " + FREE_ROW_LIMIT + " rows. For this file, use the Fiverr service: you get the same cleaned file plus a change log, exception sheet, summary and a verification report.</p>"
+      + "<p><a class=\"button\" href=\"" + GIG_URL + "\">Take this file to the Fiverr service</a></p></div>";
   } else if (importReady) {
     area.innerHTML = "<div class=\"gate\"><h3>Going into QuickBooks or Xero?</h3>"
       + "<p>The free download is a general cleaned CSV. An import-ready file depends on the target system, so it is scoped and checked as a paid job - the free page cannot promise it.</p>"
-      + "<p><a class=\"button\" href=\"" + GIG_URL + "\">Open the verified service on Fiverr</a></p></div>";
+      + "<p><a class=\"button\" href=\"" + GIG_URL + "\">Open the service on Fiverr</a></p></div>";
   } else {
     area.innerHTML = "<button id=\"download\" class=\"primary\" type=\"button\">Download cleaned CSV (free)</button>"
       + "<p class=\"small muted\">" + fmt(summary.rowsIn) + " of " + FREE_ROW_LIMIT
