@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'self' about:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'none'; worker-src 'none'; frame-src 'self' about:; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
 <title>Free PDF Bank Statement to CSV (Beta) &mdash; QuickBooks &amp; Xero</title><style>
 :root{color-scheme:light;font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:#1b302c;background:#f3f3ed}*{box-sizing:border-box}body{margin:0}main,header{max-width:74rem;margin:auto;padding:1.3rem clamp(1rem,4vw,3rem)}header{border-bottom:1px solid #b4c1b7;font-weight:650;color:#30594c}
@@ -17,7 +17,14 @@ section{background:#fffcf6;border:1px solid #c8d0c6;border-radius:10px;padding:c
 <section><h2>Unparsed lines and review items</h2><p class="hint" id="imageNotices" hidden></p><ul id="issues"></ul></section>
 <section><h2>Export CSV</h2><div class="controls"><label>Import layout<select id="format"><option value="qbo3">QuickBooks Online · 3 columns</option><option value="qbo4">QuickBooks Online · 4 columns</option><option value="xero">Xero · bank statement</option></select></label><button id="download" class="primary" disabled>Download CSV</button><button id="scan" disabled>Open in Check My CSV</button></div>
 <p id="mapping" class="hint"></p><label id="ackLabel" class="check" hidden><input type="checkbox" id="ack"> I reviewed any unchecked amounts and joined description lines against the PDF.</label><p id="eligibility" role="status"></p></section></div>
-<section id="checker" hidden><h2>Check My CSV</h2><div id="frame"></div></section><section aria-labelledby="related-tools"><h2 id="related-tools">CSV tools and import guides</h2><p><a href="/scanner/">Free CSV scanner</a> &middot; <a href="/#services">Paid CSV services</a></p><ul><li><a href="/guides/qbo-amount/">QuickBooks: invalid transaction amount</a></li>
+<section id="checker" hidden><h2>Check My CSV</h2><div id="frame"></div></section>
+<section>
+  <video controls muted playsinline preload="none" width="1280" height="720" poster="/launch/pdf-to-csv-demo-poster.jpg" style="max-width:100%;height:auto">
+    <source src="/launch/pdf-to-csv-demo.mp4" type="video/mp4">
+  </video>
+  <p>30-second demo with sample statements: one passes every balance check; one has two running-balance mismatches, so the export is blocked. No audio.</p>
+</section>
+<section aria-labelledby="related-tools"><h2 id="related-tools">CSV tools and import guides</h2><p><a href="/scanner/">Free CSV scanner</a> &middot; <a href="/#services">Paid CSV services</a></p><ul><li><a href="/guides/qbo-amount/">QuickBooks: invalid transaction amount</a></li>
       <li><a href="/guides/qbo-account-type/">QuickBooks: different account type</a></li>
       <li><a href="/guides/xero-statement/">Xero: no valid statement data</a></li>
       <li><a href="/guides/xero-import/">Xero: problem importing the file</a></li>
