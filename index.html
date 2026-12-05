@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clean bank CSVs for QuickBooks and Xero | OBSIDIAN Venture Systems</title>
-<meta name="description" content="Bank CSV and spreadsheet cleanup for QuickBooks and Xero. Every edit logged, possible duplicates flagged, nothing deleted. Free 25-row sample, then from CA$15.">
+<meta name="description" content="Check and clean bank CSVs for QuickBooks and Xero. Free browser tools, a free 25-row sample and one-file cleaning from CA$15.">
 <link rel="canonical" href="https://obsidianventuresystems.tech/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,10 90,50 50,90 10,50' fill='%23176b58'/></svg>">
 <meta property="og:title" content="Clean bank CSVs for QuickBooks and Xero">
-<meta property="og:description" content="Every edit logged, possible duplicates flagged, nothing deleted. Free 25-row sample, then from CA$15.">
+<meta property="og:description" content="Free browser tools and CSV cleaning with a change log. First 25 rows free, full files from CA$15.">
 <meta property="og:url" content="https://obsidianventuresystems.tech/">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://obsidianventuresystems.tech/showcase/media/promo-thumbnail.png">
+<meta property="og:image" content="https://obsidianventuresystems.tech/launch/pdf-to-csv-demo-poster.jpg">
 <meta property="og:site_name" content="OBSIDIAN Venture Systems">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Clean bank CSVs for QuickBooks and Xero">
-<meta name="twitter:description" content="Every edit logged, possible duplicates flagged, nothing deleted. Free 25-row sample, then from CA$15.">
-<meta name="twitter:image" content="https://obsidianventuresystems.tech/showcase/media/promo-thumbnail.png">
+<meta name="twitter:description" content="Free browser tools and CSV cleaning with a change log. First 25 rows free, full files from CA$15.">
+<meta name="twitter:image" content="https://obsidianventuresystems.tech/launch/pdf-to-csv-demo-poster.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -40,397 +40,83 @@
 }
 </script>
 <style>
-:root{
-  --ink:#0F1A17; --surface:#16241F; --surface-2:#1B2C26; --line:#2A3B34;
-  --paper:#EAF0EB; --muted:#9FB2A8; --mark:#E9B44C; --mark-soft:rgba(233,180,76,.14);
-  --brand:#176B58;
-  --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
-  --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
-  --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,"Liberation Mono",monospace;
-  --wrap:1120px;
-}
+:root{color-scheme:dark;--ink:#0f1a17;--surface:#16241f;--line:#34473e;--text:#eaf0eb;--muted:#b1c1b7;--mint:#99d9bc;--gold:#e9b44c}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--ink);color:var(--paper);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
-a{color:var(--paper);text-decoration-color:rgba(234,240,235,.35);text-underline-offset:3px}
-a:hover{text-decoration-color:var(--paper)}
-:focus-visible{outline:2px solid var(--mark);outline-offset:3px;border-radius:4px}
-.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
-.skip{position:absolute;left:-999px;top:8px;background:var(--paper);color:var(--ink);padding:8px 12px;border-radius:6px;z-index:10}
-.skip:focus{left:12px}
-p{margin:0 0 1em}
-h1,h2,h3{font-family:var(--display);font-weight:650;letter-spacing:-.02em;line-height:1.12;margin:0}
-h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:14px}
-h3{font-size:19px;letter-spacing:-.01em;line-height:1.3}
-.lede{color:var(--muted);max-width:62ch}
-.muted{color:var(--muted)}
-.small{font-size:14px}
-
-/* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:10px;font:600 16px/1 var(--sans);text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap}
-.btn-primary{background:var(--paper);color:var(--ink)}
-.btn-primary:hover{background:#fff}
-.btn-quiet{border-color:var(--line);color:var(--paper);background:transparent}
-.btn-quiet:hover{border-color:var(--muted)}
-.btn-sm{min-height:40px;padding:0 16px;font-size:15px}
-
-/* header */
-.site-header{position:sticky;top:0;z-index:5;background:rgba(15,26,23,.88);backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid var(--line)}
-.site-header .wrap{display:flex;align-items:center;gap:28px;height:64px}
-.logo{display:flex;align-items:center;gap:10px;font:700 16px/1 var(--display);letter-spacing:.02em;text-decoration:none;color:var(--paper)}
-.logo svg{width:18px;height:18px}
-.nav{display:flex;gap:22px;margin-left:auto}
-.nav a{color:var(--muted);text-decoration:none;font-size:15px}
-.nav a:hover{color:var(--paper)}
-@media (max-width:820px){.nav{display:none}.site-header .btn{margin-left:auto}}
-
-/* hero */
-.hero{padding:72px 0 64px;border-bottom:1px solid var(--line)}
-.hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center}
-.hero h1{font-size:clamp(38px,4.6vw,56px);font-weight:700;letter-spacing:-.035em;line-height:1.04;max-width:16ch}
-.hero .lede{font-size:19px;margin:22px 0 28px}
-.cta-row{display:flex;flex-wrap:wrap;gap:12px}
-.hero-note{margin-top:18px;font-size:14px;color:var(--muted)}
-@media (max-width:960px){.hero .wrap{grid-template-columns:1fr;gap:40px}.hero h1{max-width:16ch}}
-
-/* change log panel (signature element) */
-.log{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
-.log-head{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:baseline;padding:14px 18px;border-bottom:1px solid var(--line);font-size:14px}
-.log-head strong{font-weight:600}
-.log-head span{color:var(--muted)}
-.log ol{list-style:none;margin:0;padding:6px 0}
-.log li{display:grid;grid-template-columns:44px 1fr;gap:0 10px;padding:12px 18px;border-left:3px solid transparent}
-.log li + li{border-top:1px solid rgba(42,59,52,.6)}
-.log .row{font:500 13px/1.5 var(--mono);color:var(--muted);padding-top:2px}
-.log .cell{font:13.5px/1.5 var(--mono);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
-.log del{color:var(--muted);text-decoration-color:rgba(159,178,168,.7)}
-.log ins{text-decoration:none;color:var(--paper);background:var(--mark-soft);box-shadow:inset 0 -2px 0 var(--mark);padding:0 3px;border-radius:3px}
-.log .why{grid-column:2;font:400 13.5px/1.45 var(--sans);color:var(--muted);margin-top:3px}
-.log li.flag{border-left-color:var(--mark);background:linear-gradient(90deg,rgba(233,180,76,.07),transparent 60%)}
-.log li.flag .why{color:var(--paper)}
-.log-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line);font:13px/1.4 var(--mono);color:var(--muted)}
-.log-foot b{color:var(--paper);font-weight:600}
-@media (prefers-reduced-motion:no-preference){
-  .log li{animation:settle .5s ease-out both}
-  .log li:nth-child(1){animation-delay:.15s}.log li:nth-child(2){animation-delay:.3s}.log li:nth-child(3){animation-delay:.45s}.log li:nth-child(4){animation-delay:.6s}.log li:nth-child(5){animation-delay:.75s}
-  @keyframes settle{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-}
-
-/* sections */
-section{padding:84px 0;border-bottom:1px solid var(--line);scroll-margin-top:64px}
-.section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:40px;align-items:end;margin-bottom:40px}
-.section-head .lede{margin:0}
-@media (max-width:820px){.section-head{grid-template-columns:1fr;gap:10px}section{padding:64px 0}}
-
-/* free tools: a plain list, not cards */
-.tools{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
-.tool{padding:26px 28px 6px 0}
-.tool + .tool{padding-left:28px;border-left:1px solid var(--line)}
-.tool h3{margin-bottom:8px}
-.tool p{color:var(--muted);font-size:16px}
-.tool a{font-weight:600}
-@media (max-width:820px){.tools{grid-template-columns:1fr}.tool,.tool + .tool{padding:22px 0;border-left:0;border-bottom:1px solid var(--line)}}
-
-/* demo */
-.demo{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:center}
-.demo video{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#000;display:block}
-@media (max-width:900px){.demo{grid-template-columns:1fr}}
-
-/* pricing ledger */
-.sample{display:grid;grid-template-columns:1fr auto;gap:12px 32px;align-items:center;padding:24px 26px;border:1px solid var(--mark);border-radius:14px;background:linear-gradient(120deg,rgba(233,180,76,.10),rgba(233,180,76,0) 55%);margin-bottom:34px}
-.sample p{margin:0}
-.sample .terms{grid-column:1 / -1;color:var(--muted);font-size:14px}
-.sample .lead{font-size:18px;font-weight:600}
-@media (max-width:720px){.sample{grid-template-columns:1fr}}
-.ledger{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.stripe-card{display:grid;grid-template-columns:150px minmax(0,1fr) 120px auto;gap:6px 28px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
-.stripe-tier{color:var(--muted);font-size:14px}
-.stripe-card h4{margin:0;font:600 18px/1.3 var(--display);letter-spacing:-.01em}
-.stripe-card p{grid-column:2;margin:0;color:var(--muted);font-size:15px}
-.stripe-price{grid-row:1 / span 2;grid-column:3;font:600 22px/1 var(--display);letter-spacing:-.02em;text-align:right}
-.stripe-card .btn{grid-row:1 / span 2;grid-column:4}
-@media (max-width:820px){
-  .stripe-card{grid-template-columns:1fr auto;gap:4px 16px}
-  .stripe-tier{grid-row:1;grid-column:1 / -1}
-  .stripe-card h4{grid-row:2;grid-column:1}
-  .stripe-price{grid-row:2;grid-column:2;text-align:right}
-  .stripe-card p{grid-row:3;grid-column:1 / -1}
-  .stripe-card .btn{grid-row:4;grid-column:1 / -1;justify-self:start;margin-top:10px}
-}
-.other-ways{margin-top:26px;color:var(--muted);font-size:15px}
-
-/* steps */
-.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:32px;counter-reset:s}
-.steps li{counter-increment:s;padding-top:18px;border-top:2px solid var(--paper)}
-.steps li::before{content:counter(s);display:block;font:700 15px/1 var(--display);color:var(--muted);margin-bottom:14px}
-.steps h3{margin-bottom:8px}
-.steps p{color:var(--muted);font-size:16px;margin:0}
-.files{margin-top:52px;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.files div{padding:20px 22px;background:var(--surface)}
-.files div + div{border-left:1px solid var(--line)}
-.files code{font:600 14px/1.3 var(--mono);color:var(--paper)}
-.files p{margin:8px 0 0;color:var(--muted);font-size:15px}
-@media (max-width:900px){.steps{grid-template-columns:1fr}.files{grid-template-columns:1fr 1fr}.files div:nth-child(3){border-left:0}.files div:nth-child(n+3){border-top:1px solid var(--line)}}
-@media (max-width:520px){.files{grid-template-columns:1fr}.files div + div{border-left:0;border-top:1px solid var(--line)}}
-
-/* guides + faq */
-.two{display:grid;grid-template-columns:1fr 1fr;gap:56px}
-@media (max-width:900px){.two{grid-template-columns:1fr;gap:40px}}
-.links{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
-.links li{break-inside:avoid;padding:9px 0;border-bottom:1px solid var(--line);font-size:15.5px}
-.links a{text-decoration:none}
-.links a:hover{text-decoration:underline}
-@media (max-width:620px){.links{columns:1}}
-details{border-bottom:1px solid var(--line)}
-details:first-of-type{border-top:1px solid var(--line)}
-summary{cursor:pointer;list-style:none;padding:16px 28px 16px 0;font-weight:600;position:relative}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";position:absolute;right:4px;top:13px;font:400 22px/1 var(--display);color:var(--muted)}
-details[open] summary::after{content:"\2212"}
-details p{color:var(--muted);margin:0 0 18px;max-width:64ch}
-
-/* about + contact */
-.about p{max-width:60ch}
-.contact-list{list-style:none;margin:0;padding:0}
-.contact-list li{padding:12px 0;border-bottom:1px solid var(--line)}
-.contact-list span{display:block;color:var(--muted);font-size:14px}
-
-footer{padding:40px 0 56px;color:var(--muted);font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
-footer nav{display:flex;flex-wrap:wrap;gap:10px 22px}
-footer a{color:var(--muted)}
+body{margin:0;background:var(--ink);color:var(--text);font:1rem/1.5 "Segoe UI",system-ui,sans-serif}
+.wrap{width:min(70rem,calc(100% - 3rem));margin-inline:auto}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{line-height:1.14;text-wrap:balance}
+h1{font-size:clamp(2.65rem,5.2vw,4.6rem);letter-spacing:-.055em;font-weight:650}
+h1 span{color:var(--mint)}
+h2{font-size:clamp(1.65rem,2.8vw,2.25rem);letter-spacing:-.035em;margin-bottom:1.1rem}
+h3{font-size:1.14rem;font-weight:650}
+a{color:var(--text);text-underline-offset:.2em}a:hover{color:var(--mint)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.skip{position:absolute;left:1rem;top:-6rem;padding:.5rem 1rem;background:var(--text);color:var(--ink);z-index:2}.skip:focus{top:.5rem}
+header{border-bottom:1px solid var(--line)}
+header .wrap,nav{display:flex;align-items:center;gap:1.3rem}header .wrap{justify-content:space-between;min-height:4rem}
+.brand{font-size:.96rem;letter-spacing:.07em;font-weight:750;text-decoration:none;white-space:nowrap}
+.brand::before{content:"";display:inline-block;width:.65rem;height:.65rem;background:#52b697;transform:rotate(45deg);margin-right:.65rem}
+nav a{font-size:.94rem;color:var(--muted);text-decoration:none}nav a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:clamp(1.6rem,5vw,4.2rem);padding-block:clamp(2rem,5vw,4.5rem)}
+.hero p{color:var(--muted);font-size:1.1rem;max-width:38ch;margin:1rem 0 1.35rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.65rem;padding:.55rem 1rem;border:1px solid #52665a;border-radius:.5rem;text-decoration:none;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--mint)}.primary{background:var(--text);color:var(--ink);border-color:var(--text)}.primary:hover{background:var(--mint);color:var(--ink)}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#090f0c;border:1px solid var(--line);border-radius:.7rem}
+figcaption{font-size:.86rem;color:var(--muted);margin-top:.45rem}
+section,footer{border-top:1px solid var(--line);padding-block:clamp(1.75rem,3vw,2.75rem)}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.tool{display:block;padding:1.15rem;background:var(--surface);border:1px solid var(--line);border-radius:.6rem;text-decoration:none}
+.tool:hover{border-color:var(--mint)}.tool strong{display:block;margin-bottom:.25rem;font-size:1.1rem}
+.tool strong::after{content:" ↗";color:var(--mint)}
+.tool span,.terms,.stripe-card p,footer p{color:var(--muted)}.tool span,.stripe-card p,.terms{font-size:.95rem}
+.sample{display:flex;align-items:center;justify-content:space-between;gap:1.25rem;border-left:3px solid var(--gold);padding:1.05rem 1.2rem;background:#202b23;border-radius:.3rem}
+.sample p{margin-top:.4rem;max-width:63ch}
+.ledger{list-style:none;padding:0;margin:.75rem 0 0}.stripe-card{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem .25rem;border-bottom:1px solid var(--line)}
+.stripe-card p{margin-top:.25rem}.stripe-card a{min-width:7.2rem;font-variant-numeric:tabular-nums}
+footer .wrap{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap}footer h2{margin:0}footer a{overflow-wrap:anywhere}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.tools{grid-template-columns:1fr}.wrap{width:min(42rem,calc(100% - 2rem))}.sample{align-items:flex-start;flex-direction:column}nav{gap:.85rem}}
+@media(max-width:460px){header .wrap{align-items:flex-start;flex-direction:column;gap:.35rem;padding-block:.75rem}nav{gap:1.15rem}.stripe-card{align-items:flex-start}.btn{font-size:.93rem}.stripe-card a{min-width:6rem}.hero{gap:1.4rem}}
 </style>
 </head>
 <body>
-<a class="skip" href="#main-content">Skip to main content</a>
-
-<header class="site-header">
-  <div class="wrap">
-    <a class="logo" href="#home" aria-label="OBSIDIAN Venture Systems, home">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 94,50 50,94 6,50" fill="#3E9C83"/></svg>
-      OBSIDIAN
-    </a>
-    <nav class="nav" aria-label="Main">
-      <a href="#tools">Free tools</a>
-      <a href="#services">Pricing</a>
-      <a href="#technology">How it works</a>
-      <a href="#articles">Guides</a>
-      <a href="#faq">FAQ</a>
-    </nav>
-    <a class="btn btn-primary btn-sm" href="mailto:obsidian1change1the1world@gmail.com?subject=Free%20sample%20clean">Get a free sample</a>
-  </div>
-</header>
-
-<main id="main-content">
-<div id="home" class="hero">
-  <div class="wrap">
+<a class="skip" href="#main-content">Skip to content</a>
+<header id="home"><div class="wrap">
+  <a class="brand" href="/">OBSIDIAN</a>
+  <nav aria-label="Main"><a href="#tools">Free tools</a><a href="#services">Pricing</a><a id="articles" href="/scanner/#bank-import-errors">Guides</a><a href="#contact">Contact</a></nav>
+</div></header>
+<main class="wrap" id="main-content">
+  <div class="hero">
     <div>
-      <h1>Clean bank CSVs for QuickBooks and Xero, with a record of every edit.</h1>
-      <p class="lede">Send a messy bank export or spreadsheet. You get back a cleaned file, a change log showing every cell we touched, and anything doubtful flagged for you to decide. Rows are never quietly deleted.</p>
-      <div class="free-sample-offer">
-        <div class="cta-row">
-          <a class="btn btn-primary" href="mailto:obsidian1change1the1world@gmail.com?subject=Free%20sample%20clean">Get 25 rows cleaned free</a>
-          <a class="btn btn-quiet" href="/scanner/">Check my file for free</a>
-        </div>
-        <p class="hero-note">Free sample: the first 25 rows of one CSV, with the change log. Then from CA$15, paid by card through Stripe.</p>
-      </div>
+      <h1>Clean bank CSVs for <span>QuickBooks and Xero.</span></h1>
+      <p>Check a file yourself, or get a cleaned copy with a log of every edit.</p>
+      <a class="btn primary" href="mailto:obsidian1change1the1world@gmail.com?subject=Free%20sample%20clean">Get 25 rows cleaned free</a>
     </div>
-
-    <figure class="log" aria-label="Sample change log for an invented bank export">
-      <div class="log-head"><strong>Change log</strong><span>sample bank export, invented data</span></div>
-      <ol>
-        <li><span class="row">row 2</span>
-          <span class="cell"><del>"  SHELL  CANADA 4410 "</del><ins>SHELL CANADA 4410</ins></span>
-          <span class="why">Extra spaces removed</span></li>
-        <li><span class="row">row 3</span>
-          <span class="cell"><del>$1,250.00</del><ins>1250.00</ins></span>
-          <span class="why">Currency sign and comma removed</span></li>
-        <li class="flag"><span class="row">row 4</span>
-          <span class="cell">same as row 3</span>
-          <span class="why">Possible duplicate. Kept and flagged for you</span></li>
-        <li><span class="row">row 5</span>
-          <span class="cell"><del>, , ,</del></span>
-          <span class="why">Empty row left out, and counted in the row check</span></li>
-        <li class="flag"><span class="row">row 6</span>
-          <span class="cell">03/04/2026</span>
-          <span class="why">Day or month first? Left as is and flagged</span></li>
-      </ol>
-      <div class="log-foot"><span><b>25</b> rows in</span><span><b>24</b> rows out + <b>1</b> empty row accounted for</span></div>
+    <figure id="demonstrations">
+      <video controls muted playsinline preload="none" width="1280" height="720" aria-label="PDF bank statement to CSV demo" poster="/launch/pdf-to-csv-demo-poster.jpg"><source src="/launch/pdf-to-csv-demo.mp4" type="video/mp4"></video>
+      <figcaption>PDF to CSV demo · 30 seconds</figcaption>
     </figure>
   </div>
-</div>
-
-<section id="tools" aria-labelledby="tools-h">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="tools-h">Try it yourself first</h2>
-      <p class="lede">These run in your browser. Your file stays on your computer.</p>
-    </div>
+  <section id="tools" aria-labelledby="tools-heading">
+    <h2 id="tools-heading">Free tools</h2>
     <div class="tools">
-      <div class="tool">
-        <h3>Check My CSV</h3>
-        <p>Finds rows with the wrong number of fields, dates that won't parse, duplicates, empty values and cells a spreadsheet would treat as formulas.</p>
-        <p><a href="/scanner/">Check a file</a></p>
-      </div>
-      <div class="tool">
-        <h3>PDF statement to CSV <span class="muted small">beta</span></h3>
-        <p>Turns a text-based PDF bank statement into a CSV, and pauses the export if any running balance doesn't add up.</p>
-        <p><a href="/pdf-to-csv/">Convert a statement</a></p>
-      </div>
-      <div class="tool">
-        <h3>Import error guides</h3>
-        <p>Plain fixes for the QuickBooks and Xero messages people get stuck on, with links to the official help pages.</p>
-        <p><a href="#articles">Find your error</a></p>
-      </div>
+      <a class="tool" href="/scanner/"><strong>Check My CSV</strong><span>Find duplicate rows, missing values and uneven columns.</span></a>
+      <a class="tool" href="/pdf-to-csv/"><strong>PDF statement to CSV (beta)</strong><span>Convert a text-based statement and check its balances.</span></a>
+      <a class="tool" href="/dataproof-lite/"><strong>Free CSV cleaner</strong><span>Trim stray spaces and standardize unambiguous dates.</span></a>
     </div>
-  </div>
-</section>
-
-<section id="demonstrations" aria-labelledby="demo-h">
-  <div class="wrap demo">
-    <video controls muted playsinline preload="none" width="1280" height="720" poster="/launch/pdf-to-csv-demo-poster.jpg">
-      <source src="/launch/pdf-to-csv-demo.mp4" type="video/mp4">
-    </video>
-    <div>
-      <h2 id="demo-h">See the balance check catch a mistake</h2>
-      <p class="lede">30 seconds, no audio. One sample statement passes every check. The other has two running balances off by a dollar, so the export stays locked until you look.</p>
-      <p><a href="/pdf-to-csv/">Try the converter</a> <span class="muted">or</span> <a href="/scanner/csv-import-problems.html">see sample scanner findings</a></p>
-    </div>
-  </div>
-</section>
-
-<section id="services" aria-labelledby="price-h">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="price-h">Prices</h2>
-      <p class="lede">One CSV or TSV file per order. Pay by card, then email the file from the same address with your receipt number. Delivery within 3 business days.</p>
-    </div>
-
+  </section>
+  <section id="services" aria-labelledby="price-heading">
+    <h2 id="price-heading">Pricing</h2>
     <div class="sample free-sample-offer">
-      <p class="lead">Not sure yet? We'll clean the first 25 rows free.</p>
-      <a class="btn btn-primary" href="mailto:obsidian1change1the1world@gmail.com?subject=Free%20sample%20clean">Email for a free sample</a>
-      <p class="terms">CSV or TSV only (export Excel to CSV first). One sample per person or business. Remove names, emails, phone numbers and account numbers first, and never send passwords or card numbers. We reply within 2 business days.</p>
+      <div><h3>First 25 rows free</h3><p class="terms">One CSV or TSV sample per person or business, with a change log. Remove personal and account details before emailing. Never send passwords or card numbers.</p></div>
+      <a class="btn primary" href="mailto:obsidian1change1the1world@gmail.com?subject=Free%20sample%20clean">Email for a free sample</a>
     </div>
-
     <ul class="ledger">
-      <li class="stripe-card">
-        <span class="stripe-tier">Starter</span>
-        <h4>CSV Cleaning Starter</h4>
-        <p>One file up to 50 data rows. Cleaned copy, change log with every original value, and an exceptions report.</p>
-        <div class="stripe-price">CA$15</div>
-        <a class="btn btn-quiet btn-sm" href="https://buy.stripe.com/14A9AT0qB6wc22Sffp7N600">Pay CA$15</a>
-      </li>
-      <li class="stripe-card">
-        <span class="stripe-tier">Full file</span>
-        <h4>Full File CSV Cleaning</h4>
-        <p>One file up to 2,000 data rows. Cleaned copy, change log with every original value, and an exceptions report.</p>
-        <div class="stripe-price">CA$49</div>
-        <a class="btn btn-primary btn-sm" href="https://buy.stripe.com/dRm9AT6OZ9IofTId7h7N603">Pay CA$49</a>
-      </li>
-      <li class="stripe-card">
-        <span class="stripe-tier">Audit</span>
-        <h4>Duplicate Detection &amp; Audit</h4>
-        <p>Up to 2,000 data rows. Read-only report of duplicate groups with row numbers, and a fingerprint of your file. Nothing is changed.</p>
-        <div class="stripe-price">CA$29</div>
-        <a class="btn btn-quiet btn-sm" href="https://buy.stripe.com/7sY9ATehrdYEfTI7MX7N601">Pay CA$29</a>
-      </li>
-      <li class="stripe-card">
-        <span class="stripe-tier">Audit</span>
-        <h4>Spreadsheet Quality Audit</h4>
-        <p>Up to 100 rows, 30 columns and 1 MiB. Ranked read-only findings and a profile of every column.</p>
-        <div class="stripe-price">CA$39</div>
-        <a class="btn btn-quiet btn-sm" href="https://buy.stripe.com/aFadR98X72fW5f4aZ97N602">Pay CA$39</a>
-      </li>
+      <li class="stripe-card"><div><h3>CSV Cleaning Starter</h3><p>Up to 50 data rows. Cleaned file, change log and exceptions report.</p></div><a class="btn" href="https://buy.stripe.com/14A9AT0qB6wc22Sffp7N600">Pay CA$15</a></li>
+      <li class="stripe-card"><div><h3>Full File CSV Cleaning</h3><p>Up to 2,000 data rows. Cleaned file, change log and exceptions report.</p></div><a class="btn" href="https://buy.stripe.com/dRm9AT6OZ9IofTId7h7N603">Pay CA$49</a></li>
+      <li class="stripe-card"><div><h3>Duplicate Detection &amp; Audit</h3><p>Up to 2,000 data rows. Read-only duplicate report with row numbers.</p></div><a class="btn" href="https://buy.stripe.com/7sY9ATehrdYEfTI7MX7N601">Pay CA$29</a></li>
+      <li class="stripe-card"><div><h3>Spreadsheet Quality Audit</h3><p>Up to 100 rows, 30 columns and 1 MiB. Read-only findings and a profile of each column.</p></div><a class="btn" href="https://buy.stripe.com/aFadR98X72fW5f4aZ97N602">Pay CA$39</a></li>
     </ul>
-    <p class="other-ways">Prefer a marketplace? <a href="https://www.fiverr.com/dustinrebellato/clean-standardise-and-flag-your-spreadsheet-with-a-verified-report">Order on Fiverr</a> with escrow (US$20 to US$200, up to 10,000 rows), or clean a file yourself on <a href="https://apify.com/obsidian-venture-systems/dataproof-csv-fix">Apify</a> for US$2. Ottawa trades and contractors: <a href="/contractors.html">see the local starter</a>.</p>
-  </div>
-</section>
-
-<section id="technology" aria-labelledby="how-h">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="how-h">How it works</h2>
-      <p class="lede">Rule-based cleanup, not guesswork. When a value could mean two things, it's flagged for you instead of changed.</p>
-    </div>
-    <ol class="steps">
-      <li><h3>Send your file</h3><p>Email one CSV or TSV after paying, or for your free sample. Leave out anything personal the cleanup doesn't need.</p></li>
-      <li><h3>We clean it</h3><p>Spacing, currency signs, number formats and empty rows are fixed. Possible duplicates and unclear dates are flagged, never deleted or guessed.</p></li>
-      <li><h3>You review and import</h3><p>Check the flagged rows, then import the cleaned file. We can't guarantee QuickBooks or Xero will accept it, but it's prepared to their published formats.</p></li>
-    </ol>
-    <div class="files" aria-label="What you get back">
-      <div><code>cleaned.csv</code><p>Your rows, cleaned, in the same order.</p></div>
-      <div><code>changes.csv</code><p>Every edit: row, column, before and after.</p></div>
-      <div><code>exceptions.csv</code><p>Possible duplicates and conflicts for you to decide.</p></div>
-      <div><code>summary.md</code><p>Rows in and rows out, reconciled.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="articles" aria-labelledby="guides-h">
-  <div class="wrap two">
-    <div>
-      <h2 id="guides-h">QuickBooks and Xero import fixes</h2>
-      <p class="lede">Find the message you're seeing.</p>
-      <ul class="links">
-        <li><a href="/guides/qbo-some-info-missing/">QuickBooks: some info may be missing from your file</a></li>
-        <li><a href="/guides/qbo-amount/">QuickBooks: invalid transaction amount</a></li>
-        <li><a href="/guides/qbo-account-type/">QuickBooks: different account type</a></li>
-        <li><a href="/guides/qbo-date-format/">QuickBooks: wrong or rejected dates</a></li>
-        <li><a href="/guides/qbo-duplicate-transactions/">QuickBooks: duplicates after a CSV upload</a></li>
-        <li><a href="/guides/pdf-statement-to-quickbooks/">PDF bank statement into QuickBooks Online</a></li>
-        <li><a href="/guides/xero-statement/">Xero: no valid statement data</a></li>
-        <li><a href="/guides/xero-import/">Xero: problem importing the file</a></li>
-        <li><a href="/guides/xero-file-type/">Xero: file type is invalid</a></li>
-        <li><a href="/guides/pdf-statement-to-xero/">PDF bank statement into Xero</a></li>
-      </ul>
-      <p class="small muted" style="margin-top:18px">Longer reads: <a href="/articles/five-csv-import-problems.html">five CSV import problems</a>, <a href="/articles/duplicate-removal-risks.html">why deleting duplicate rows is risky</a>, <a href="/articles/shopify-inventory-audit.html">auditing a Shopify export</a>.</p>
-    </div>
-    <div id="faq">
-      <h2>Questions</h2>
-      <details><summary>Can you work with Excel files?</summary><p>Export the sheet to CSV first (File, Save As, CSV). Native .xlsx files aren't accepted.</p></details>
-      <details><summary>Will the cleaned file import into QuickBooks or Xero?</summary><p>It's prepared to their published CSV formats, and the free tools can check it first. We can't guarantee an import will succeed, because each account's settings differ.</p></details>
-      <details><summary>Do you delete duplicate rows?</summary><p>No. Possible duplicates are kept and listed in the exceptions file with their row numbers, so you decide which one is real.</p></details>
-      <details><summary>What should I leave out of my file?</summary><p>Anything the cleanup doesn't need: names, emails, phone numbers and account numbers. Never send passwords or card numbers.</p></details>
-      <details><summary>How fast is it?</summary><p>Free samples within 2 business days. Paid files within 3 business days of receiving your file.</p></details>
-      <details><summary>Do you do bookkeeping?</summary><p>No. We prepare and check the file. Categorising transactions and tax work stay with you or your bookkeeper.</p></details>
-    </div>
-  </div>
-</section>
-
-<section id="about" aria-labelledby="about-h">
-  <div class="wrap two">
-    <div class="about">
-      <h2 id="about-h">Who's behind it</h2>
-      <p>OBSIDIAN Venture Systems is a small data-cleanup business in Ottawa, run by Dustin Rebellato.</p>
-      <p class="muted">Before working with data, Dustin spent years in construction and document control, where one unchecked assumption costs real money. The same goes for a bank file: one stray comma or deleted row can throw off a whole reconciliation. So every change is written down, and nothing is removed without telling you.</p>
-    </div>
-    <div id="contact">
-      <h2>Contact</h2>
-      <ul class="contact-list">
-        <li><span>Free sample or a file for a paid order</span><a href="mailto:obsidian1change1the1world@gmail.com?subject=Free%20sample%20clean">obsidian1change1the1world@gmail.com</a></li>
-        <li><span>Questions about a larger or unusual job</span><a href="mailto:hello@obsidianventuresystems.tech">hello@obsidianventuresystems.tech</a></li>
-        <li><span>Replies</span>Within 2 business days</li>
-      </ul>
-    </div>
-  </div>
-</section>
+  </section>
 </main>
-
-<footer>
-  <div class="wrap">
-    <span>&copy; 2026 OBSIDIAN Venture Systems, Ottawa, Canada</span>
-    <nav aria-label="More">
-      <a href="/scanner/">Check My CSV</a>
-      <a href="/pdf-to-csv/">PDF to CSV</a>
-      <a href="/dataproof-lite/">Free CSV cleaner</a>
-      <a href="/csv-import-guide.html">Import guide</a>
-      <a href="/contractors.html">Contractors</a>
-      <a href="/showcase/">Showcase</a>
-      <a href="https://github.com/dustyknucks666-droid/check-my-csv">GitHub</a>
-      <a href="https://www.kijiji.ca/v-buy-sell-other/ottawa/excel-&amp;-csv-cleanup-duplicates-formatting-&amp;-import-problems/1745182098">Kijiji</a>
-    </nav>
-  </div>
-</footer>
-</body>
-</html>
+<footer id="contact"><div class="wrap"><h2>Contact</h2><a href="mailto:hello@obsidianventuresystems.tech">hello@obsidianventuresystems.tech</a></div></footer>
+</body></html>
