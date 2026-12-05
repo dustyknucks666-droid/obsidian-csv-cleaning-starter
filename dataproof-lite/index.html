@@ -79,7 +79,7 @@ ul.tight li { margin: .25rem 0; }
 </header>
 
 <div class="card privacy" role="note">
-  <p style="margin:0">This tool processes the file in your browser. The host serves the page without receiving your file. Downloads you save remain on your device. In downloaded CSVs, “text: ” followed by a JSON string preserves a spreadsheet-sensitive field.</p>
+  <p style="margin:0">This tool processes the file in your browser. The host serves the page without receiving your file. Downloads you save remain on your device. In the downloaded CSV, a cell that could run as a spreadsheet formula gets one leading apostrophe. The cleaner trims spaces and line breaks from the start and end of ordinary text cells.</p>
 </div>
 
 <section class="card" aria-labelledby="tool-heading">
@@ -177,7 +177,7 @@ ul.tight li { margin: .25rem 0; }
   <p>Columns named like <code>id</code>, <code>code</code>, <code>sku</code>, <code>zip</code>, <code>account</code> or <code>phone</code> are kept as text, exactly as supplied. <code>007</code> stays <code>007</code>.</p>
 
   <h2>Formula injection is neutralised</h2>
-  <p>A cell that starts with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> and is not a number is written with a leading apostrophe, so a spreadsheet shows the text instead of running it. The original value is kept in the change log. A plain negative number such as <code>-5</code> is left alone.</p>
+  <p>For example, <code>=1+1</code> downloads as <code>'=1+1</code>. A cell that already starts with an apostrophe keeps it. Signed amounts such as <code>+12.30</code> and <code>-4.25</code> keep their signs.</p>
 
   <h2>What this page does not do</h2>
   <ul class="tight">
@@ -226,7 +226,6 @@ const NULLISH_NORMALIZER = new Set(["n/a", "na", "none", "null", "nil", "-", "--
 const NULLISH_ENGINE = new Set(["", "n/a", "na", "null", "none", "-", "--"]);
 const NAME_HEADERS = new Set(["name", "firstname", "lastname", "fullname", "givenname", "surname",
   "customername", "vendorname", "companyname", "contactname"]);
-const FORMULA_LEADERS = new Set(["=", "+", "-", "@", "\t", "\r"]);
 const MONEY = /^\s*-?\s*[$€£]?\s*(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\s*%?\s*$/;
 const PHONE_HEADER = /phone|tel|mobile|cell|fax/i;
 const KEY_NAME = /(^|[_ ])(id|email|e-mail|code)$|(^|[_ ])(id|email)/;
@@ -310,23 +309,6 @@ function parseDelimited(text, delimiter) {
   }
   if (cell !== "" || row.length) { row.push(cell); out.push(row); }
   return out;
-}
-
-// -------------------------------------------------------------- formulas ----
-
-function isFormulaLike(value) {
-  const text = String(value == null ? "" : value).trim();
-  if (!text) return false;
-  if (!FORMULA_LEADERS.has(text[0])) return false;
-  if (MONEY.test(text)) return false;
-  if ([...text].every((ch) => FORMULA_LEADERS.has(ch) || /\s/.test(ch))) return false;
-  return true;
-}
-
-function guardFormula(value) {
-  const text = String(value == null ? "" : value).trim();
-  if (!isFormulaLike(text)) return { safe: text, guarded: false };
-  return { safe: "'" + text, guarded: true };
 }
 
 // ----------------------------------------------------------------- phone ----
@@ -642,17 +624,8 @@ function cleanTable(inputText, options = {}) {
         exceptions.push({ row: rowNumber, column: header[ci], type: "null-like",
           detail: "reads as an empty value; left as it was", value: original });
       }
-      let safeValue;
-      let guarded;
-      if (preserve) {
-        guarded = isFormulaLike(newValue);
-        safeValue = guarded ? "'" + newValue : newValue;
-      } else {
-        const g = guardFormula(newValue);
-        safeValue = g.safe;
-        guarded = g.guarded;
-      }
-      if (guarded) {
+      const safeValue = spreadsheetField(newValue, PHONE_HEADER.test(header[ci]));
+      if (safeValue !== newValue) {
         changes.push({ row: rowNumber, column: header[ci], rule: "formula-guarded", from: newValue, to: safeValue });
         exceptions.push({ row: rowNumber, column: header[ci], type: "formula-like",
           detail: "starts with a character a spreadsheet would run as a formula; kept as text in the file you open",
@@ -762,15 +735,17 @@ function cleanTable(inputText, options = {}) {
 }
 
 // CSV writer used by both the page download and the test harness.
-function spreadsheetField(value) {
+function spreadsheetField(value, phoneColumn = false) {
   const text = String(value == null ? "" : value);
+  // The cleaner and the CSV writer share this guard. A leading apostrophe already protects the cell.
+  if (text.startsWith("'")) return text;
   const normalized = text.normalize("NFKC");
   const prefix = normalized.match(/^[\s\p{Cc}\p{Cf}'"‘’“”]+/u)?.[0] || "";
   const probe = normalized.slice(prefix.length);
   const signedNumber = /^[+-]?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]+)?$/.test(text);
-  if (text.startsWith("text: ") || /^[\p{Cc}\p{Cf}]/u.test(text) ||
-      (/[\p{Cc}\p{Cf}]/u.test(prefix) || (/^[=+@-]/.test(probe) && !signedNumber))) {
-    return "text: " + JSON.stringify(text);
+  const numericAmount = signedNumber && !(phoneColumn && text.startsWith("+"));
+  if (/[\p{Cc}\p{Cf}]/u.test(prefix) || (/^[=+@-]/.test(probe) && !numericAmount)) {
+    return "'" + text;
   }
   return text;
 }
