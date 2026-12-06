@@ -129,6 +129,16 @@ footer { border-top: 1px solid var(--line); padding-block: 1.75rem; color: var(-
 
     <div class="controls">
       <button id="sample" type="button">Try synthetic sample</button>
+      <label class="preset-label" for="separator">
+        <span>Separator:</span>
+        <select id="separator">
+          <option value="">Detect automatically</option>
+          <option value=",">Comma (,)</option>
+          <option value=";">Semicolon (;)</option>
+          <option value="tab">Tab</option>
+          <option value="|">Pipe (|)</option>
+        </select>
+      </label>
       <label class="preset-label" for="export-preset">
         <span>Export column headers:</span>
         <select id="export-preset">
@@ -182,7 +192,7 @@ footer { border-top: 1px solid var(--line); padding-block: 1.75rem; color: var(-
   <section class="section-block" aria-labelledby="rules-heading">
     <h2 id="rules-heading">What this tool does and does not do</h2>
     <ul class="rules">
-      <li><strong>Reading your file:</strong> Detects comma, semicolon, tab or pipe separators, including headers with quoted line breaks, and reads UTF-8, UTF-16 (with a byte-order mark) or Windows-1252 text. A quote mark in the middle of a value (<code>5" tall</code>) is kept as text, as Excel does. A quote that is not closed properly is kept as text and its row is flagged, so it can never merge other rows into one cell. Spaces after a separator before a quoted value (<code>Ada, "Smith"</code>) are allowed. Blank lines before the header are skipped. Downloads are always comma-separated UTF-8.</li>
+      <li><strong>Reading your file:</strong> Detects comma, semicolon, tab or pipe separators, including headers with quoted line breaks, and reads UTF-8, UTF-16 (with a byte-order mark) or Windows-1252 text. A quote mark in the middle of a value (<code>5" tall</code>) is kept as text, as Excel does. A quote that is not closed properly is kept as text and its row is flagged, so it can never merge other rows into one cell. Spaces after a separator before a quoted value (<code>Ada, "Smith"</code>) are allowed. Blank lines before the header are skipped. If a file could be read with more than one separator, the page says so and you can choose the separator yourself. Downloads are always comma-separated UTF-8.</li>
       <li><strong>Spaces and UTF-8 BOM:</strong> Strips a leading UTF-8 byte-order mark (BOM), trims outer spaces, joins line breaks inside a cell into one line, and collapses repeated spaces inside text cells. Every edit is listed in the change log with what changed.</li>
       <li><strong>Blank rows:</strong> Skips completely empty rows and records their original row numbers in the review list while keeping every nonblank contact row.</li>
       <li><strong>Uneven rows:</strong> If a row has more cells than the header, the extra values are kept in added columns named <code>extra_column_N</code> and the row is flagged; a row with fewer cells gets blank cells at the end and is flagged. No value is dropped.</li>
@@ -235,8 +245,15 @@ function collapse(text) {
 // Pick the delimiter by reading the first records with each candidate, quotes and line breaks included,
 // and keeping the one that gives a multi-column header that the following rows agree with.
 function detectDelimiter(text) {
+  return detectDelimiterDetail(text).delimiter;
+}
+
+// Also reports other separators that give a multi-column header most rows agree with, so a file that can be
+// read more than one way is never split silently: the page says so and the user can pick the separator.
+function detectDelimiterDetail(text) {
   let best = ",";
   let bestScore = null;
+  const plausible = [];
   for (const d of [",", ";", "\t", "|"]) {
     const sample = parseRecords(text, d, 50).rows.filter((r) => r.some((c) => String(c).trim() !== ""));
     if (!sample.length) continue;
@@ -245,13 +262,16 @@ function detectDelimiter(text) {
     const dataRows = sample.slice(1);
     const agree = dataRows.length ? dataRows.filter((r) => r.length === headerCells).length / dataRows.length : 1;
     const score = [agree, headerCells];
+    if (agree >= 0.5) plausible.push(d);
     if (!bestScore || score[0] > bestScore[0] || (score[0] === bestScore[0] && score[1] > bestScore[1])) {
       best = d;
       bestScore = score;
     }
   }
-  return best;
+  return { delimiter: best, alternatives: bestScore ? plausible.filter((d) => d !== best) : [] };
 }
+
+const SEPARATOR_NAMES = { ",": "comma", ";": "semicolon", "\t": "tab", "|": "pipe" };
 
 // RFC 4180-style reader: quotes, doubled quotes, embedded newlines, spaces after a separator.
 // A quote only opens a quoted value at the start of a field; elsewhere (5" tall, O"Neil) it is plain text, as in
@@ -531,7 +551,8 @@ function cleanContactList(inputText, options = {}) {
   const hadBom = rawInput.startsWith("\uFEFF");
   const source = hadBom ? rawInput.slice(1) : rawInput;
   const preset = options.preset || "keep";
-  const delimiter = options.delimiter || detectDelimiter(source);
+  const detected = options.delimiter ? { delimiter: options.delimiter, alternatives: [] } : detectDelimiterDetail(source);
+  const delimiter = detected.delimiter;
   const read = parseRecords(source, delimiter);
   const allRecords = read.rows.map((r) => r.map((c) => String(c == null ? "" : c)));
   // Blank lines before the header are skipped; row numbers still count every record, header included.
@@ -554,6 +575,7 @@ function cleanContactList(inputText, options = {}) {
     cleaned: [],
     rowNumbers: [],
     extraColumns: [],
+    delimiterAlternatives: detected.alternatives,
     changes,
     review
   };
@@ -561,6 +583,17 @@ function cleanContactList(inputText, options = {}) {
   for (let bi = 0; bi < headerIndex; bi += 1) {
     result.blankRows.push(bi + 1);
     review.push({ row: bi + 1, column: "(whole row)", issue: "blank-row", value: "", detail: "Blank row before the header skipped" });
+  }
+  if (detected.alternatives.length) {
+    review.push({
+      row: headerRow,
+      column: "(whole file)",
+      issue: "separator-check",
+      value: SEPARATOR_NAMES[delimiter],
+      detail: "Read as " + SEPARATOR_NAMES[delimiter] + "-separated, but this file could also be "
+        + detected.alternatives.map((d) => SEPARATOR_NAMES[d]).join(" or ")
+        + "-separated. If columns look merged or split, choose the separator on the page and the file is read again"
+    });
   }
   for (const row of read.quoteProblemRows) {
     review.push({
@@ -921,7 +954,8 @@ if (typeof document !== "undefined") {
   function renderCurrent() {
     if (!state) return;
     const preset = $("export-preset").value || "keep";
-    const result = cleanContactList(state.text, { preset });
+    const chosen = $("separator").value;
+    const result = cleanContactList(state.text, { preset, delimiter: chosen === "tab" ? "\t" : (chosen || undefined) });
     state.result = result;
 
     const dupCount = result.review.filter((r) => r.issue === "duplicate-contact" || r.issue === "conflicting-duplicate").length;
@@ -944,7 +978,11 @@ if (typeof document !== "undefined") {
       + result.rowsIn + " contact row(s) in, " + result.rowsOut + " contact row(s) out, "
       + result.changes.length + " change(s), " + result.review.length + " review item(s)."
       + (result.extraColumns.length ? " Some rows had more cells than the header, so their extra values are kept in "
-        + result.extraColumns.join(", ") + "." : "");
+        + result.extraColumns.join(", ") + "." : "")
+      + (result.delimiterAlternatives.length ? " Check the separator: this file was read as "
+        + SEPARATOR_NAMES[result.delimiter] + "-separated but could also be "
+        + result.delimiterAlternatives.map((d) => SEPARATOR_NAMES[d]).join(" or ")
+        + "-separated. If the columns look wrong, choose the separator above." : "");
 
     const changedCoords = new Set();
     const rowNumberToIndex = new Map(result.rowNumbers.map((number, index) => [number, index]));
@@ -1016,6 +1054,10 @@ if (typeof document !== "undefined") {
     loadText(SAMPLE_CONTACTS, "sample-contacts.csv");
   });
 
+  $("separator").addEventListener("change", () => {
+    renderCurrent();
+  });
+
   $("export-preset").addEventListener("change", () => {
     renderCurrent();
   });
@@ -1043,6 +1085,7 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     collapse,
     detectDelimiter,
+    detectDelimiterDetail,
     parseDelimited,
     parseRecords,
     normalizePhone,
