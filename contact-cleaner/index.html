@@ -248,7 +248,7 @@ function detectDelimiter(text) {
   return detectDelimiterDetail(text).delimiter;
 }
 
-// Also reports other separators that give a multi-column header most rows agree with, so a file that can be
+// Also reports other separators that split the header and the rows into columns, so a file that can be
 // read more than one way is never split silently: the page says so and the user can pick the separator.
 function detectDelimiterDetail(text) {
   let best = ",";
@@ -262,7 +262,8 @@ function detectDelimiterDetail(text) {
     const dataRows = sample.slice(1);
     const agree = dataRows.length ? dataRows.filter((r) => r.length === headerCells).length / dataRows.length : 1;
     const score = [agree, headerCells];
-    if (agree >= 0.5) plausible.push(d);
+    // Plausible: the header splits into 2+ columns and at least one row (if any) also splits with this separator.
+    if (!dataRows.length || dataRows.some((r) => r.length >= 2)) plausible.push(d);
     if (!bestScore || score[0] > bestScore[0] || (score[0] === bestScore[0] && score[1] > bestScore[1])) {
       best = d;
       bestScore = score;
