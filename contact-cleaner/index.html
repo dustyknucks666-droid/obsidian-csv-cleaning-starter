@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://gateway.umami.is; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Free Contact List CSV Cleaner (Browser-Only, No Upload) | OBSIDIAN Venture Systems</title>
 <meta name="description" content="Clean a contact list CSV in your browser with no file upload: trim spaces, lowercase emails, flag malformed emails, format clear North American phone numbers, and flag duplicate or conflicting contacts.">
 <meta name="robots" content="index,follow">
@@ -95,6 +95,7 @@ footer { border-top: 1px solid var(--line); padding-block: 1.75rem; color: var(-
   .wrap { width: min(42rem, calc(100% - 2rem)); }
 }
 </style>
+<script defer src="/count.js"></script>
 </head>
 <body>
 <a class="skip" href="#main-content">Skip to content</a>
@@ -227,6 +228,7 @@ footer { border-top: 1px solid var(--line); padding-block: 1.75rem; color: var(-
   <div class="wrap">
     <p>OBSIDIAN Venture Systems · Browser-only Contact List Cleaner. Sample data on this page is synthetic (<code>example.com</code> and <code>555-01xx</code>).</p>
   </div>
+<p class="count-note">This site counts visits and a few button clicks anonymously, with no cookies, using Umami. Nothing from a file you open here is ever sent.</p>
 </footer>
 
 <script id="contact-cleaner-script">

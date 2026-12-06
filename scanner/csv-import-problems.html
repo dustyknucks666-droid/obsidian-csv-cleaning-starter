@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src https://gateway.umami.is; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="A worked example of finding CSV import problems before upload: duplicate IDs, conflicting records, unreadable dates, formula risks and lost leading zeros, found by a free in-browser scanner on a synthetic product export.">
   <link rel="canonical" href="https://obsidianventuresystems.tech/scanner/csv-import-problems.html">
@@ -35,6 +35,7 @@ th { background: #f0f4f1; }
 .offer { border: 2px solid var(--accent); border-radius: 1rem; padding: 1.25rem; margin: 2rem 0; background: #f8fbf9; }
 footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
   </style>
+<script defer src="/count.js"></script>
 </head>
 <body>
 <main class="page">
@@ -138,7 +139,8 @@ A001,2026-10-13,1200,Invoice A</pre>
 </section>
 <footer>
     <p>"Data Rescue Scanner" is a descriptive working title, not a registered trademark. The sample data is synthetic. <a href="index.html">Back to the scanner</a>.</p>
-  </footer>
+  <p class="count-note">This site counts visits and a few button clicks anonymously, with no cookies, using Umami. Nothing from a file you open here is ever sent.</p>
+</footer>
 </main>
 </body>
 </html>
