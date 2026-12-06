@@ -77,6 +77,7 @@ th, td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--lin
 th:last-child, td:last-child { border-right: none; }
 th { background: #192923; color: var(--text); }
 td.changed { background: #263829; color: var(--mint); }
+#changes-table td:last-child, #review-table td:last-child { white-space: normal; min-width: 16rem; }
 code { font-family: ui-monospace, Consolas, monospace; font-size: .85em; background: #101b17; padding: .1rem .32rem; border-radius: .25rem; }
 ul.rules { margin: .5rem 0 0; padding-left: 1.25rem; max-width: 68ch; }
 ul.rules li { margin: .35rem 0; color: var(--muted); }
@@ -151,7 +152,7 @@ footer { border-top: 1px solid var(--line); padding-block: 1.75rem; color: var(-
 
     <div class="card">
       <h3>Download CSV files</h3>
-      <p class="small muted">Every nonblank contact row is preserved in the cleaned CSV. Formula-prefixed cells receive one leading apostrophe (<code>'</code>) so spreadsheets open them as text.</p>
+      <p class="small muted">Every nonblank contact row and every value is kept in the cleaned CSV. Formula-prefixed cells receive one leading apostrophe (<code>'</code>) so spreadsheets open them as text. The same guard applies to all three downloads, so a <em>before</em> value in the change log can show an apostrophe that was not in your file.</p>
       <div class="downloads">
         <button id="download-cleaned" class="primary" type="button">Download cleaned CSV</button>
         <button id="download-changes" type="button">Download change log CSV</button>
@@ -166,7 +167,7 @@ footer { border-top: 1px solid var(--line); padding-block: 1.75rem; color: var(-
     </div>
 
     <div class="card">
-      <h3>Change log (row, column, before, after)</h3>
+      <h3>Change log (row, column, before, after, what changed)</h3>
       <p class="small muted" id="changes-note"></p>
       <div class="table-wrap" id="changes-table"></div>
     </div>
@@ -181,11 +182,13 @@ footer { border-top: 1px solid var(--line); padding-block: 1.75rem; color: var(-
   <section class="section-block" aria-labelledby="rules-heading">
     <h2 id="rules-heading">What this tool does and does not do</h2>
     <ul class="rules">
-      <li><strong>Spaces and UTF-8 BOM:</strong> Strips a leading UTF-8 byte-order mark (BOM), trims outer spaces and line breaks, and collapses repeated spaces inside text cells.</li>
+      <li><strong>Reading your file:</strong> Detects comma, semicolon, tab or pipe separators, including headers with quoted line breaks, and reads UTF-8, UTF-16 (with a byte-order mark) or Windows-1252 text. A quote mark in the middle of a value (<code>5" tall</code>) is kept as text, as Excel does. A quote that never closes is read as text and its row is flagged, so it cannot swallow the rest of the file. Blank lines before the header are skipped. Downloads are always comma-separated UTF-8.</li>
+      <li><strong>Spaces and UTF-8 BOM:</strong> Strips a leading UTF-8 byte-order mark (BOM), trims outer spaces, joins line breaks inside a cell into one line, and collapses repeated spaces inside text cells. Every edit is listed in the change log with what changed.</li>
       <li><strong>Blank rows:</strong> Skips completely empty rows and records their original row numbers in the review list while keeping every nonblank contact row.</li>
+      <li><strong>Uneven rows:</strong> If a row has more cells than the header, the extra values are kept in added columns named <code>extra_column_N</code> and the row is flagged; a row with fewer cells gets blank cells at the end and is flagged. No value is dropped.</li>
       <li><strong>Email addresses:</strong> Lowercases syntactically well-formed email addresses (for example, <code>Alice@Example.COM</code> becomes <code>alice@example.com</code>). Badly formed emails are flagged in the review list without guessing or "fixing" them. This page checks email text syntax only and <strong>does not check whether a mailbox exists</strong> or can receive mail.</li>
       <li><strong>North American phone numbers:</strong> Formats clear 10-digit and <code>1+10</code>-digit North American numbers where area and exchange codes start with <code>2–9</code> as <code>AAA-EEE-LLLL</code>. Incomplete numbers (such as 7-digit local numbers), extensions, and international numbers are left unchanged and flagged in the review list.</li>
-      <li><strong>Duplicates and conflicts:</strong> Flags duplicate contacts (same email ignoring case, or same normalized phone number) and conflicting duplicates (same email ignoring case with different details in other columns). No contact row is ever deleted or merged automatically.</li>
+      <li><strong>Duplicates and conflicts:</strong> Flags duplicate contacts (same email ignoring case with the same details, or the same normalized phone number with the same details), conflicting duplicates (same email ignoring case with different details in other columns), and shared phone numbers (same phone with different details, such as an office line, which may be different people). No contact row is ever deleted or merged automatically.</li>
       <li><strong>Spreadsheet formula guard:</strong> Any cell starting with <code>=</code>, <code>+</code>, <code>-</code>, or <code>@</code> (other than plain signed numbers) gets one leading apostrophe (<code>'</code>) in the downloaded CSVs so spreadsheet programs treat it as text.</li>
     </ul>
   </section>
@@ -229,30 +232,40 @@ function collapse(text) {
   return String(text == null ? "" : text).replace(/\u00a0/g, " ").replace(/[ \t]+/g, " ").trim();
 }
 
+// Pick the delimiter by reading the first records with each candidate, quotes and line breaks included,
+// and keeping the one that gives a multi-column header that the following rows agree with.
 function detectDelimiter(text) {
-  const firstLine = String(text).split(/\r?\n/)[0] || "";
-  const counts = { ",": 0, ";": 0, "\t": 0, "|": 0 };
-  let inQuotes = false;
-  for (const ch of firstLine) {
-    if (ch === '"') inQuotes = !inQuotes;
-    else if (!inQuotes && Object.prototype.hasOwnProperty.call(counts, ch)) counts[ch] += 1;
-  }
   let best = ",";
-  let bestCount = 0;
+  let bestScore = null;
   for (const d of [",", ";", "\t", "|"]) {
-    if (counts[d] > bestCount) { best = d; bestCount = counts[d]; }
+    const sample = parseRecords(text, d, 50).rows.filter((r) => r.some((c) => String(c).trim() !== ""));
+    if (!sample.length) continue;
+    const headerCells = sample[0].length;
+    if (headerCells < 2) continue;
+    const dataRows = sample.slice(1);
+    const agree = dataRows.length ? dataRows.filter((r) => r.length === headerCells).length / dataRows.length : 1;
+    const score = [agree, headerCells];
+    if (!bestScore || score[0] > bestScore[0] || (score[0] === bestScore[0] && score[1] > bestScore[1])) {
+      best = d;
+      bestScore = score;
+    }
   }
-  return bestCount > 0 ? best : ",";
+  return best;
 }
 
-// RFC 4180-style reader: quotes, doubled quotes, embedded newlines.
-function parseDelimited(text, delimiter) {
+// RFC 4180-style reader: quotes, doubled quotes, embedded newlines. Like Excel, a quote in the middle of a
+// field (5" tall, O"Neil) is plain text. A quote that never closes is read again as plain text instead of
+// swallowing the rest of the file, and the record is reported in unclosedQuoteRows.
+function parseDelimited(text, delimiter, literalQuotes = new Set(), maxRecords = Infinity) {
   const out = [];
   let row = [];
   let cell = "";
   let inQuotes = false;
+  let fieldStart = true;
+  let openedAt = -1;
+  const literalHits = [];
   const src = String(text);
-  for (let i = 0; i < src.length; i += 1) {
+  for (let i = 0; i < src.length && out.length < maxRecords; i += 1) {
     const ch = src[i];
     if (inQuotes) {
       if (ch === '"') {
@@ -262,18 +275,31 @@ function parseDelimited(text, delimiter) {
       }
       continue;
     }
-    if (ch === '"') { inQuotes = true; continue; }
-    if (ch === delimiter) { row.push(cell); cell = ""; continue; }
-    if (ch === "\r") {
-      if (src[i + 1] === "\n") i += 1;
-      row.push(cell); out.push(row); row = []; cell = "";
+    if (ch === '"' && fieldStart && !literalQuotes.has(i)) { inQuotes = true; openedAt = i; fieldStart = false; continue; }
+    if (ch === '"' && literalQuotes.has(i)) literalHits.push(out.length);
+    if (ch === delimiter) { row.push(cell); cell = ""; fieldStart = true; continue; }
+    if (ch === "\r" || ch === "\n") {
+      if (ch === "\r" && src[i + 1] === "\n") i += 1;
+      row.push(cell); out.push(row); row = []; cell = ""; fieldStart = true;
       continue;
     }
-    if (ch === "\n") { row.push(cell); out.push(row); row = []; cell = ""; continue; }
     cell += ch;
+    fieldStart = false;
   }
-  if (cell !== "" || row.length) { row.push(cell); out.push(row); }
-  return out;
+  if (out.length < maxRecords && (cell !== "" || row.length || inQuotes)) { row.push(cell); out.push(row); }
+  return { rows: out, unclosedAt: inQuotes ? openedAt : -1, literalHits };
+}
+
+function parseRecords(text, delimiter, maxRecords = Infinity) {
+  const literalQuotes = new Set();
+  let parsed = parseDelimited(text, delimiter, literalQuotes, maxRecords);
+  for (let guard = 0; parsed.unclosedAt >= 0 && guard < 1000; guard += 1) {
+    literalQuotes.add(parsed.unclosedAt);
+    parsed = parseDelimited(text, delimiter, literalQuotes, maxRecords);
+  }
+  const hits = parsed.literalHits.slice();
+  if (parsed.unclosedAt >= 0) hits.push(parsed.rows.length - 1);
+  return { rows: parsed.rows, unclosedQuoteRows: [...new Set(hits)].map((index) => index + 1) };
 }
 
 function normalizePhone(value) {
@@ -324,6 +350,8 @@ function toCsv(rows, delimiter = ",") {
 }
 
 function decodeBytes(bytes) {
+  if (bytes && bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes);
+  if (bytes && bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes);
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch (error) {
@@ -452,13 +480,36 @@ function cleanTextCell(raw) {
   return collapse(String(raw == null ? "" : raw).replace(/[\r\n]+/g, " "));
 }
 
+// Plain-language "what changed" text for the change log.
+const FORMULA_GUARD_NOTE = "added a leading apostrophe so spreadsheets show it as text, not a formula";
+
+function describeTextCleanup(original, trimmed) {
+  const text = String(original == null ? "" : original);
+  const steps = [];
+  if (/[\r\n]/.test(text.trim())) steps.push("joined line breaks into one line");
+  const flattened = text.replace(/[\r\n]+/g, " ");
+  if (collapse(flattened) !== flattened || (!steps.length && trimmed !== text)) steps.push("trimmed extra spaces");
+  return steps.join(" and ");
+}
+
+function sentence(steps) {
+  const text = steps.filter(Boolean).join("; ");
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : "";
+}
+
 function cleanContactList(inputText, options = {}) {
   const rawInput = String(inputText == null ? "" : inputText);
   const hadBom = rawInput.startsWith("\uFEFF");
   const source = hadBom ? rawInput.slice(1) : rawInput;
   const preset = options.preset || "keep";
   const delimiter = options.delimiter || detectDelimiter(source);
-  const parsed = parseDelimited(source, delimiter).map((r) => r.map((c) => String(c == null ? "" : c)));
+  const read = parseRecords(source, delimiter);
+  const allRecords = read.rows.map((r) => r.map((c) => String(c == null ? "" : c)));
+  // Blank lines before the header are skipped; row numbers still count every record, header included.
+  let headerIndex = 0;
+  while (headerIndex < allRecords.length - 1 && !allRecords[headerIndex].some((c) => c.trim() !== "")) headerIndex += 1;
+  const parsed = allRecords.slice(headerIndex);
+  const headerRow = headerIndex + 1;
 
   const changes = [];
   const review = [];
@@ -472,25 +523,64 @@ function cleanContactList(inputText, options = {}) {
     rowsOut: 0,
     blankRows: [],
     cleaned: [],
+    rowNumbers: [],
+    extraColumns: [],
     changes,
     review
   };
   if (!parsed.length) return result;
+  for (let bi = 0; bi < headerIndex; bi += 1) {
+    result.blankRows.push(bi + 1);
+    review.push({ row: bi + 1, column: "(whole row)", issue: "blank-row", value: "", detail: "Blank row before the header skipped" });
+  }
+  for (const row of read.unclosedQuoteRows) {
+    review.push({
+      row,
+      column: "(whole row)",
+      issue: "unclosed-quote",
+      value: "",
+      detail: "A quote mark in this row never closes, so it was read as plain text instead of joining the rest of the file into one cell. Check this row"
+    });
+  }
 
   const rawHeader = parsed[0];
-  const width = rawHeader.length;
-  const trimmedHeader = rawHeader.map((name) => cleanTextCell(name));
-  const exportHeader = mapExportHeader(trimmedHeader, preset).map((name) => spreadsheetField(name, false));
+  const headerWidth = rawHeader.length;
+  const baseHeader = rawHeader.map((name) => cleanTextCell(name));
+  const mappedHeader = mapExportHeader(baseHeader, preset);
+
+  // Never drop a value: if any row has more cells than the header, add named extra columns to hold them.
+  const maxCells = parsed.slice(1).reduce((max, row) => (
+    row.some((c) => String(c).trim() !== "") ? Math.max(max, row.length) : max
+  ), headerWidth);
+  const extraNames = [];
+  const takenNames = new Set(baseHeader.map((name) => name.toLowerCase()));
+  for (let ci = headerWidth; ci < maxCells; ci += 1) {
+    let name = "extra_column_" + (ci + 1);
+    while (takenNames.has(name.toLowerCase())) name += "_";
+    takenNames.add(name.toLowerCase());
+    extraNames.push(name);
+  }
+  const trimmedHeader = baseHeader.concat(extraNames);
+  const width = trimmedHeader.length;
+  const exportHeader = mappedHeader.concat(extraNames).map((name) => spreadsheetField(name, false));
   result.sourceHeader = trimmedHeader;
   result.header = exportHeader;
+  result.extraColumns = extraNames.slice();
 
-  for (let ci = 0; ci < width; ci += 1) {
+  for (let ci = 0; ci < headerWidth; ci += 1) {
     if (exportHeader[ci] !== rawHeader[ci]) {
+      const steps = [];
+      if (baseHeader[ci] !== rawHeader[ci]) steps.push(describeTextCleanup(rawHeader[ci], baseHeader[ci]));
+      if (mappedHeader[ci] !== baseHeader[ci]) {
+        steps.push("renamed to the " + (preset === "mailchimp" ? "Mailchimp" : "HubSpot") + " import header");
+      }
+      if (exportHeader[ci] !== mappedHeader[ci]) steps.push(FORMULA_GUARD_NOTE);
       changes.push({
-        row: 1,
-        column: trimmedHeader[ci] || ("column_" + (ci + 1)),
+        row: headerRow,
+        column: baseHeader[ci] || ("column_" + (ci + 1)),
         before: rawHeader[ci],
-        after: exportHeader[ci]
+        after: exportHeader[ci],
+        change: sentence(steps)
       });
     }
   }
@@ -502,7 +592,7 @@ function cleanContactList(inputText, options = {}) {
   for (const name of Object.keys(headerPositions)) {
     if (headerPositions[name].length > 1) {
       review.push({
-        row: 1,
+        row: headerRow,
         column: name,
         issue: "duplicate-header",
         value: name,
@@ -513,20 +603,32 @@ function cleanContactList(inputText, options = {}) {
 
   const body = [];
   parsed.slice(1).forEach((row, index) => {
-    const number = index + 2;
+    const number = headerRow + index + 1;
     if (row.some((c) => String(c).trim() !== "")) {
-      let adjusted = row.slice();
-      if (adjusted.length !== width) {
+      const adjusted = row.slice();
+      if (adjusted.length > headerWidth) {
+        const extras = adjusted.slice(headerWidth);
         review.push({
           row: number,
           column: "(whole row)",
-          issue: "ragged-row",
-          value: "",
-          detail: "Row has " + adjusted.length + " cells where header has " + width + "; padded or trimmed to match header"
+          issue: "extra-cells",
+          value: extras.join(" | "),
+          detail: "Row has " + adjusted.length + " cells but the header has " + headerWidth
+            + "; the extra " + (extras.length === 1 ? "value is" : "values are") + " kept in "
+            + extraNames.slice(0, extras.length).join(", ")
+            + ". Check whether a comma inside a field shifted this row"
         });
-        adjusted = adjusted.slice(0, width);
-        while (adjusted.length < width) adjusted.push("");
+      } else if (adjusted.length < headerWidth) {
+        review.push({
+          row: number,
+          column: "(whole row)",
+          issue: "missing-cells",
+          value: "",
+          detail: "Row has " + adjusted.length + " cells but the header has " + headerWidth
+            + "; blank cells added at the end. Check that values are in the right columns"
+        });
       }
+      while (adjusted.length < width) adjusted.push("");
       body.push({ number, row: adjusted });
     } else {
       result.blankRows.push(number);
@@ -601,17 +703,23 @@ function cleanContactList(inputText, options = {}) {
         });
       }
       if (finalValue !== original) {
+        const steps = [];
+        if (trimmed !== original) steps.push(describeTextCleanup(original, trimmed));
+        if (candidate !== trimmed) steps.push(isEmail ? "lowercased the email" : "formatted the phone number");
+        if (finalValue !== candidate) steps.push(FORMULA_GUARD_NOTE);
         changes.push({
           row: rowNumber,
           column: colLabel,
           before: original,
-          after: finalValue
+          after: finalValue,
+          change: sentence(steps)
         });
       }
       cleanedRow.push(finalValue);
     }
 
     result.cleaned.push(cleanedRow);
+    result.rowNumbers.push(rowNumber);
     records.push({ number: rowNumber, row: cleanedRow, validEmails, normPhones });
   }
 
@@ -660,7 +768,8 @@ function cleanContactList(inputText, options = {}) {
     }
   }
 
-  // Flag duplicate contacts sharing the same normalized phone number when not already grouped under one identical email.
+  // Same normalized phone: identical rows are duplicates; any difference in details means a shared phone
+  // (an office line, a household) that may be different people, even when the email also matches.
   for (const phoneCi of phoneCols) {
     const colLabel = trimmedHeader[phoneCi] || ("column_" + (phoneCi + 1));
     const groups = new Map();
@@ -672,22 +781,40 @@ function cleanContactList(inputText, options = {}) {
     }
     for (const members of groups.values()) {
       if (members.length < 2) continue;
-      if (emailCols.length > 0) {
-        const primaryEmailCi = emailCols[0];
-        const emails = members.map((m) => m.row[primaryEmailCi].toLowerCase());
-        if (emails[0] && !emails[0].startsWith("'") && emails.every((e) => e === emails[0])) {
-          continue;
-        }
+      const differing = [];
+      for (let ci = 0; ci < width; ci += 1) {
+        if (ci === phoneCi) continue;
+        if (new Set(members.map((m) => m.row[ci])).size > 1) differing.push(trimmedHeader[ci] || ("column_" + (ci + 1)));
       }
-      const first = members[0];
-      for (const member of members.slice(1)) {
-        review.push({
-          row: member.number,
-          column: colLabel,
-          issue: "duplicate-contact",
-          value: member.row[phoneCi],
-          detail: "Duplicate contact: same phone number as row " + first.number + "; kept for your decision"
+      if (differing.length === 0) {
+        // Identical rows with a nonblank email were already flagged as duplicates by the email check above.
+        const sharedEmail = emailCols.some((eci) => {
+          const value = members[0].row[eci];
+          return value && !value.startsWith("'");
         });
+        if (sharedEmail) continue;
+        const first = members[0];
+        for (const member of members.slice(1)) {
+          review.push({
+            row: member.number,
+            column: colLabel,
+            issue: "duplicate-contact",
+            value: member.row[phoneCi],
+            detail: "Duplicate contact: same phone number and details as row " + first.number + "; kept for your decision"
+          });
+        }
+      } else {
+        for (const member of members) {
+          const others = members.filter((m) => m.number !== member.number).map((m) => m.number);
+          review.push({
+            row: member.number,
+            column: colLabel,
+            issue: "shared-phone",
+            value: member.row[phoneCi],
+            detail: "Same phone number as row " + others.join(", ") + " with different details in "
+              + differing.join(", ") + "; may be different people, kept for your decision"
+          });
+        }
       }
     }
   }
@@ -703,8 +830,8 @@ function buildCleanedCsv(result) {
 }
 
 function buildChangeLogCsv(result) {
-  const rows = [["row", "column", "before", "after"]].concat(
-    result.changes.map((c) => [String(c.row), c.column, c.before, c.after])
+  const rows = [["row", "column", "before", "after", "what changed"]].concat(
+    result.changes.map((c) => [String(c.row), c.column, c.before, c.after, c.change])
   );
   return toCsv(rows, ",");
 }
@@ -768,6 +895,7 @@ if (typeof document !== "undefined") {
     state.result = result;
 
     const dupCount = result.review.filter((r) => r.issue === "duplicate-contact" || r.issue === "conflicting-duplicate").length;
+    const sharedPhones = result.review.filter((r) => r.issue === "shared-phone").length;
     const badEmails = result.review.filter((r) => r.issue === "bad-email").length;
     const unclearPhones = result.review.filter((r) => r.issue === "unclear-phone").length;
 
@@ -778,25 +906,20 @@ if (typeof document !== "undefined") {
       ["Changes logged", result.changes.length],
       ["Bad emails flagged", badEmails],
       ["Unclear phones flagged", unclearPhones],
-      ["Duplicates / conflicts", dupCount]
+      ["Duplicates / conflicts", dupCount],
+      ["Shared phones flagged", sharedPhones]
     ].map(([label, val]) => "<div class=\"stat\"><b>" + Number(val).toLocaleString("en-US") + "</b>" + escapeHtml(label) + "</div>").join("");
 
     $("status").textContent = "Processed " + state.fileName + " locally in browser: "
       + result.rowsIn + " contact row(s) in, " + result.rowsOut + " contact row(s) out, "
-      + result.changes.length + " change(s), " + result.review.length + " review item(s).";
+      + result.changes.length + " change(s), " + result.review.length + " review item(s)."
+      + (result.extraColumns.length ? " Some rows had more cells than the header, so their extra values are kept in "
+        + result.extraColumns.join(", ") + "." : "");
 
     const changedCoords = new Set();
-    const rowNumberToIndex = new Map();
-    let nonBlankIdx = 0;
-    const parsed = parseDelimited(state.text.replace(/^\uFEFF/, ""), result.delimiter);
-    parsed.slice(1).forEach((r, idx) => {
-      if (r.some((c) => String(c).trim() !== "")) {
-        rowNumberToIndex.set(idx + 2, nonBlankIdx);
-        nonBlankIdx += 1;
-      }
-    });
+    const rowNumberToIndex = new Map(result.rowNumbers.map((number, index) => [number, index]));
     for (const chg of result.changes) {
-      if (chg.row >= 2 && rowNumberToIndex.has(chg.row)) {
+      if (rowNumberToIndex.has(chg.row)) {
         const colIdx = result.sourceHeader.indexOf(chg.column);
         if (colIdx >= 0) changedCoords.add(rowNumberToIndex.get(chg.row) + ":" + colIdx);
       }
@@ -809,8 +932,8 @@ if (typeof document !== "undefined") {
       ? "No cells needed changing."
       : "Showing " + Math.min(result.changes.length, changeCap) + " of " + result.changes.length + " logged change(s).";
     $("changes-table").innerHTML = tableHtml(
-      ["row", "column", "before", "after"],
-      result.changes.slice(0, changeCap).map((c) => [c.row, c.column, c.before, c.after]),
+      ["row", "column", "before", "after", "what changed"],
+      result.changes.slice(0, changeCap).map((c) => [c.row, c.column, c.before, c.after, c.change]),
       null
     );
 
@@ -891,6 +1014,7 @@ if (typeof module !== "undefined" && module.exports) {
     collapse,
     detectDelimiter,
     parseDelimited,
+    parseRecords,
     normalizePhone,
     spreadsheetField,
     toCsv,
