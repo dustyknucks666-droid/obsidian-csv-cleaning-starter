@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Free Contact List CSV Cleaner (Browser-Only, No Upload) | OBSIDIAN Venture Systems</title>
+<meta name="description" content="Clean a contact list CSV in your browser with no file upload: trim spaces, lowercase emails, flag malformed emails, format clear North American phone numbers, and flag duplicate or conflicting contacts.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://obsidianventuresystems.tech/contact-cleaner/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,10 90,50 50,90 10,50' fill='%23176b58'/></svg>">
+<style>
+:root {
+  color-scheme: dark;
+  --ink: #0f1a17;
+  --surface: #16241f;
+  --surface-alt: #1b2c26;
+  --line: #34473e;
+  --text: #eaf0eb;
+  --muted: #b1c1b7;
+  --mint: #99d9bc;
+  --gold: #e9b44c;
+  --warn-bg: #2a2416;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ink); color: var(--text); font: 1rem/1.55 "Segoe UI", system-ui, sans-serif; }
+.wrap { width: min(70rem, calc(100% - 3rem)); margin-inline: auto; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { line-height: 1.18; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); letter-spacing: -.04em; font-weight: 650; margin-bottom: .65rem; }
+h1 span { color: var(--mint); }
+h2 { font-size: clamp(1.35rem, 2.4vw, 1.75rem); letter-spacing: -.025em; margin-bottom: .8rem; }
+h3 { font-size: 1.06rem; font-weight: 650; margin-bottom: .45rem; }
+p + p { margin-top: .65rem; }
+a { color: var(--text); text-underline-offset: .2em; }
+a:hover { color: var(--mint); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.skip { position: absolute; left: 1rem; top: -6rem; padding: .5rem 1rem; background: var(--text); color: var(--ink); z-index: 2; }
+.skip:focus { top: .5rem; }
+header { border-bottom: 1px solid var(--line); }
+header .wrap, nav { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; }
+header .wrap { justify-content: space-between; min-height: 4rem; padding-block: .5rem; }
+.brand { font-size: .96rem; letter-spacing: .07em; font-weight: 750; text-decoration: none; white-space: nowrap; }
+.brand::before { content: ""; display: inline-block; width: .65rem; height: .65rem; background: #52b697; transform: rotate(45deg); margin-right: .65rem; }
+nav a { font-size: .94rem; color: var(--muted); text-decoration: none; }
+nav a:hover { text-decoration: underline; color: var(--mint); }
+main { padding-block: clamp(1.75rem, 4vw, 3rem); }
+.hero { margin-bottom: 1.5rem; }
+.lede { color: var(--muted); font-size: 1.08rem; max-width: 64ch; }
+.privacy-banner { background: var(--surface-alt); border: 1px solid #456859; border-left: 4px solid var(--mint); border-radius: .6rem; padding: 1rem 1.2rem; margin: 1.2rem 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: .7rem; padding: clamp(1rem, 2.5vw, 1.45rem); margin: 1.1rem 0; }
+.drop { border: 2px dashed #527062; border-radius: .7rem; padding: 1.5rem 1rem; text-align: center; background: #121f1a; }
+.drop.over { border-color: var(--mint); background: var(--surface-alt); }
+.drop input[type=file] { margin-top: .65rem; color: var(--text); max-width: 100%; }
+.controls { display: flex; flex-wrap: wrap; gap: .85rem; align-items: center; margin-top: 1rem; }
+label.preset-label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .94rem; color: var(--muted); }
+select { font: inherit; background: #101b17; color: var(--text); border: 1px solid #52665a; border-radius: .45rem; padding: .48rem .7rem; min-height: 2.55rem; }
+button, .btn {
+  font: inherit; display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 2.6rem; padding: .52rem 1rem; border: 1px solid #52665a; border-radius: .5rem;
+  background: var(--surface-alt); color: var(--text); font-weight: 600; text-decoration: none; cursor: pointer;
+}
+button:hover, .btn:hover { border-color: var(--mint); color: var(--mint); }
+button.primary { background: var(--text); color: var(--ink); border-color: var(--text); }
+button.primary:hover { background: var(--mint); color: var(--ink); border-color: var(--mint); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.muted { color: var(--muted); }
+.small { font-size: .92rem; }
+.notice { background: var(--warn-bg); border: 1px solid #6e5826; border-left: 4px solid var(--gold); border-radius: .5rem; padding: .85rem 1rem; margin-top: .9rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .7rem; margin: 1rem 0; }
+.stat { background: #121f1a; border: 1px solid var(--line); border-radius: .55rem; padding: .75rem .85rem; font-size: .9rem; color: var(--muted); }
+.stat b { display: block; font-size: 1.35rem; color: var(--mint); font-variant-numeric: tabular-nums; }
+.downloads { display: flex; flex-wrap: wrap; gap: .75rem; margin: .75rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: .55rem; margin-top: .55rem; background: #101b17; }
+table { border-collapse: collapse; width: 100%; font-size: .86rem; }
+th, td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: .4rem .55rem; text-align: left; vertical-align: top; white-space: nowrap; }
+th:last-child, td:last-child { border-right: none; }
+th { background: #192923; color: var(--text); }
+td.changed { background: #263829; color: var(--mint); }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .85em; background: #101b17; padding: .1rem .32rem; border-radius: .25rem; }
+ul.rules { margin: .5rem 0 0; padding-left: 1.25rem; max-width: 68ch; }
+ul.rules li { margin: .35rem 0; color: var(--muted); }
+ul.rules li strong { color: var(--text); }
+.tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-top: .75rem; }
+.tool { display: block; padding: 1.05rem; background: var(--surface); border: 1px solid var(--line); border-radius: .6rem; text-decoration: none; }
+.tool:hover { border-color: var(--mint); }
+.tool strong { display: block; margin-bottom: .25rem; font-size: 1.05rem; }
+.tool strong::after { content: " ↗"; color: var(--mint); }
+.tool span { color: var(--muted); font-size: .93rem; }
+section.section-block { border-top: 1px solid var(--line); padding-top: 1.75rem; margin-top: 1.75rem; }
+footer { border-top: 1px solid var(--line); padding-block: 1.75rem; color: var(--muted); font-size: .9rem; }
+@media (max-width: 760px) {
+  .tools { grid-template-columns: 1fr; }
+  .wrap { width: min(42rem, calc(100% - 2rem)); }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header>
+  <div class="wrap">
+    <a class="brand" href="/">OBSIDIAN</a>
+    <nav aria-label="Free tools">
+      <a href="/scanner/">Check My CSV</a>
+      <a href="/pdf-to-csv/">PDF statement to CSV</a>
+      <a href="/dataproof-lite/">Free CSV cleaner</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main-content">
+  <div class="hero">
+    <h1>Clean a contact list CSV <span>in your browser.</span></h1>
+    <p class="lede">Trim extra spaces, lowercase valid email addresses, format clear North American phone numbers, and flag malformed emails and duplicate contacts without deleting any contact row.</p>
+  </div>
+
+  <div class="privacy-banner" role="note">
+    <p><strong>Your file stays in your browser.</strong> All parsing, cleaning, and CSV downloads happen locally inside this browser tab. Your file is never uploaded, and this page makes no network request carrying file data.</p>
+  </div>
+
+  <section class="card" aria-labelledby="cleaner-heading">
+    <h2 id="cleaner-heading">Load your contact CSV</h2>
+    <div id="drop" class="drop">
+      <p><strong>Drop a .csv or .tsv contact list here</strong>, or choose a file from your device.</p>
+      <input id="file" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values">
+      <p class="small muted" style="margin-top:.55rem">CSV or TSV only. Excel workbooks (.xlsx) are not accepted — export your sheet to CSV first.</p>
+    </div>
+
+    <div class="controls">
+      <button id="sample" type="button">Try synthetic sample</button>
+      <label class="preset-label" for="export-preset">
+        <span>Export column headers:</span>
+        <select id="export-preset">
+          <option value="keep">Keep trimmed original headers</option>
+          <option value="mailchimp">Mailchimp audience import headers</option>
+          <option value="hubspot">HubSpot contact import headers</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="notice small">
+      <p><strong>Import disclaimer:</strong> Selecting Mailchimp or HubSpot headers renames matching standard columns only and <strong>does not promise or guarantee that an import will succeed</strong>. Review flagged rows first and check your account's required fields and consent settings.</p>
+    </div>
+
+    <p id="status" class="small muted" role="status" aria-live="polite" style="margin-top:.85rem">No file loaded yet.</p>
+  </section>
+
+  <section id="results" hidden aria-labelledby="results-heading">
+    <h2 id="results-heading">Cleaning summary and downloads</h2>
+    <div class="stats" id="stats"></div>
+
+    <div class="card">
+      <h3>Download CSV files</h3>
+      <p class="small muted">Every nonblank contact row is preserved in the cleaned CSV. Formula-prefixed cells receive one leading apostrophe (<code>'</code>) so spreadsheets open them as text.</p>
+      <div class="downloads">
+        <button id="download-cleaned" class="primary" type="button">Download cleaned CSV</button>
+        <button id="download-changes" type="button">Download change log CSV</button>
+        <button id="download-review" type="button">Download review list CSV</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Cleaned preview (first 12 rows)</h3>
+      <p class="small muted">Highlighted cells changed from the input file.</p>
+      <div class="table-wrap" id="preview-after"></div>
+    </div>
+
+    <div class="card">
+      <h3>Change log (row, column, before, after)</h3>
+      <p class="small muted" id="changes-note"></p>
+      <div class="table-wrap" id="changes-table"></div>
+    </div>
+
+    <div class="card">
+      <h3>Review list (flagged items kept unchanged or kept for your decision)</h3>
+      <p class="small muted" id="review-note"></p>
+      <div class="table-wrap" id="review-table"></div>
+    </div>
+  </section>
+
+  <section class="section-block" aria-labelledby="rules-heading">
+    <h2 id="rules-heading">What this tool does and does not do</h2>
+    <ul class="rules">
+      <li><strong>Spaces and UTF-8 BOM:</strong> Strips a leading UTF-8 byte-order mark (BOM), trims outer spaces and line breaks, and collapses repeated spaces inside text cells.</li>
+      <li><strong>Blank rows:</strong> Skips completely empty rows and records their original row numbers in the review list while keeping every nonblank contact row.</li>
+      <li><strong>Email addresses:</strong> Lowercases syntactically well-formed email addresses (for example, <code>Alice@Example.COM</code> becomes <code>alice@example.com</code>). Badly formed emails are flagged in the review list without guessing or "fixing" them. This page checks email text syntax only and <strong>does not check whether a mailbox exists</strong> or can receive mail.</li>
+      <li><strong>North American phone numbers:</strong> Formats clear 10-digit and <code>1+10</code>-digit North American numbers where area and exchange codes start with <code>2–9</code> as <code>AAA-EEE-LLLL</code>. Incomplete numbers (such as 7-digit local numbers), extensions, and international numbers are left unchanged and flagged in the review list.</li>
+      <li><strong>Duplicates and conflicts:</strong> Flags duplicate contacts (same email ignoring case, or same normalized phone number) and conflicting duplicates (same email ignoring case with different details in other columns). No contact row is ever deleted or merged automatically.</li>
+      <li><strong>Spreadsheet formula guard:</strong> Any cell starting with <code>=</code>, <code>+</code>, <code>-</code>, or <code>@</code> (other than plain signed numbers) gets one leading apostrophe (<code>'</code>) in the downloaded CSVs so spreadsheet programs treat it as text.</li>
+    </ul>
+  </section>
+
+  <section class="section-block" aria-labelledby="presets-heading">
+    <h2 id="presets-heading">Optional Mailchimp and HubSpot header sources</h2>
+    <p class="muted">When you choose an optional export header preset above, matching contact columns are renamed to the standard column labels documented on each platform's official import help pages:</p>
+    <ul class="rules">
+      <li><strong>Mailchimp preset</strong> (<code>Email Address</code>, <code>First Name</code>, <code>Last Name</code>, <code>Phone Number</code>, <code>Address</code>, <code>Tags</code>) — source: <a href="https://mailchimp.com/help/format-guidelines-for-your-import-file/" rel="noopener noreferrer">Mailchimp: Format Guidelines for Your Import File</a>.</li>
+      <li><strong>HubSpot preset</strong> (<code>Email</code>, <code>First Name</code>, <code>Last Name</code>, <code>Phone Number</code>, <code>Company Name</code>, <code>Job Title</code>, <code>City</code>, <code>State/Region</code>, <code>Postal Code</code>, <code>Country/Region</code>) — sources: <a href="https://knowledge.hubspot.com/import-and-export/set-up-your-import-files" rel="noopener noreferrer">HubSpot: Set Up Your Import Files</a> and <a href="https://knowledge.hubspot.com/properties/hubspots-default-contact-properties" rel="noopener noreferrer">HubSpot: Default Contact Properties</a>.</li>
+    </ul>
+    <p class="small muted" style="margin-top:.65rem">Unrecognized columns keep their trimmed original header names. Header renaming does not guarantee import acceptance.</p>
+  </section>
+
+  <section class="section-block" aria-labelledby="other-tools-heading">
+    <h2 id="other-tools-heading">Other free browser tools</h2>
+    <div class="tools">
+      <a class="tool" href="/scanner/"><strong>Check My CSV</strong><span>Find duplicate rows, missing values and uneven columns.</span></a>
+      <a class="tool" href="/pdf-to-csv/"><strong>PDF statement to CSV (beta)</strong><span>Convert a text-based statement and check its balances.</span></a>
+      <a class="tool" href="/dataproof-lite/"><strong>Free CSV cleaner</strong><span>Trim stray spaces and standardize unambiguous dates.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>OBSIDIAN Venture Systems · Browser-only Contact List Cleaner. Sample data on this page is synthetic (<code>example.com</code> and <code>555-01xx</code>).</p>
+  </div>
+</footer>
+
+<script id="contact-cleaner-script">
+"use strict";
+
+// Reused parser, North American phone normalizer, and formula-guarded CSV writer
+// from DataProof Lite (/clean-contact-list-csv/ and /dataproof-lite/).
+const NULLISH_NORMALIZER = new Set(["n/a", "na", "none", "null", "nil", "-", "--", "?", "unknown", "tbd"]);
+const PHONE_HEADER = /phone|tel|mobile|cell|fax/i;
+const PHONE = /^(?:\+?1[\s.-]*)?(?:\((\d{3})\)|(\d{3}))[\s.-]*(\d{3})[\s.-]*(\d{4})$/;
+
+function collapse(text) {
+  return String(text == null ? "" : text).replace(/\u00a0/g, " ").replace(/[ \t]+/g, " ").trim();
+}
+
+function detectDelimiter(text) {
+  const firstLine = String(text).split(/\r?\n/)[0] || "";
+  const counts = { ",": 0, ";": 0, "\t": 0, "|": 0 };
+  let inQuotes = false;
+  for (const ch of firstLine) {
+    if (ch === '"') inQuotes = !inQuotes;
+    else if (!inQuotes && Object.prototype.hasOwnProperty.call(counts, ch)) counts[ch] += 1;
+  }
+  let best = ",";
+  let bestCount = 0;
+  for (const d of [",", ";", "\t", "|"]) {
+    if (counts[d] > bestCount) { best = d; bestCount = counts[d]; }
+  }
+  return bestCount > 0 ? best : ",";
+}
+
+// RFC 4180-style reader: quotes, doubled quotes, embedded newlines.
+function parseDelimited(text, delimiter) {
+  const out = [];
+  let row = [];
+  let cell = "";
+  let inQuotes = false;
+  const src = String(text);
+  for (let i = 0; i < src.length; i += 1) {
+    const ch = src[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') { cell += '"'; i += 1; } else { inQuotes = false; }
+      } else {
+        cell += ch;
+      }
+      continue;
+    }
+    if (ch === '"') { inQuotes = true; continue; }
+    if (ch === delimiter) { row.push(cell); cell = ""; continue; }
+    if (ch === "\r") {
+      if (src[i + 1] === "\n") i += 1;
+      row.push(cell); out.push(row); row = []; cell = "";
+      continue;
+    }
+    if (ch === "\n") { row.push(cell); out.push(row); row = []; cell = ""; continue; }
+    cell += ch;
+  }
+  if (cell !== "" || row.length) { row.push(cell); out.push(row); }
+  return out;
+}
+
+function normalizePhone(value) {
+  const text = collapse(value);
+  if (!text || NULLISH_NORMALIZER.has(text.toLowerCase())) return { value: null, reason: null };
+  if (/\b(ext|extension|x)\b\.?\s*\d|x\d/i.test(text)) return { value: null, reason: "has an extension" };
+  if (/[^\d\s().+-]/.test(text)) return { value: null, reason: "contains letters or unexpected characters" };
+  const m = PHONE.exec(text);
+  if (!m) {
+    const digits = text.replace(/\D/g, "");
+    if (text.startsWith("+") && !text.startsWith("+1")) return { value: null, reason: "not a North American (+1) number" };
+    if (digits.length < 10) return { value: null, reason: digits.length + " digits: too short for a full North American number" };
+    return { value: null, reason: "not a clear 10-digit or 1+10-digit North American number" };
+  }
+  const area = m[1] || m[2];
+  const exchange = m[3];
+  const line = m[4];
+  if ("01".includes(area[0]) || "01".includes(exchange[0])) {
+    return { value: null, reason: "area or exchange code starts with 0 or 1, so it is not a valid number" };
+  }
+  return { value: area + "-" + exchange + "-" + line, reason: null };
+}
+
+function spreadsheetField(value, phoneColumn = false) {
+  const text = String(value == null ? "" : value);
+  // The cleaner and the CSV writer share this guard. A leading apostrophe already protects the cell.
+  if (text.startsWith("'")) return text;
+  const normalized = text.normalize("NFKC");
+  const prefix = normalized.match(/^[\s\p{Cc}\p{Cf}'"‘’“”]+/u)?.[0] || "";
+  const probe = normalized.slice(prefix.length);
+  const signedNumber = /^[+-]?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]+)?$/.test(text);
+  const numericAmount = signedNumber && !(phoneColumn && text.startsWith("+"));
+  if (/[\p{Cc}\p{Cf}]/u.test(prefix) || (/^[=+@-]/.test(probe) && !numericAmount)) {
+    return "'" + text;
+  }
+  return text;
+}
+
+function toCsv(rows, delimiter = ",") {
+  const needQuote = new RegExp("[\\r\\n" + (delimiter === "\t" ? "\\t" : delimiter.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) + "]");
+  return rows.map((row) => row.map((cell) => {
+    const text = spreadsheetField(cell);
+    if (needQuote.test(text) || text.includes('"')) {
+      return '"' + text.replace(/"/g, '""') + '"';
+    }
+    return text;
+  }).join(delimiter)).join("\r\n") + "\r\n";
+}
+
+function decodeBytes(bytes) {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch (error) {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}
+
+function looksLikeWorkbook(bytes, name) {
+  const match = String(name || "").toLowerCase().match(/\.[^.]+$/);
+  if (match && [".xlsx", ".xlsm", ".xlsb", ".xls", ".ods"].includes(match[0])) return true;
+  if (!bytes || bytes.length < 4) return false;
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) return true;
+  if (bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0) return true;
+  return false;
+}
+
+// Contact-list specific rules: email syntax check, duplicate/conflict review, and official header presets.
+const EMAIL_HEADER = /^(?:(?:primary|contact|work|personal|user|customer|member|billing)?[\s_-]*e[-_]?mail(?:[\s_-]*address)?)$/i;
+
+function isEmailHeader(name) {
+  return EMAIL_HEADER.test(collapse(name));
+}
+
+function isPhoneHeader(name) {
+  const clean = collapse(name);
+  return !isEmailHeader(clean) && PHONE_HEADER.test(clean) && !/opt|consent|status|verified|type/i.test(clean);
+}
+
+function isValidEmailSyntax(value) {
+  if (!value || value.length > 254 || /\s/.test(value)) return false;
+  if (/^[=+\-@]/.test(value)) return false;
+  const parts = value.split("@");
+  if (parts.length !== 2) return false;
+  const local = parts[0];
+  const domain = parts[1];
+  if (!local || local.length > 64 || !domain || domain.length > 253) return false;
+  if (local.startsWith(".") || local.endsWith(".") || local.includes("..")) return false;
+  if (!/^[A-Za-z0-9.!#$%&'*+/^_`{|}~-]+$/.test(local)) return false;
+  if (domain.startsWith(".") || domain.endsWith(".") || domain.includes("..")) return false;
+  const labels = domain.split(".");
+  if (labels.length < 2) return false;
+  const tld = labels[labels.length - 1];
+  if (!/^[A-Za-z]{2,63}$/.test(tld)) return false;
+  return labels.every((lbl) => lbl.length >= 1 && lbl.length <= 63
+    && /^[A-Za-z0-9-]+$/.test(lbl) && !lbl.startsWith("-") && !lbl.startsWith("_")
+    && !lbl.endsWith("-"));
+}
+
+const MAILCHIMP_KEY_MAP = {
+  "first name": "First Name",
+  "firstname": "First Name",
+  "fname": "First Name",
+  "given name": "First Name",
+  "last name": "Last Name",
+  "lastname": "Last Name",
+  "lname": "Last Name",
+  "surname": "Last Name",
+  "family name": "Last Name",
+  "address": "Address",
+  "street address": "Address",
+  "mailing address": "Address",
+  "tag": "Tags",
+  "tags": "Tags"
+};
+
+const HUBSPOT_KEY_MAP = {
+  "first name": "First Name",
+  "firstname": "First Name",
+  "fname": "First Name",
+  "given name": "First Name",
+  "last name": "Last Name",
+  "lastname": "Last Name",
+  "lname": "Last Name",
+  "surname": "Last Name",
+  "family name": "Last Name",
+  "company": "Company Name",
+  "company name": "Company Name",
+  "organization": "Company Name",
+  "organisation": "Company Name",
+  "job title": "Job Title",
+  "title": "Job Title",
+  "role": "Job Title",
+  "position": "Job Title",
+  "city": "City",
+  "town": "City",
+  "state": "State/Region",
+  "province": "State/Region",
+  "region": "State/Region",
+  "state/region": "State/Region",
+  "state province": "State/Region",
+  "zip": "Postal Code",
+  "zip code": "Postal Code",
+  "zipcode": "Postal Code",
+  "postal": "Postal Code",
+  "postal code": "Postal Code",
+  "postcode": "Postal Code",
+  "country": "Country/Region",
+  "country/region": "Country/Region"
+};
+
+function mapExportHeader(trimmedHeader, preset) {
+  if (!preset || preset === "keep") return trimmedHeader.slice();
+  const used = new Set();
+  return trimmedHeader.map((name) => {
+    const key = collapse(name).toLowerCase().replace(/[\s_-]+/g, " ");
+    let target = null;
+    if (preset === "mailchimp") {
+      if (isEmailHeader(name)) target = "Email Address";
+      else if (isPhoneHeader(name)) target = "Phone Number";
+      else if (Object.prototype.hasOwnProperty.call(MAILCHIMP_KEY_MAP, key)) target = MAILCHIMP_KEY_MAP[key];
+    } else if (preset === "hubspot") {
+      if (isEmailHeader(name)) target = "Email";
+      else if (isPhoneHeader(name)) target = "Phone Number";
+      else if (Object.prototype.hasOwnProperty.call(HUBSPOT_KEY_MAP, key)) target = HUBSPOT_KEY_MAP[key];
+    }
+    if (target && !used.has(target.toLowerCase())) {
+      used.add(target.toLowerCase());
+      return target;
+    }
+    used.add(name.toLowerCase());
+    return name;
+  });
+}
+
+function cleanTextCell(raw) {
+  return collapse(String(raw == null ? "" : raw).replace(/[\r\n]+/g, " "));
+}
+
+function cleanContactList(inputText, options = {}) {
+  const rawInput = String(inputText == null ? "" : inputText);
+  const hadBom = rawInput.startsWith("\uFEFF");
+  const source = hadBom ? rawInput.slice(1) : rawInput;
+  const preset = options.preset || "keep";
+  const delimiter = options.delimiter || detectDelimiter(source);
+  const parsed = parseDelimited(source, delimiter).map((r) => r.map((c) => String(c == null ? "" : c)));
+
+  const changes = [];
+  const review = [];
+  const result = {
+    hadBom,
+    preset,
+    delimiter,
+    sourceHeader: [],
+    header: [],
+    rowsIn: 0,
+    rowsOut: 0,
+    blankRows: [],
+    cleaned: [],
+    changes,
+    review
+  };
+  if (!parsed.length) return result;
+
+  const rawHeader = parsed[0];
+  const width = rawHeader.length;
+  const trimmedHeader = rawHeader.map((name) => cleanTextCell(name));
+  const exportHeader = mapExportHeader(trimmedHeader, preset).map((name) => spreadsheetField(name, false));
+  result.sourceHeader = trimmedHeader;
+  result.header = exportHeader;
+
+  for (let ci = 0; ci < width; ci += 1) {
+    if (exportHeader[ci] !== rawHeader[ci]) {
+      changes.push({
+        row: 1,
+        column: trimmedHeader[ci] || ("column_" + (ci + 1)),
+        before: rawHeader[ci],
+        after: exportHeader[ci]
+      });
+    }
+  }
+
+  const headerPositions = {};
+  trimmedHeader.forEach((name, ci) => {
+    (headerPositions[name] = headerPositions[name] || []).push(ci);
+  });
+  for (const name of Object.keys(headerPositions)) {
+    if (headerPositions[name].length > 1) {
+      review.push({
+        row: 1,
+        column: name,
+        issue: "duplicate-header",
+        value: name,
+        detail: "Header '" + name + "' appears in " + headerPositions[name].length + " columns; all columns kept"
+      });
+    }
+  }
+
+  const body = [];
+  parsed.slice(1).forEach((row, index) => {
+    const number = index + 2;
+    if (row.some((c) => String(c).trim() !== "")) {
+      let adjusted = row.slice();
+      if (adjusted.length !== width) {
+        review.push({
+          row: number,
+          column: "(whole row)",
+          issue: "ragged-row",
+          value: "",
+          detail: "Row has " + adjusted.length + " cells where header has " + width + "; padded or trimmed to match header"
+        });
+        adjusted = adjusted.slice(0, width);
+        while (adjusted.length < width) adjusted.push("");
+      }
+      body.push({ number, row: adjusted });
+    } else {
+      result.blankRows.push(number);
+      review.push({
+        row: number,
+        column: "(whole row)",
+        issue: "blank-row",
+        value: "",
+        detail: "Blank row skipped; nonblank contact rows preserved"
+      });
+    }
+  });
+
+  result.rowsIn = body.length;
+  const emailCols = trimmedHeader.map((h, i) => (isEmailHeader(h) ? i : -1)).filter((i) => i >= 0);
+  const phoneCols = trimmedHeader.map((h, i) => (isPhoneHeader(h) ? i : -1)).filter((i) => i >= 0);
+
+  const records = [];
+  for (const item of body) {
+    const rowNumber = item.number;
+    const cleanedRow = [];
+    const validEmails = {};
+    const normPhones = {};
+
+    for (let ci = 0; ci < width; ci += 1) {
+      const colLabel = trimmedHeader[ci] || ("column_" + (ci + 1));
+      const original = item.row[ci];
+      const trimmed = cleanTextCell(original);
+      let candidate = trimmed;
+      const isEmail = emailCols.includes(ci);
+      const isPhone = phoneCols.includes(ci);
+
+      if (isEmail && trimmed !== "") {
+        if (isValidEmailSyntax(trimmed)) {
+          candidate = trimmed.toLowerCase();
+          validEmails[ci] = candidate;
+        } else {
+          candidate = trimmed;
+          review.push({
+            row: rowNumber,
+            column: colLabel,
+            issue: "bad-email",
+            value: trimmed,
+            detail: "Badly formed email syntax; left unfixed (mailbox existence is not checked)"
+          });
+        }
+      } else if (isPhone && trimmed !== "") {
+        const phoneCheck = normalizePhone(trimmed);
+        if (phoneCheck.value !== null) {
+          candidate = phoneCheck.value;
+          normPhones[ci] = phoneCheck.value;
+        } else if (phoneCheck.reason) {
+          candidate = trimmed;
+          review.push({
+            row: rowNumber,
+            column: colLabel,
+            issue: "unclear-phone",
+            value: trimmed,
+            detail: "Incomplete or unclear North American phone (" + phoneCheck.reason + "); left unchanged"
+          });
+        }
+      }
+
+      const finalValue = spreadsheetField(candidate, isPhone);
+      if (finalValue !== candidate) {
+        review.push({
+          row: rowNumber,
+          column: colLabel,
+          issue: "formula-guarded",
+          value: original,
+          detail: "Starts with a spreadsheet formula character; guarded with one leading apostrophe"
+        });
+      }
+      if (finalValue !== original) {
+        changes.push({
+          row: rowNumber,
+          column: colLabel,
+          before: original,
+          after: finalValue
+        });
+      }
+      cleanedRow.push(finalValue);
+    }
+
+    result.cleaned.push(cleanedRow);
+    records.push({ number: rowNumber, row: cleanedRow, validEmails, normPhones });
+  }
+
+  // Flag duplicate contacts and conflicting duplicates by email (never deleting any row).
+  for (const emailCi of emailCols) {
+    const colLabel = trimmedHeader[emailCi] || ("column_" + (emailCi + 1));
+    const groups = new Map();
+    for (const rec of records) {
+      const rawCell = rec.row[emailCi];
+      if (!rawCell || rawCell.startsWith("'")) continue;
+      const key = rawCell.toLowerCase();
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(rec);
+    }
+    for (const members of groups.values()) {
+      if (members.length < 2) continue;
+      const differing = [];
+      for (let ci = 0; ci < width; ci += 1) {
+        if (ci === emailCi) continue;
+        const distinct = new Set(members.map((m) => m.row[ci]));
+        if (distinct.size > 1) differing.push(trimmedHeader[ci] || ("column_" + (ci + 1)));
+      }
+      if (differing.length > 0) {
+        for (const member of members) {
+          const others = members.filter((m) => m.number !== member.number).map((m) => m.number);
+          review.push({
+            row: member.number,
+            column: colLabel,
+            issue: "conflicting-duplicate",
+            value: member.row[emailCi],
+            detail: "Same email as row " + others.join(", ") + " with different details in " + differing.join(", ") + "; kept for your decision"
+          });
+        }
+      } else {
+        const first = members[0];
+        for (const member of members.slice(1)) {
+          review.push({
+            row: member.number,
+            column: colLabel,
+            issue: "duplicate-contact",
+            value: member.row[emailCi],
+            detail: "Duplicate contact: same email and details as row " + first.number + "; kept for your decision"
+          });
+        }
+      }
+    }
+  }
+
+  // Flag duplicate contacts sharing the same normalized phone number when not already grouped under one identical email.
+  for (const phoneCi of phoneCols) {
+    const colLabel = trimmedHeader[phoneCi] || ("column_" + (phoneCi + 1));
+    const groups = new Map();
+    for (const rec of records) {
+      const phoneKey = rec.normPhones[phoneCi];
+      if (!phoneKey) continue;
+      if (!groups.has(phoneKey)) groups.set(phoneKey, []);
+      groups.get(phoneKey).push(rec);
+    }
+    for (const members of groups.values()) {
+      if (members.length < 2) continue;
+      if (emailCols.length > 0) {
+        const primaryEmailCi = emailCols[0];
+        const emails = members.map((m) => m.row[primaryEmailCi].toLowerCase());
+        if (emails[0] && !emails[0].startsWith("'") && emails.every((e) => e === emails[0])) {
+          continue;
+        }
+      }
+      const first = members[0];
+      for (const member of members.slice(1)) {
+        review.push({
+          row: member.number,
+          column: colLabel,
+          issue: "duplicate-contact",
+          value: member.row[phoneCi],
+          detail: "Duplicate contact: same phone number as row " + first.number + "; kept for your decision"
+        });
+      }
+    }
+  }
+
+  changes.sort((a, b) => Number(a.row) - Number(b.row));
+  review.sort((a, b) => Number(a.row) - Number(b.row));
+  result.rowsOut = result.cleaned.length;
+  return result;
+}
+
+function buildCleanedCsv(result) {
+  return toCsv([result.header, ...result.cleaned], ",");
+}
+
+function buildChangeLogCsv(result) {
+  const rows = [["row", "column", "before", "after"]].concat(
+    result.changes.map((c) => [String(c.row), c.column, c.before, c.after])
+  );
+  return toCsv(rows, ",");
+}
+
+function buildReviewListCsv(result) {
+  const rows = [["row", "column", "issue", "value", "detail"]].concat(
+    result.review.map((r) => [String(r.row), r.column, r.issue, r.value, r.detail])
+  );
+  return toCsv(rows, ",");
+}
+
+const SAMPLE_CONTACTS = "\uFEFF" + [
+  " first_name ,last_name,email,phone,company,notes",
+  "  Alice  ,Smith,  Alice.Smith@Example.COM ,(613) 555-0101,Acme Studio,Primary contact",
+  "Alice,Smith,alice.smith@example.com,613-555-0101,Acme Studio,Primary contact",
+  "Bob,Jones,BOB@EXAMPLE.COM,1-613-555-0102,Northwind Ltd,Ottawa office",
+  "Robert,Jones,bob@example.com,613.555.0109,Northwind West,Toronto office",
+  "",
+  "Carol,Lee,carol-at-example.com,555-0199,Summit Co,Incomplete phone and bad email",
+  "Dan,Kim,dan@example.com,+1 (613) 555-0104, Harbor Inc ,=HYPERLINK(\"https://example.com\",\"Click\")",
+  "Daniel,Kim,d.kim@example.com,6135550104,Harbor Inc,Shared phone line"
+].join("\r\n") + "\r\n";
+
+function escapeHtml(text) {
+  return String(text == null ? "" : text).replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[ch]);
+}
+
+function tableHtml(header, rows, changedSet) {
+  const head = "<tr>" + header.map((h) => "<th scope=\"col\">" + escapeHtml(h) + "</th>").join("") + "</tr>";
+  const body = rows.map((row, r) => {
+    const cells = row.map((cell, c) => {
+      const changed = changedSet && changedSet.has(r + ":" + c);
+      return "<td" + (changed ? " class=\"changed\"" : "") + ">" + escapeHtml(cell) + "</td>";
+    }).join("");
+    return "<tr>" + cells + "</tr>";
+  }).join("");
+  return "<table><thead>" + head + "</thead><tbody>" + body + "</tbody></table>";
+}
+
+function triggerCsvDownload(csvText, filename) {
+  const blob = new Blob([csvText], { type: "text/csv;charset=utf-8" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+}
+
+if (typeof document !== "undefined") {
+  const $ = (id) => document.getElementById(id);
+  let state = null;
+
+  function renderCurrent() {
+    if (!state) return;
+    const preset = $("export-preset").value || "keep";
+    const result = cleanContactList(state.text, { preset });
+    state.result = result;
+
+    const dupCount = result.review.filter((r) => r.issue === "duplicate-contact" || r.issue === "conflicting-duplicate").length;
+    const badEmails = result.review.filter((r) => r.issue === "bad-email").length;
+    const unclearPhones = result.review.filter((r) => r.issue === "unclear-phone").length;
+
+    $("stats").innerHTML = [
+      ["Contacts in", result.rowsIn],
+      ["Contacts out", result.rowsOut],
+      ["Blank rows skipped", result.blankRows.length],
+      ["Changes logged", result.changes.length],
+      ["Bad emails flagged", badEmails],
+      ["Unclear phones flagged", unclearPhones],
+      ["Duplicates / conflicts", dupCount]
+    ].map(([label, val]) => "<div class=\"stat\"><b>" + Number(val).toLocaleString("en-US") + "</b>" + escapeHtml(label) + "</div>").join("");
+
+    $("status").textContent = "Processed " + state.fileName + " locally in browser: "
+      + result.rowsIn + " contact row(s) in, " + result.rowsOut + " contact row(s) out, "
+      + result.changes.length + " change(s), " + result.review.length + " review item(s).";
+
+    const changedCoords = new Set();
+    const rowNumberToIndex = new Map();
+    let nonBlankIdx = 0;
+    const parsed = parseDelimited(state.text.replace(/^\uFEFF/, ""), result.delimiter);
+    parsed.slice(1).forEach((r, idx) => {
+      if (r.some((c) => String(c).trim() !== "")) {
+        rowNumberToIndex.set(idx + 2, nonBlankIdx);
+        nonBlankIdx += 1;
+      }
+    });
+    for (const chg of result.changes) {
+      if (chg.row >= 2 && rowNumberToIndex.has(chg.row)) {
+        const colIdx = result.sourceHeader.indexOf(chg.column);
+        if (colIdx >= 0) changedCoords.add(rowNumberToIndex.get(chg.row) + ":" + colIdx);
+      }
+    }
+
+    $("preview-after").innerHTML = tableHtml(result.header, result.cleaned.slice(0, 12), changedCoords);
+
+    const changeCap = 250;
+    $("changes-note").textContent = result.changes.length === 0
+      ? "No cells needed changing."
+      : "Showing " + Math.min(result.changes.length, changeCap) + " of " + result.changes.length + " logged change(s).";
+    $("changes-table").innerHTML = tableHtml(
+      ["row", "column", "before", "after"],
+      result.changes.slice(0, changeCap).map((c) => [c.row, c.column, c.before, c.after]),
+      null
+    );
+
+    const reviewCap = 250;
+    $("review-note").textContent = result.review.length === 0
+      ? "No items flagged for review."
+      : "Showing " + Math.min(result.review.length, reviewCap) + " of " + result.review.length + " review item(s).";
+    $("review-table").innerHTML = tableHtml(
+      ["row", "column", "issue", "value", "detail"],
+      result.review.slice(0, reviewCap).map((r) => [r.row, r.column, r.issue, r.value, r.detail]),
+      null
+    );
+
+    $("results").hidden = false;
+  }
+
+  function loadText(text, fileName) {
+    state = { text, fileName, result: null };
+    renderCurrent();
+  }
+
+  async function loadFile(file) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (looksLikeWorkbook(bytes, file.name)) {
+      $("results").hidden = true;
+      $("status").textContent = "CSV or TSV only. Excel workbooks (" + file.name + ") are not accepted — export your sheet to CSV first.";
+      return;
+    }
+    loadText(decodeBytes(bytes), file.name);
+  }
+
+  $("file").addEventListener("change", (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (file) loadFile(file);
+  });
+
+  const drop = $("drop");
+  ["dragenter", "dragover"].forEach((evtName) => drop.addEventListener(evtName, (event) => {
+    event.preventDefault();
+    drop.classList.add("over");
+  }));
+  ["dragleave", "drop"].forEach((evtName) => drop.addEventListener(evtName, () => drop.classList.remove("over")));
+  drop.addEventListener("drop", (event) => {
+    event.preventDefault();
+    const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+    if (file) loadFile(file);
+  });
+
+  $("sample").addEventListener("click", () => {
+    loadText(SAMPLE_CONTACTS, "sample-contacts.csv");
+  });
+
+  $("export-preset").addEventListener("change", () => {
+    renderCurrent();
+  });
+
+  $("download-cleaned").addEventListener("click", () => {
+    if (!state || !state.result) return;
+    const base = (state.fileName || "contacts").replace(/\.[^.]+$/, "");
+    triggerCsvDownload(buildCleanedCsv(state.result), "cleaned-" + base + ".csv");
+  });
+
+  $("download-changes").addEventListener("click", () => {
+    if (!state || !state.result) return;
+    const base = (state.fileName || "contacts").replace(/\.[^.]+$/, "");
+    triggerCsvDownload(buildChangeLogCsv(state.result), "changes-" + base + ".csv");
+  });
+
+  $("download-review").addEventListener("click", () => {
+    if (!state || !state.result) return;
+    const base = (state.fileName || "contacts").replace(/\.[^.]+$/, "");
+    triggerCsvDownload(buildReviewListCsv(state.result), "review-" + base + ".csv");
+  });
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    collapse,
+    detectDelimiter,
+    parseDelimited,
+    normalizePhone,
+    spreadsheetField,
+    toCsv,
+    decodeBytes,
+    looksLikeWorkbook,
+    isEmailHeader,
+    isPhoneHeader,
+    isValidEmailSyntax,
+    mapExportHeader,
+    cleanContactList,
+    buildCleanedCsv,
+    buildChangeLogCsv,
+    buildReviewListCsv,
+    SAMPLE_CONTACTS
+  };
+}
+</script>
+</body>
+</html>
