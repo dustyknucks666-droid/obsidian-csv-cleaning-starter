@@ -182,7 +182,7 @@ footer { border-top: 1px solid var(--line); padding-block: 1.75rem; color: var(-
   <section class="section-block" aria-labelledby="rules-heading">
     <h2 id="rules-heading">What this tool does and does not do</h2>
     <ul class="rules">
-      <li><strong>Reading your file:</strong> Detects comma, semicolon, tab or pipe separators, including headers with quoted line breaks, and reads UTF-8, UTF-16 (with a byte-order mark) or Windows-1252 text. A quote mark in the middle of a value (<code>5" tall</code>) is kept as text, as Excel does. A quote that never closes is read as text and its row is flagged, so it cannot swallow the rest of the file. Blank lines before the header are skipped. Downloads are always comma-separated UTF-8.</li>
+      <li><strong>Reading your file:</strong> Detects comma, semicolon, tab or pipe separators, including headers with quoted line breaks, and reads UTF-8, UTF-16 (with a byte-order mark) or Windows-1252 text. A quote mark in the middle of a value (<code>5" tall</code>) is kept as text, as Excel does. A quote that is not closed properly is kept as text and its row is flagged, so it can never merge other rows into one cell. Spaces after a separator before a quoted value (<code>Ada, "Smith"</code>) are allowed. Blank lines before the header are skipped. Downloads are always comma-separated UTF-8.</li>
       <li><strong>Spaces and UTF-8 BOM:</strong> Strips a leading UTF-8 byte-order mark (BOM), trims outer spaces, joins line breaks inside a cell into one line, and collapses repeated spaces inside text cells. Every edit is listed in the change log with what changed.</li>
       <li><strong>Blank rows:</strong> Skips completely empty rows and records their original row numbers in the review list while keeping every nonblank contact row.</li>
       <li><strong>Uneven rows:</strong> If a row has more cells than the header, the extra values are kept in added columns named <code>extra_column_N</code> and the row is flagged; a row with fewer cells gets blank cells at the end and is flagged. No value is dropped.</li>
@@ -253,53 +253,82 @@ function detectDelimiter(text) {
   return best;
 }
 
-// RFC 4180-style reader: quotes, doubled quotes, embedded newlines. Like Excel, a quote in the middle of a
-// field (5" tall, O"Neil) is plain text. A quote that never closes is read again as plain text instead of
-// swallowing the rest of the file, and the record is reported in unclosedQuoteRows.
-function parseDelimited(text, delimiter, literalQuotes = new Set(), maxRecords = Infinity) {
+// RFC 4180-style reader: quotes, doubled quotes, embedded newlines, spaces after a separator.
+// A quote only opens a quoted value at the start of a field; elsewhere (5" tall, O"Neil) it is plain text, as in
+// Excel. If a quoted value never closes, or its closing quote is followed by more text, the reader goes back and
+// reads that opening quote as plain text, so a stray quote can never merge other rows into one cell. Those
+// records are returned in problemRows (0-based) so they can be flagged. maxRecords counts nonblank records.
+function parseDelimited(text, delimiter, maxRecords = Infinity) {
+  const src = String(text);
   const out = [];
+  const problemRows = new Set();
+  const literal = new Set();
   let row = [];
   let cell = "";
   let inQuotes = false;
-  let fieldStart = true;
-  let openedAt = -1;
-  const literalHits = [];
-  const src = String(text);
-  for (let i = 0; i < src.length && out.length < maxRecords; i += 1) {
+  let quotedDone = false;
+  let opened = null;
+  let kept = 0;
+  const endRecord = () => {
+    row.push(cell);
+    out.push(row);
+    if (row.some((c) => c.trim() !== "")) kept += 1;
+    row = [];
+    cell = "";
+    quotedDone = false;
+  };
+  const readOpeningQuoteAsText = () => {
+    literal.add(opened.at);
+    problemRows.add(out.length);
+    cell = opened.cell;
+    inQuotes = false;
+    const at = opened.at;
+    opened = null;
+    return at - 1;
+  };
+  for (let i = 0; ; i += 1) {
+    if (i >= src.length) {
+      if (inQuotes) { i = readOpeningQuoteAsText(); continue; }
+      break;
+    }
+    if (kept >= maxRecords) return { rows: out, problemRows: [...problemRows] };
     const ch = src[i];
     if (inQuotes) {
-      if (ch === '"') {
-        if (src[i + 1] === '"') { cell += '"'; i += 1; } else { inQuotes = false; }
+      if (ch !== '"') { cell += ch; continue; }
+      if (src[i + 1] === '"') { cell += '"'; i += 1; continue; }
+      let j = i + 1;
+      while (src[j] === " ") j += 1;
+      if (j >= src.length || src[j] === delimiter || src[j] === "\r" || src[j] === "\n") {
+        inQuotes = false;
+        quotedDone = true;
+        opened = null;
+        i = j - 1;
       } else {
-        cell += ch;
+        i = readOpeningQuoteAsText();
       }
       continue;
     }
-    if (ch === '"' && fieldStart && !literalQuotes.has(i)) { inQuotes = true; openedAt = i; fieldStart = false; continue; }
-    if (ch === '"' && literalQuotes.has(i)) literalHits.push(out.length);
-    if (ch === delimiter) { row.push(cell); cell = ""; fieldStart = true; continue; }
+    if (ch === '"' && !literal.has(i) && !quotedDone && /^ *$/.test(cell)) {
+      opened = { at: i, cell };
+      inQuotes = true;
+      cell = "";
+      continue;
+    }
+    if (ch === delimiter) { row.push(cell); cell = ""; quotedDone = false; continue; }
     if (ch === "\r" || ch === "\n") {
       if (ch === "\r" && src[i + 1] === "\n") i += 1;
-      row.push(cell); out.push(row); row = []; cell = ""; fieldStart = true;
+      endRecord();
       continue;
     }
     cell += ch;
-    fieldStart = false;
   }
-  if (out.length < maxRecords && (cell !== "" || row.length || inQuotes)) { row.push(cell); out.push(row); }
-  return { rows: out, unclosedAt: inQuotes ? openedAt : -1, literalHits };
+  if (cell !== "" || row.length || quotedDone) endRecord();
+  return { rows: out, problemRows: [...problemRows] };
 }
 
 function parseRecords(text, delimiter, maxRecords = Infinity) {
-  const literalQuotes = new Set();
-  let parsed = parseDelimited(text, delimiter, literalQuotes, maxRecords);
-  for (let guard = 0; parsed.unclosedAt >= 0 && guard < 1000; guard += 1) {
-    literalQuotes.add(parsed.unclosedAt);
-    parsed = parseDelimited(text, delimiter, literalQuotes, maxRecords);
-  }
-  const hits = parsed.literalHits.slice();
-  if (parsed.unclosedAt >= 0) hits.push(parsed.rows.length - 1);
-  return { rows: parsed.rows, unclosedQuoteRows: [...new Set(hits)].map((index) => index + 1) };
+  const parsed = parseDelimited(text, delimiter, maxRecords);
+  return { rows: parsed.rows, quoteProblemRows: parsed.problemRows.map((index) => index + 1).sort((a, b) => a - b) };
 }
 
 function normalizePhone(value) {
@@ -533,13 +562,13 @@ function cleanContactList(inputText, options = {}) {
     result.blankRows.push(bi + 1);
     review.push({ row: bi + 1, column: "(whole row)", issue: "blank-row", value: "", detail: "Blank row before the header skipped" });
   }
-  for (const row of read.unclosedQuoteRows) {
+  for (const row of read.quoteProblemRows) {
     review.push({
       row,
       column: "(whole row)",
-      issue: "unclosed-quote",
+      issue: "unmatched-quote",
       value: "",
-      detail: "A quote mark in this row never closes, so it was read as plain text instead of joining the rest of the file into one cell. Check this row"
+      detail: "A quote mark in this row is not closed properly, so it was kept as plain text instead of merging other rows into one cell. Check this row"
     });
   }
 
@@ -585,18 +614,19 @@ function cleanContactList(inputText, options = {}) {
     }
   }
 
-  const headerPositions = {};
+  const headerPositions = new Map();
   trimmedHeader.forEach((name, ci) => {
-    (headerPositions[name] = headerPositions[name] || []).push(ci);
+    if (!headerPositions.has(name)) headerPositions.set(name, []);
+    headerPositions.get(name).push(ci);
   });
-  for (const name of Object.keys(headerPositions)) {
-    if (headerPositions[name].length > 1) {
+  for (const [name, positions] of headerPositions) {
+    if (positions.length > 1) {
       review.push({
         row: headerRow,
         column: name,
         issue: "duplicate-header",
         value: name,
-        detail: "Header '" + name + "' appears in " + headerPositions[name].length + " columns; all columns kept"
+        detail: "Header '" + name + "' appears in " + positions.length + " columns; all columns kept"
       });
     }
   }
