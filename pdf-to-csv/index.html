@@ -1,18 +1,18 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src https://gateway.umami.is; worker-src 'none'; frame-src 'self' about:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://gateway.umami.is; worker-src 'self'; frame-src 'self' about:; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
 <title>Free PDF Bank Statement to CSV (Beta) &mdash; QuickBooks &amp; Xero</title><style>
 :root{color-scheme:light;font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:#1b302c;background:#f3f3ed}*{box-sizing:border-box}body{margin:0}main,header{max-width:74rem;margin:auto;padding:1.3rem clamp(1rem,4vw,3rem)}header{border-bottom:1px solid #b4c1b7;font-weight:650;color:#30594c}
 h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.1}h1{font-size:clamp(2.6rem,5vw,4.5rem);letter-spacing:-.035em;margin:.45em 0 .15em}h2{font-size:1.8rem;margin:.1rem 0 .8rem}.lead{max-width:62ch;margin:0 0 1.5rem;color:#40554d}
 section{background:#fffcf6;border:1px solid #c8d0c6;border-radius:10px;padding:clamp(1rem,3vw,1.6rem);margin:1rem 0}.controls{display:flex;flex-wrap:wrap;gap:1rem;align-items:end}label{font-weight:600}input,select,button{font:inherit}input[type=file],select{max-width:100%;display:block;margin-top:.4rem}button,select,input::file-selector-button{border:1px solid #658875;background:white;border-radius:5px;padding:.55rem .8rem;color:#214437}button{cursor:pointer}button.primary{color:white;background:#125643}button:disabled{opacity:.48;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ae610c}.hint{font-size:.92rem;color:#465d51}#status{font-weight:600}
 .cards{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}.cards div{padding:.85rem;background:#eef2eb;border-radius:5px}.cards strong{display:block;font-size:1.12rem}.warn{color:#8c360f} .scroll{overflow:auto;max-height:30rem}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #d7ded3;padding:.5rem .65rem}th{background:#ecf0e8;position:sticky;top:0}td.num{font-variant-numeric:tabular-nums;white-space:nowrap}#issues li{overflow-wrap:anywhere;margin:.4rem 0}.check{display:block;margin:.75rem 0;font-weight:500}iframe{width:100%;height:42rem;border:1px solid #c1cbbd;border-radius:7px}[hidden]{display:none!important}
-</style><script defer src="/count.js"></script>
+.ocr-low{background:#fff1c3;color:#553800}.ocr-low small{display:block;font-weight:600}.step-error{background:#ffdbd4;color:#772219}</style><script defer src="/count.js"></script>
 </head><body><header>Statement tools</header><main>
 <h1>Free PDF Bank Statement to CSV (Beta)</h1><p class="lead">Beta. Runs entirely in your browser; your statement is never uploaded. The page counts visits anonymously, with no cookies, and never sends anything from your statement. Tested on sample statements; always compare the result with your real statement before importing.</p>
 <section aria-label="Statement settings"><div class="controls"><label>Statement PDF<input id="pdf" type="file" accept=".pdf,application/pdf"></label>
 <label>Numeric dates in the PDF<select id="order"><option value="explicit">Require year-first or named month</option><option value="DMY">Day / month / year</option><option value="MDY">Month / day / year</option></select></label></div>
-<p class="hint">Review any exported description beginning with “text: ”. The JSON string after this prefix preserves a spreadsheet-sensitive description. Use a text-based PDF from a single-currency deposit account, in chronological order. Maximum 15 MiB and 100 pages. Scanned PDFs (no OCR) and password-protected PDFs are unsupported. Cheque-image pages and images overlapping the transaction table block export. There is no guarantee a QuickBooks Online or Xero import will succeed.</p><p id="status" role="status">Choose a PDF to begin.</p></section>
+<p class="hint">Review any exported description beginning with “text: ”. The JSON string after this prefix preserves a spreadsheet-sensitive description. Use a PDF from a single-currency deposit account, in chronological order. Maximum 15 MiB and 100 pages. Scanned statements are in beta for printed English tables with a full year in each date. Up to 10 scanned pages are read locally at 300 DPI (14 megapixels and 8192 pixels per side per page). Check highlighted OCR values against the original, including dates and descriptions. Password-protected PDFs are unsupported. On text-layer pages, cheque images and images overlapping the transaction table can block export. There is no guarantee a QuickBooks Online or Xero import will succeed.</p><button type="button" id="cancelScan" hidden>Cancel scan</button><p id="status" role="status">Choose a PDF to begin.</p></section>
 <div id="analysis" hidden><section><h2>Balance checks</h2><div class="cards"><div>Opening balance<strong id="opening"></strong></div><div>Closing balance<strong id="closing"></strong></div><div>Statement reconciliation<strong id="reconciliation"></strong></div><div>Running balances<strong id="running"></strong></div></div><p id="detail"></p><p class="hint">Difference = calculated minus printed. Each running check starts from the previous printed balance when available. Source lines are numbered top to bottom on each page.</p></section>
 <section><h2>Transactions</h2><div class="scroll"><table><thead><tr><th>PDF source</th><th>Date</th><th>Description</th><th>Signed amount</th><th>Printed balance</th><th>Calculated balance</th><th>Step / difference</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section><h2>Unparsed lines and review items</h2><p class="hint" id="imageNotices" hidden></p><ul id="issues"></ul></section>
@@ -274,16 +274,24 @@ const Statement = (() => {
           const indent=l.words[0].x-cols[1].x;
           if (previous && indent>=5 && indent<=28 && previous.y-l.y<=16 && !/\d[.,]\d{2}\s*(?:CR|DR)?$/i.test(text)) {
             previous.row.description+=" "+c.description;
-            previous.row.sources.push(ref);previous.y=l.y;continue;
+            previous.row.sources.push(ref);
+            if(page.ocr && l.words.some(w=>w.confidence<90))previous.row.ocrLow.description=c.description;
+            previous.y=l.y;continue;
           }
           issue(l.line,text,"Unattached description or note.");previous=null;continue;
         }
         try {
           const row={...rowOf(c,order),...ref,sources:[ref]};
+          if(page.ocr){
+            const uncertain=l.words.filter(w=>!Number.isFinite(w.confidence) || w.confidence<90);
+            row.ocrLow=columns(uncertain,cols);
+          }
           if (lastDate && row.date<lastDate) issue(l.line,text,"Transactions are not in chronological order.");
           result.rows.push(row);lastDate=row.date;previous={row,y:l.y};
         } catch (err) {issue(l.line,text,err.message);previous=null;}
       }
+      if(page.ocr && !page.problem && (!headers.length || result.rows.length===start))
+        issue(null,"","Image-only page. OCR could not identify a transaction table.");
       checkImagePositions(page,headers,result.rows.slice(start),issue,result);
     }
     for (const [key,rec] of Object.entries(summaryBalances)) {
@@ -306,6 +314,14 @@ const Statement = (() => {
     }
     if (result.closing && reference!==null && result.rows.some(row=>row.balance!==null)) {
       result.closingStep={expected:reference,printed:result.closing.value,diff:reference-result.closing.value};
+    }
+    if (pages?.some(p=>p.ocr) && (
+      (result.total && result.total.diff!==0n) ||
+      (result.closingStep && result.closingStep.diff!==0n) ||
+      result.steps.some(s=>s.diff!==null && s.diff!==0n)
+    )) {
+      const page=pages.find(p=>p.ocr);
+      result.issues.push({page:page?.page||null,line:null,text:"OCR row coverage",reason:"Review all OCR transaction rows; omitted rows require manual confirmation."});
     }
     return result;
   }
@@ -619,6 +635,12 @@ function render(){
 function display(){
   const {total,steps,rows,issues}=result;
   const pending=unresolved().length;
+  for(const key of ["opening","closing"]){
+    const rec=result[key];
+    const source=rec && pages.find(p=>p.page===rec.page);
+    const line=source?.ocr && source.lines.find(l=>l.line===rec.line);
+    el(key).classList.toggle("ocr-low",Boolean(line && line.words.some(w=>w.confidence<90)));
+  }
   el("opening").textContent=result.opening?print(result.opening.value)+" · "+ref(result.opening):"Not found";
   el("closing").textContent=result.closing?print(result.closing.value)+" · "+ref(result.closing):"Not found";
   el("reconciliation").textContent=!total?"NOT CHECKED":total.diff!==0n?"MISMATCH":pending || !rows.length?"INCOMPLETE":"PASS";
@@ -633,7 +655,11 @@ function display(){
     const s=steps[i],tr=document.createElement("tr");
     const outcome=s.diff===null?"Not checked":(s.span>1?"Across "+s.span+" rows · ":"")+(s.diff===0n?"Match":"MISMATCH")+" · "+print(s.diff);
     for(const [j,value] of [r.sources.map(ref).join(", "),r.date,r.description,print(r.amount),print(s.printed),print(s.expected),outcome].entries()){
-      const td=document.createElement("td");td.textContent=value;if(j>=3)td.className="num";tr.append(td);
+      const td=document.createElement("td");td.textContent=value;if(j>=3)td.className="num";
+      const low=r.ocrLow, uncertain=low && [null,low.date,low.description,low.amount||low.debit||low.credit,low.balance][j];
+      if(uncertain){td.classList.add("ocr-low");const note=document.createElement("small");note.textContent="Check OCR";td.append(note);}
+      if(j===6 && s.diff!==null && s.diff!==0n)td.classList.add("step-error");
+      tr.append(td);
     }
     tb.append(tr);
   });
@@ -655,6 +681,9 @@ function display(){
   }
   if(!issues.length){const li=document.createElement("li");li.textContent="None.";el("issues").append(li);}
   el("status").textContent=pages.length+" page(s), "+rows.length+" transaction(s), "+pending+" unresolved review item(s).";
+  for(const key of ["opening","closing"]){
+    if(el(key).classList.contains("ocr-low"))el(key).append(" (Check OCR)");
+  }
   const imageNotice=el("imageNotices");
   imageNotice.hidden=!result.outsideImages.length;
   imageNotice.textContent=result.outsideImages.map(n=>imageChecksPass()
@@ -662,7 +691,14 @@ function display(){
     : "Images on page "+n+" are outside the transaction table. Verification is incomplete or failed.").join(" ");
   updateExport();
 }
+let scanController;
+el("cancelScan").onclick=()=>{
+  ++sequence;scanController?.abort();if(job)job.destroy().catch(()=>{});job=null;
+  reset();el("cancelScan").hidden=true;el("status").textContent="Scan cancelled.";
+};
 el("pdf").onchange=async()=>{
+  scanController?.abort();el("cancelScan").hidden=true;
+  const controller=new AbortController();scanController=controller;let scans;
   const file=el("pdf").files[0], id=++sequence;
   const previous=job;job=null;reset();
   if(previous) previous.destroy().catch(()=>{});
@@ -679,17 +715,33 @@ el("pdf").onchange=async()=>{
     for(let n=1;n<=doc.numPages;n++){
       if(sequence!==id)return;
       const p=await doc.getPage(n),text=await p.getTextContent(),ops=await p.getOperatorList();
-      const lines=Statement.linesOf(text.items);
-      const images=statementImages(ops,pdfjsLib.OPS);
+      let lines=Statement.linesOf(text.items);
+      let images=statementImages(ops,pdfjsLib.OPS);
       const image=images.unknown || images.boxes.length>0;
       let problem=null;
-      if(!lines.length)problem=image?"Image-only page. No text to extract; OCR is unavailable.":"No extractable text on this page. Scans require OCR.";
+      let view=p.view,ocr=false;
+      if(!lines.length){
+        if(!image)problem="No extractable text or scan on this page.";
+        else if(location.protocol==="file:")problem="Image-only page. OCR needs the locally served converter.";
+        else {
+          if(id!==sequence)return;
+          el("cancelScan").hidden=false;
+          if(!scans){
+            const {scanSession}=await import("./ocr-session.js");
+            if(id!==sequence)return;
+            scans=scanSession(controller.signal,msg=>{if(id===sequence)el("status").textContent=msg;});
+          }
+          const scan=await scans.page(p,n);
+          lines=scan.lines;view=scan.view;ocr=true;images=null;
+          if(!lines.length)problem="Image-only page. OCR found no readable text.";
+        }
+      }
       else if(p.rotate || text.items.some(i=>i.str?.trim() && (Math.abs(i.transform[1])>.1 || Math.abs(i.transform[2])>.1)))problem="Rotated text or page; reading order is unsupported.";
-      found.push({page:n,lines,images,view:p.view,problem});p.cleanup();
+      found.push({page:n,lines,images,view,ocr,problem});p.cleanup();
     }
     if(id===sequence){pages=found;render();}
   } catch(e){if(id===sequence){reset();el("status").textContent=e.name==="PasswordException"?"Password-protected PDF. Open an unencrypted copy.":"Could not process this PDF. "+e.message;}}
-  finally{if(task && job===task){job=null;await task.destroy();}}
+  finally{if(id===sequence)el("cancelScan").hidden=true;await scans?.close();if(task && job===task){job=null;await task.destroy();}}
 };
 el("order").onchange=render;
 el("format").onchange=()=>{clearChecker();if(result)updateExport();};
