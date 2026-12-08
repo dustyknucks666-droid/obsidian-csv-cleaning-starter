@@ -96,6 +96,49 @@ function preprocessHeaderBands(ctx, width, height) {
       }
     }
   } else {
+    // Clear isolated 1D horizontal dotted/dashed/solid separator rules (<=0.34% page height) so OCR does not fuse them with adjacent rows.
+    const maxRuleH = Math.max(4, Math.round(height * 0.0034));
+    const rowInk = new Uint16Array(height);
+    for (let py = 0; py < height; py++) {
+      if (darkRow[py]) { rowInk[py] = samples4; continue; }
+      let cnt = 0, ro = py * width * 4;
+      for (let px = x0; px < x1; px += 2) {
+        const idx = ro + px * 4;
+        if (d[idx] * 0.299 + d[idx + 1] * 0.587 + d[idx + 2] * 0.114 < 205) cnt++;
+      }
+      rowInk[py] = cnt;
+    }
+    let ry = 0;
+    const spanW = x1 - x0;
+    while (ry < height) {
+      if (rowInk[ry] <= 4 || darkRow[ry]) { ry++; continue; }
+      let re = ry;
+      while (re < height && rowInk[re] > 4 && !darkRow[re]) re++;
+      const rh = re - ry;
+      if (rh <= maxRuleH) {
+        let activeCols = 0, trans = 0, prev = 0;
+        for (let px = x0; px < x1; px++) {
+          let hit = 0;
+          for (let py = ry; py < re; py++) {
+            const idx = (py * width + px) * 4;
+            if (d[idx] * 0.299 + d[idx + 1] * 0.587 + d[idx + 2] * 0.114 < 205) { hit = 1; break; }
+          }
+          if (hit) activeCols++;
+          if (hit !== prev) { trans++; prev = hit; }
+        }
+        if (activeCols >= spanW * 0.14 && (trans >= 45 || activeCols >= spanW * 0.35)) {
+          for (let py = ry; py < re; py++) {
+            const ro = py * width * 4;
+            for (let px = x0; px < x1; px++) {
+              const idx = ro + px * 4;
+              d[idx] = d[idx + 1] = d[idx + 2] = 255;
+            }
+          }
+          changed = true;
+        }
+      }
+      ry = re;
+    }
     // Sharpen JPEG-softened thin strokes and decimal dots (<183.5 luma) without touching >=184 shading/rules/paper.
     for (let py = 0; py < height; py++) {
       if (darkRow[py]) continue;
