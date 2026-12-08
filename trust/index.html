@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src https://gateway.umami.is; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'">
+<title>How we handle your files and data | OBSIDIAN Venture Systems</title>
+<meta name="description" content="Our free tools read your files on your own device and never upload them. What our visit counter sees, how we handle files you email us, and the services we use.">
+<link rel="canonical" href="https://obsidianventuresystems.tech/trust/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,10 90,50 50,90 10,50' fill='%23176b58'/></svg>">
+<meta property="og:title" content="How we handle your files and data">
+<meta property="og:description" content="Our free tools read your files on your own device and never upload them.">
+<meta property="og:url" content="https://obsidianventuresystems.tech/trust/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OBSIDIAN Venture Systems">
+<style>
+:root{color-scheme:dark;--ink:#0f1a17;--surface:#16241f;--line:#34473e;--text:#eaf0eb;--muted:#b1c1b7;--mint:#99d9bc;--gold:#e9b44c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--text);font:1rem/1.6 "Segoe UI",system-ui,sans-serif}
+.wrap{width:min(70rem,calc(100% - 3rem));margin-inline:auto}
+h1,h2,h3,p,ul{margin:0}h1,h2,h3{line-height:1.14;text-wrap:balance}
+h1{font-size:clamp(2.2rem,4.4vw,3.6rem);letter-spacing:-.05em;font-weight:650;max-width:20ch}
+h2{font-size:clamp(1.4rem,2.4vw,1.85rem);letter-spacing:-.03em;margin-bottom:.9rem}
+a{color:var(--text);text-underline-offset:.2em}a:hover{color:var(--mint)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.skip{position:absolute;left:1rem;top:-6rem;padding:.5rem 1rem;background:var(--text);color:var(--ink);z-index:2}.skip:focus{top:.5rem}
+header{border-bottom:1px solid var(--line)}
+header .wrap,nav{display:flex;align-items:center;gap:1.3rem}header .wrap{justify-content:space-between;min-height:4rem}
+.brand{font-size:.96rem;letter-spacing:.07em;font-weight:750;text-decoration:none;white-space:nowrap}
+.brand::before{content:"";display:inline-block;width:.65rem;height:.65rem;background:#52b697;transform:rotate(45deg);margin-right:.65rem}
+nav a{font-size:.94rem;color:var(--muted);text-decoration:none}nav a:hover{text-decoration:underline}
+.intro{padding-block:clamp(2rem,5vw,3.75rem)}
+.short{margin-top:1.2rem;max-width:60ch;color:var(--muted);font-size:1.1rem}
+.short strong{color:var(--text);font-weight:600}
+section,footer{border-top:1px solid var(--line);padding-block:clamp(1.6rem,3vw,2.4rem)}
+section{display:grid;grid-template-columns:minmax(0,18rem) minmax(0,1fr);gap:clamp(1rem,4vw,3rem)}
+section h2{margin:0}
+section ul{padding-left:1.15rem;max-width:62ch}
+section li{color:var(--muted)}section li+li{margin-top:.6rem}
+section li strong{color:var(--text);font-weight:600}
+section p{color:var(--muted);max-width:62ch}section p+ul,section ul+p{margin-top:.8rem}
+.updated{color:var(--muted);font-size:.9rem;padding-block:1.25rem 2rem}
+footer .wrap{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap}footer h2{margin:0}footer a{overflow-wrap:anywhere}
+footer p{color:var(--muted)}
+@media(max-width:760px){section{grid-template-columns:1fr;gap:.6rem}.wrap{width:min(42rem,calc(100% - 2rem))}nav{gap:.85rem}}
+@media(max-width:460px){header .wrap{align-items:flex-start;flex-direction:column;gap:.35rem;padding-block:.75rem}}
+</style>
+<script defer src="/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header><div class="wrap">
+  <a class="brand" href="/">OBSIDIAN</a>
+  <nav aria-label="Main"><a href="/#tools">Free tools</a><a href="/#services">Pricing</a><a href="/scanner/#bank-import-errors">Guides</a><a href="#contact">Contact</a></nav>
+</div></header>
+<main class="wrap" id="main-content">
+  <div class="intro">
+    <h1>How we handle your files and data</h1>
+    <p class="short"><strong>The short version:</strong> our free tools read your file on your own device and never upload it. If you email us a file for a job, our own software cleans it on our own computer, no AI service sees it, and we delete it 7 days after we send your results.</p>
+  </div>
+
+  <section aria-labelledby="free-tools">
+    <h2 id="free-tools">Free tools: your file stays on your device</h2>
+    <ul>
+      <li><strong>Nothing is uploaded.</strong> The statement converter, Check My CSV, the CSV cleaner and the contact list cleaner open your file inside your web browser. It isn't sent to us or to anyone else.</li>
+      <li><strong>Your browser enforces it.</strong> Each tool page tells your browser to block connections to anywhere except this site and our visit counter, so the page can't send your file somewhere else.</li>
+      <li><strong>Scanned statements too.</strong> The converter reads scanned statements with text-recognition software that's part of the page itself, not an online service.</li>
+      <li><strong>You can check.</strong> Open your browser's developer tools on the Network tab while you use a tool, and you'll see your file never leaves. Because the tools run in your browser, anyone can read the code they run.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="counter">
+    <h2 id="counter">What our visit counter sees</h2>
+    <ul>
+      <li>We count visits with Umami. It uses no cookies.</li>
+      <li>It receives the page address and title, the site you came from, your screen size and language, and the names of a few clicks: payment buttons, email links, downloads, sample buttons, choosing a file, and the "This didn't work" link.</li>
+      <li>It never receives anything from a file you open.</li>
+      <li>It shows us totals such as page views, countries and browser types, not who you are.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="feedback">
+    <h2 id="feedback">When a tool doesn't work for you</h2>
+    <ul>
+      <li>The "This didn't work on my statement" link opens your own email app with a short note: how many pages, whether the statement was scanned, how many rows were found and which checks passed.</li>
+      <li>It includes no amounts, dates or descriptions, and nothing is sent unless you press send. Please don't attach your statement.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="emailed">
+    <h2 id="emailed">Files you email us</h2>
+    <ul>
+      <li><strong>Send as little as possible.</strong> For a free sample or a paid job, email a redacted extract: remove names, contact details and account numbers. Never send passwords or card numbers.</li>
+      <li><strong>Where it goes.</strong> Email you send us arrives in our Gmail inbox.</li>
+      <li><strong>How we clean it.</strong> Our own software cleans your file on our own computer. We don't paste or upload your file into any AI service.</li>
+      <li><strong>When we delete it.</strong> 7 days after we send your results, we delete your file, our working copies, and the email it came in.</li>
+      <li><strong>Want it gone sooner?</strong> Email <a href="mailto:hello@obsidianventuresystems.tech">hello@obsidianventuresystems.tech</a> and we'll delete it and tell you when it's done.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="payments">
+    <h2 id="payments">Payments</h2>
+    <ul>
+      <li>Stripe takes payments. We never see or store your card number.</li>
+      <li>Stripe tells us your name, your email address and what you bought, so we can deliver your order.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="testing">
+    <h2 id="testing">How we test the statement converter</h2>
+    <ul>
+      <li>Every new version is tested twice before it goes live: once by the process that built it, and once by a separate check that had no part in building it. A version is held back if any test finds a wrong number.</li>
+      <li>The converter stops the export when a balance the statement prints doesn't add up, or when it can't tell whether an amount is money in or money out.</li>
+      <li>It can only check balances a statement prints. Compare the result with your statement before you import it.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="services-used">
+    <h2 id="services-used">Services we use</h2>
+    <ul>
+      <li><strong>GitHub Pages</strong> hosts this site. Like any web host, it receives what your browser sends to load a page, such as your IP address.</li>
+      <li><strong>Umami</strong> counts visits, as described above.</li>
+      <li><strong>Gmail</strong> holds email you send us.</li>
+      <li><strong>Stripe</strong> takes payments.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="dont">
+    <h2 id="dont">What we don't do</h2>
+    <ul>
+      <li>This site sets no cookies and shows no ads.</li>
+      <li>We don't sell your information, or share it with anyone beyond the services listed above.</li>
+      <li>The free tools need no account or sign-in.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="who">
+    <h2 id="who">Who we are</h2>
+    <p>OBSIDIAN Venture Systems is a sole proprietorship in Ottawa, Ontario, run by Dustin Rebellato. Questions about your data, or anything on this page: <a href="mailto:hello@obsidianventuresystems.tech">hello@obsidianventuresystems.tech</a>.</p>
+  </section>
+
+  <p class="updated">Last updated December 8, 2026.</p>
+</main>
+<footer id="contact"><div class="wrap"><h2>Contact</h2><a href="mailto:hello@obsidianventuresystems.tech">hello@obsidianventuresystems.tech</a></div>
+</footer>
+</body></html>
