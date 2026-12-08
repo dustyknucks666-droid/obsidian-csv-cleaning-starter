@@ -12,7 +12,7 @@ section{background:#fffcf6;border:1px solid #c8d0c6;border-radius:10px;padding:c
 <h1>Free PDF Bank Statement to CSV (Beta)</h1><p class="lead">Beta. Runs entirely in your browser; your statement is never uploaded. The page counts visits anonymously, with no cookies, and never sends anything from your statement. Tested on sample statements; always compare the result with your real statement before importing.</p>
 <section aria-label="Statement settings"><div class="controls"><label>Statement PDF<input id="pdf" type="file" accept=".pdf,application/pdf"></label>
 <label>Numeric dates in the PDF<select id="order"><option value="explicit">Require year-first or named month</option><option value="DMY">Day / month / year</option><option value="MDY">Month / day / year</option></select></label><label id="yearWrap" hidden>Statement year<input id="year" type="text" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="YYYY" size="6"></label></div>
-<p class="hint">Review any exported description beginning with “text: ”. The JSON string after this prefix preserves a spreadsheet-sensitive description. Use a PDF from a single-currency deposit account, in chronological order. Maximum 15 MiB and 100 pages. Scanned statements are in beta for printed English tables. If the rows show only month and day, the year is taken from the statement period at the top; check the dates before you export. Up to 10 scanned pages are read locally at 300 DPI (14 megapixels and 8192 pixels per side per page). Check highlighted OCR values against the original, including dates and descriptions. Password-protected PDFs are unsupported. On text-layer pages, cheque images and images overlapping the transaction table can block export. There is no guarantee a QuickBooks Online or Xero import will succeed.</p><button type="button" id="cancelScan" hidden>Cancel scan</button><p id="status" role="status">Choose a PDF to begin.</p></section>
+<p class="hint">Review any exported description beginning with “text: ”. The JSON string after this prefix preserves a spreadsheet-sensitive description. Use a PDF from a single-currency deposit account, in chronological order. Maximum 15 MiB and 100 pages. Scanned statements are in beta for printed English tables. If the rows show only month and day, the year is taken from the statement period at the top; check the dates before you export. Up to 10 scanned pages are read locally at 300 DPI (14 megapixels and 8192 pixels per side per page). Check highlighted OCR values against the original, including dates and descriptions. Password-protected PDFs are unsupported. On text-layer pages, cheque images and images overlapping the transaction table can block export. There is no guarantee a QuickBooks Online or Xero import will succeed.</p><button type="button" id="cancelScan" hidden>Cancel scan</button><p id="status" role="status">Choose a PDF to begin.</p><div id="feedback" hidden><div class="controls" style="margin-top:.6rem;align-items:center"><a id="problemlink" href="mailto:hello@obsidianventuresystems.tech?subject=Converter%20problem">This didn't work on my statement</a><button type="button" id="copyproblem">Copy details</button></div><p class="hint">Opens your email with a few details about the file. No amounts, dates or descriptions are included. Please don't attach your statement.</p></div></section>
 <div id="analysis" hidden><section><h2>Balance checks</h2><div class="cards"><div>Opening balance<strong id="opening"></strong></div><div>Closing balance<strong id="closing"></strong></div><div>Statement reconciliation<strong id="reconciliation"></strong></div><div>Running balances<strong id="running"></strong></div><div id="sectionCard" hidden>Section totals<strong id="sections">NOT CHECKED</strong></div></div><p id="detail"></p><p class="hint">Difference = calculated minus printed. Each running check starts from the previous printed balance when available. Source lines are numbered top to bottom on each page.</p></section>
 <section><h2>Transactions</h2><div class="scroll"><table><thead><tr><th>PDF source</th><th>Date</th><th>Description</th><th>Signed amount</th><th>Printed balance</th><th>Calculated balance</th><th>Step / difference</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section><h2>Unparsed lines and review items</h2><p class="hint" id="imageNotices" hidden></p><ul id="issues"></ul></section>
@@ -140,9 +140,9 @@ const Statement = (() => {
     if (suffix) s = s.slice(0, suffix.index).trim();
     const bracket = /^\(.*\)$/.test(s);
     if (bracket) s = s.slice(1,-1).trim();
-    const m = /^([+-]?)\s*(?:CAD\s*|\$\s*)?(\d{1,3}(?:,\d{3})+|\d+|)\.(\d{2})$/i.exec(s);
-    if (!m || [Boolean(m[1]), bracket, Boolean(suffix)].filter(Boolean).length > 1) return null;
-    const negative = m[1] === "-" || bracket || suffix?.[1].toUpperCase() === "DR";
+    const m = /^([-+\u2212]?)\s*(?:(?:CAD|USD|GBP)\s*|[$£€]\s*)?(\d{1,3}(?:,\d{3})+|\d+|)\.(\d{2})([-\u2212]?)$/i.exec(s);
+    if (!m || [Boolean(m[1]), Boolean(m[4]), bracket, Boolean(suffix)].filter(Boolean).length > 1) return null;
+    const negative = m[1] === "-" || m[1] === "\u2212" || Boolean(m[4]) || bracket || suffix?.[1].toUpperCase() === "DR";
     return BigInt((m[2] || "0").replaceAll(",","") + m[3]) * (negative ? -1n : 1n);
   }
   function moneyInfo(text) {
@@ -151,7 +151,7 @@ const Statement = (() => {
     const s = text.trim();
     const hasPlus = /^\+/.test(s);
     const explicitPlus = hasPlus || /\bCR$/i.test(s);
-    const explicitNeg = val < 0n;
+    const explicitNeg = val < 0n || /(?:^[-\u2212(]|[-\u2212)]$|\bDR$)/i.test(s);
     return {val, hasPlus, explicitPlus, explicitNeg};
   }
   function decimal(n) {
@@ -204,9 +204,11 @@ const Statement = (() => {
     };
     for (const page of pages || []) {
       let inTable = false;
-      for (const l of page.lines || []) {
+      const pLines = page.lines || [];
+      for (let li = 0; li < pLines.length; li++) {
+        const l = pLines[li];
         const text = l.text.replace(/\s+/g, " ");
-        const hdr = heading(l.words);
+        const hdr = heading(l.words) || multiLineHeading(pLines, li)?.hdr;
         if (hdr) { inTable = true; continue; }
         if (inTable && /^(?:Account summary|Activity summary|Important information)\b/i.test(text)) inTable = false;
         const db = DATED_BAL_RE.exec(text);
@@ -243,7 +245,7 @@ const Statement = (() => {
             continue;
           }
         }
-        if ((m = /(\d{1,2})\s+([A-Za-z]{3,9})\.?\s*(?:to|through|thru|[-\u2013\u2014])\s*(\d{1,2})\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})/i.exec(text))) {
+        if ((m = /(\d{1,2})\s+([A-Za-z]{3,9})\.?\s*(?:to|through|thru|[-\u2013\u2014])\s*(\d{1,2})\s+([A-Za-z]{3,9})\.?\s*,?\s+(\d{4})/i.exec(text))) {
           const d1 = +m[1], m1 = monthOf(m[2]), d2 = +m[3], m2 = monthOf(m[4]), y2 = +m[5];
           if (m1 && m2) {
             const y1 = (m1 > m2 || (m1 === m2 && d1 > d2)) ? y2 - 1 : y2;
@@ -339,16 +341,34 @@ const Statement = (() => {
 
   function linesOf(items) {
     const words=items.filter(i=>i.str?.trim()).map(i=>({
-      x:i.transform[4], y:i.transform[5], width:i.width, height:Math.abs(i.height) || 10, text:i.str.trim()
+      x:i.transform[4], y:i.transform[5], width:i.width, height:Math.abs(i.height) || 10,
+      leadSpace:/^\s/.test(i.str), trailSpace:/\s$/.test(i.str), text:i.str.trim()
     })).sort((a,b)=>b.y-a.y || a.x-b.x);
     const lines=[];
     for (const word of words) {
       let line=lines.at(-1);
-      if (!line || Math.abs(line.y-word.y)>2.4) { line={y:word.y,words:[]}; lines.push(line); }
+      const dy=line ? Math.abs(line.y-word.y) : Infinity;
+      const xDisjoint=Boolean(line && dy<=4.0 && !line.words.some(u=>Math.min(u.x+(u.width||5),word.x+(word.width||5))-Math.max(u.x,word.x)>1.5));
+      if (!line || (dy>2.4 && !xDisjoint)) { line={y:word.y,words:[]}; lines.push(line); }
       line.words.push(word);
     }
     return lines.map((l,index)=>{
       l.words.sort((a,b)=>a.x-b.x);
+      const merged=[];
+      for (const w of l.words) {
+        const prev=merged.at(-1);
+        const gap=prev ? (w.x - (prev.x + (prev.width || 0))) : Infinity;
+        const noSpaceBoundary=Boolean(prev && !prev.trailSpace && !w.leadSpace);
+        const tightDigits=noSpaceBoundary && /^(?:[$£€]|[-\u2212]?\d+[,.]?)$/.test(prev.text) && /^[,.]?\d+[-\u2212]?$/.test(w.text) && gap >= -1 && gap <= 2.2;
+        if (tightDigits) {
+          prev.text += w.text;
+          prev.width = Math.max(prev.width || 0, (w.x + (w.width || 0)) - prev.x);
+          prev.trailSpace = w.trailSpace;
+        } else {
+          merged.push({...w});
+        }
+      }
+      l.words=merged;
       return {...l,line:index+1,text:l.words.map(w=>w.text).join(" ")};
     });
   }
@@ -488,6 +508,49 @@ const Statement = (() => {
     return cols;
   }
 
+  function multiLineHeading(pageLines, startIdx, contextKind=null) {
+    const l0 = pageLines[startIdx];
+    if (!l0 || /\d[.,]\d{2}\b/.test(l0.text)) return null;
+    for (const spanLen of [2, 3]) {
+      if (startIdx + spanLen > pageLines.length) continue;
+      const band = pageLines.slice(startIdx, startIdx + spanLen);
+      if (Math.abs(band[0].y - band.at(-1).y) > 18) continue;
+      if (band.some(bl => /\d[.,]\d{2}\b/.test(bl.text) || parseBalanceLine(bl.text) || /^total\b/i.test(bl.text.trim()))) continue;
+      const colsAcc = [];
+      for (const bl of band) {
+        for (const w of bl.words) {
+          const cleanW = w.text.replace(/\s+/g, " ").trim();
+          if (!cleanW) continue;
+          const wEnd = w.x + (w.width || cleanW.length * 5.2);
+          const wCenter = (w.x + wEnd) / 2;
+          let hit = null, bestDist = Infinity;
+          for (const acc of colsAcc) {
+            const overlap = Math.min(acc.endX, wEnd) - Math.max(acc.x, w.x);
+            const dist = Math.abs(acc.centerX - wCenter);
+            if ((overlap >= -4 || dist <= 18) && dist < bestDist) {
+              hit = acc; bestDist = dist;
+            }
+          }
+          if (hit) {
+            hit.text += " " + cleanW;
+            hit.x = Math.min(hit.x, w.x);
+            hit.endX = Math.max(hit.endX, wEnd);
+            hit.centerX = (hit.x + hit.endX) / 2;
+          } else {
+            colsAcc.push({x: w.x, endX: wEnd, centerX: wCenter, width: wEnd - w.x, height: w.height || 10, text: cleanW});
+          }
+        }
+      }
+      colsAcc.sort((a, b) => a.x - b.x);
+      const stackedWords = colsAcc.map(a => ({x: a.x, y: band[0].y, width: a.endX - a.x, height: a.height, text: a.text}));
+      const hdr = heading(stackedWords, contextKind);
+      if (hdr) return {hdr, spanLen, headerLine: {...l0, words: stackedWords}};
+    }
+    return null;
+  }
+
+  const DATE_PREFIX_TOKEN_RE = /^(?:\d{4}[/-]\d{1,2}[/-]\d{1,2}|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|[A-Za-z]{3,9}\.?\s+\d{1,2}(?:,?\s+\d{4})?|\d{1,2}[- ][A-Za-z]{3,9}\.?(?:[- ,]+\d{4})?)$/i;
+
   function columns(words, cols, isOcr=false) {
     const cells=Object.fromEntries(cols.map(c=>[c.name,[]]));
     const wordLists=Object.fromEntries(cols.map(c=>[c.name,[]]));
@@ -503,7 +566,38 @@ const Statement = (() => {
       cells[cols[k].name].push(w.text);
       wordLists[cols[k].name].push(w);
     }
+    // Centered 'Description' header support: when Description header is centered far right of Date (gap > 68pt),
+    // separate any leading date token at Date's x from left-aligned description words starting at >= Date.x + 26pt.
+    let descLeftX = null;
+    if (cols.length >= 2 && cols[0].name === "date" && cols[1].name === "description" && (cols[1].x - cols[0].x) > 68 && wordLists.date.length) {
+      const dw = wordLists.date;
+      let dateCount = 0;
+      if (dw[0].x < cols[0].x + 26) {
+        for (const k of [3, 2, 1]) {
+          if (dw.length >= k && DATE_PREFIX_TOKEN_RE.test(dw.slice(0, k).map(w => w.text).join(" "))) {
+            dateCount = k;
+            break;
+          }
+        }
+      }
+      if (dateCount > 0 && dateCount < dw.length) {
+        const moved = dw.slice(dateCount);
+        wordLists.date = dw.slice(0, dateCount);
+        cells.date = wordLists.date.map(w => w.text);
+        wordLists.description = [...moved, ...wordLists.description];
+        cells.description = wordLists.description.map(w => w.text);
+        descLeftX = moved[0].x;
+      } else if (dateCount === 0 && dw[0].x >= cols[0].x + 26) {
+        wordLists.description = [...dw, ...wordLists.description];
+        cells.description = wordLists.description.map(w => w.text);
+        wordLists.date = [];
+        cells.date = [];
+        descLeftX = dw[0].x;
+      }
+    }
+    if (descLeftX === null && wordLists.description?.length) descLeftX = wordLists.description[0].x;
     const out=Object.fromEntries(Object.entries(cells).map(([k,v])=>[k,v.join(" ")]));
+    if (descLeftX !== null) out._descX = descLeftX;
     const isDash=(k)=>{
       const s=out[k]?.trim()||"", wl=wordLists[k];
       if (!s) return false;
@@ -534,19 +628,28 @@ const Statement = (() => {
     return buckets;
   }
 
+  const MONEY_TAIL_PAT = "([-+\\u2212]?\\s*(?:\\([£€$\\s0-9,.]+\\)|(?:(?:CAD|USD|GBP)\\s*|[$£€]\\s*)?(?:\\d{1,3}(?:,\\d{3})+|\\d+)\\.\\d{2}[-\\u2212]?(?:\\s*(?:CR|DR))?))";
+  const DATED_AUTO_BAL_RE = new RegExp("^Balance\\s+(?:on|as\\s+of|at)\\s+([A-Za-z0-9,./ -]+?)\\s*:?\\s+" + MONEY_TAIL_PAT + "$", "i");
+  const QUAL_BAL_TAIL_RE = new RegExp("^(?:(?:on|as\\s+of|at)\\s+[A-Za-z0-9,./ -]+|\\([A-Za-z0-9,./ -]+\\)|[0-9]{1,4}[/-][0-9]{1,2}[/-][0-9]{2,4})?\\s*[:=.\\u2026\\s]*" + MONEY_TAIL_PAT + "$", "i");
+
   function parseBalanceLine(text) {
     let m=/^(?:Your\s+)?(Opening|Beginning|Previous(?:\s+statement)?|Closing|Ending|Current(?:\s+statement)?)\s+balance\b(.*)$/i.exec(text);
     let key = null, rest = "";
     if (m) {
       key=/^(?:opening|beginning|previous)/i.test(m[1])?"opening":"closing";
       rest=m[2].trim();
-    } else if ((m=/^Balance\s+(?:on|as\s+of)\s+([A-Za-z0-9,./ -]+?)\s+([+-]?\s*(?:\([$\s0-9,.]+\)|(?:CAD\s*|\$\s*)?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}(?:\s*(?:CR|DR))?))$/i.exec(text))) {
+    } else if ((m=/^Balance\s+(brought|carried)\s+forward\b(.*)$/i.exec(text))) {
+      key=/^brought$/i.test(m[1])?"opening":"closing";
+      rest=m[2].trim();
+    } else if ((m=DATED_AUTO_BAL_RE.exec(text))) {
+      return {key:"dated_auto", dateRaw:m[1].trim(), val:money(m[2])};
+    } else if ((m=/^Balance\s+(?:on|as\s+of|at)\s+([A-Za-z0-9,./ -]+?)\s*:\s*(\S.*)$/i.exec(text))) {
       return {key:"dated_auto", dateRaw:m[1].trim(), val:money(m[2])};
     } else return null;
     if (!rest || /\b(?:closing|ending|opening|beginning|total|deposits|withdrawals|credits|debits)\b/i.test(rest)) return {key,val:null};
     let val=money(rest.replace(/^[:=]\s*/,""));
     if (val===null) {
-      const q=/^(?:(?:on|as\s+of)\s+[A-Za-z0-9,./ -]+|\([A-Za-z0-9,./ -]+\)|[0-9]{1,4}[/-][0-9]{1,2}[/-][0-9]{2,4})?\s*[:=.\u2026\s]*([+-]?\s*(?:\([$\s0-9,.]+\)|(?:CAD\s*|\$\s*)?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}(?:\s*(?:CR|DR))?))$/i.exec(rest);
+      const q=QUAL_BAL_TAIL_RE.exec(rest);
       if (q) val=money(q[1]);
     }
     return {key,val};
@@ -628,7 +731,7 @@ const Statement = (() => {
     const description = (c.description || "").trim();
     if (!description) throw Error("Missing description.");
     const balance = c.balance ? money(c.balance) : null;
-    if (c.balance && balance === null) throw Error("Unrecognized running balance.");
+    const badBalance = Boolean(c.balance && balance === null);
     let amount;
     let explicitSign = false;
     let signProven = false;
@@ -662,7 +765,7 @@ const Statement = (() => {
       signProven = true;
     }
     if (amount === null) throw Error("Unrecognized or missing amount.");
-    return {date, description, amount, balance, expectsBalance: "balance" in c, explicitSign, signProven, underUnknownSection};
+    return {date, description, amount, balance, badBalance, expectsBalance: "balance" in c, explicitSign, signProven, underUnknownSection};
   }
 
   const pageNumber=/^(?:Page\s+\d+(?:\s+of\s+\d+)?|Page\s+Number:\s*\d+)$/i;
@@ -718,14 +821,22 @@ const Statement = (() => {
     let usedSections=false;
     let needsChronoSort=false;
     let hasUnknownSection=false;
-    let sawNegativeMarkInTable=false;
-    let sawExplicitPlusInTable=false;
     let lastRawTableBalance=null;
+    let currentTableId=0;
+    let lastTableColsKey="";
+    let tableBoundaryBroken=true;
+    const tableStats=new Map();
+    const ensureTable=(id)=>{
+      if(!tableStats.has(id)) tableStats.set(id,{sawNegativeMark:false,sawExplicitPlus:false});
+      return tableStats.get(id);
+    };
+    ensureTable(0);
 
     const markUnknownSection = (title, ref, keepCols=false) => {
       hasUnknownSection = true;
       usedSections = true;
       needsChronoSort = true;
+      tableBoundaryBroken = true;
       activeSection = {
         kind: "unknown", title, polarity: null, unknown: true,
         rows: [], printedTotal: null, printedCount: null, hadHeader: keepCols, ref
@@ -735,6 +846,7 @@ const Statement = (() => {
     for (const page of pages) {
       let cols = null;
       let colsHadRow = false;
+      let observedDescX = null;
       let previous = null, lastGroupY = null, summary = false;
       let pendingRow = null, pendingDesc = null;
       const headers = [], start = result.rows.length;
@@ -755,7 +867,8 @@ const Statement = (() => {
       };
 
       if (page.problem) issue(null,"",page.problem);
-      for (const l of page.lines) {
+      for (let li = 0; li < page.lines.length; li++) {
+        const l = page.lines[li];
         const ref={page:page.page,line:l.line};
         const text=l.text.replace(/\s+/g," ");
         if (/[\uFFFD\uE000-\uF8FF]/.test(text)) {
@@ -765,14 +878,14 @@ const Statement = (() => {
         if (dividerLine.test(text)) continue;
         if (/^\*\s*Gap in sequence[.]?$/i.test(text)) continue;
 
-        if (/^(?:Account|Activity|Checking|Savings)\s+summary(?:\s+Account\s*(?:#|Number:?)\s*[\d-]+|\s+as\s+of\s+.+)?$/i.test(text)) {
+        if (/^(?:Account|Activity|Checking|Savings|Your\s+account)\s+summary(?:\s+Account\s*(?:#|Number:?)\s*[\d-]+|\s+as\s+of\s+.+)?$/i.test(text)) {
           flushPending();
-          cols=null; activeCols=null; activeSection=null; previous=null; lastGroupY=null;
+          cols=null; activeCols=null; activeSection=null; previous=null; lastGroupY=null; tableBoundaryBroken=true;
           summary=true; continue;
         }
         if (cols && /^Important information:?$/i.test(text)) {
           flushPending();
-          cols=null; activeCols=null; activeSection=null; previous=null; lastGroupY=null; summary=false;
+          cols=null; activeCols=null; activeSection=null; previous=null; lastGroupY=null; summary=false; tableBoundaryBroken=true;
         }
 
         const secHdr = classifySectionHeader(text);
@@ -815,8 +928,10 @@ const Statement = (() => {
           continue;
         }
 
-        if (!cols && page.view && l.y>page.view[1]+(page.view[3]-page.view[1])*0.80 && !/\b(payment|transfer|fee|refund|debit|credit to)\b/i.test(text) && /^[A-Za-z][A-Za-z &'-]{1,45} (?:Bank|Credit Union)$/i.test(text)) continue;
-        if (!cols && /^(?:Monthly\s+)?(?:account|bank|checking)\s+statement$/i.test(text)) continue;
+        if (!cols && page.view && l.y>page.view[1]+(page.view[3]-page.view[1])*0.80 && !/\b(payment|transfer|fee|refund|debit|credit to)\b/i.test(text) && /^[A-Za-z][A-Za-z &.'-]{1,45} (?:Bank|Credit Union)(?:\s*(?:[-\u2013\u2014:]\s*)?(?:\(continued\)|\(cont'?d\.?\)|continued|cont'?d\.?))?$/i.test(text)) continue;
+        if (!cols && /^(?:Monthly\s+)?(?:account|bank|checking|chequing|savings)\s+statement(?:\s*(?:[-\u2013\u2014:]\s*)?(?:\(continued\)|\(cont'?d\.?\)|continued|cont'?d\.?))?$/i.test(text)) continue;
+        if (!cols && /^Bank\s+Statement\s+Example$/i.test(text)) continue;
+        if (!cols && !/\d[.,]\d{2}\b/.test(text) && /^(?:(?:\d{1,2}\s+[a-z]{3,9}\.?|[a-z]{3,9}\.?\s+\d{1,2})(?:\s*,?\s+\d{4})?\s*(?:to|through|thru|[-\u2013\u2014])\s*(?:\d{1,2}\s+[a-z]{3,9}\.?|[a-z]{3,9}\.?\s+\d{1,2})\s*,?\s+\d{4}|(?:\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{4})\s*(?:to|through|thru|[-\u2013\u2014])\s*(?:\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{4}))$/i.test(text)) continue;
         if (!cols && /^SAMPLE(?:\s+CHECKING\s+ACCOUNT\s+STATEMENT)?$/i.test(text)) continue;
         if (!cols && !/\d[.,]\d{2}\b/.test(text) && /^(?:(?:statement|billing|reporting|account)\s+period\b|period(?:\s+end(?:ing|ed)\b|\s*:)|for\s+the\s+period\b|from\s+(?:[a-z]{3,9}\b|\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{4})|statement\s+date\b|customer\s+since\s*:|number\s+of\s+days\s+in\s+(?:this\s+)?statement\s+period\b)/i.test(text)) continue;
         if (!cols && /^(?:interest\s+you'?ve\s+earned|annual\s+percentage\s+yield\s+earned\b|average\s+(?:daily|collected)\s+balance\b|interest\s+(?:earned|paid)\s+this\s+period\b|interest\s+(?:and\s+bonuses\s+)?(?:paid|earned)\s+this\s+year\b|year[- ]to[- ]date\s+interest\b)/i.test(text)) continue;
@@ -887,19 +1002,38 @@ const Statement = (() => {
             }
           }
           // CRITICAL: Always close activeSection at a Total footer so polarity never leaks into an unrecognized subsequent section!
-          cols = null; activeCols = null; activeSection = null; previous = null; lastGroupY = null;
+          cols = null; activeCols = null; activeSection = null; previous = null; lastGroupY = null; tableBoundaryBroken = true;
           continue;
         }
 
-        const hdr = heading(l.words, activeSection?.kind);
+        let hdr = heading(l.words, activeSection?.kind);
+        let hdrLineObj = l;
+        if (!hdr) {
+          const mh = multiLineHeading(page.lines, li, activeSection?.kind);
+          if (mh) {
+            hdr = mh.hdr;
+            hdrLineObj = mh.headerLine;
+            li += mh.spanLen - 1;
+          }
+        }
         if (hdr) {
           flushPending();
-          headers.push(l);
+          headers.push(hdrLineObj);
+          const colsKey = (hdr.kind || "tx") + ":" + hdr.map(c => c.name).join(",");
+          const isPageContinuation = !cols && !colsHadRow && !tableBoundaryBroken && colsKey === lastTableColsKey;
+          if (!isPageContinuation) {
+            currentTableId++;
+            ensureTable(currentTableId);
+            lastRawTableBalance = null;
+          }
+          lastTableColsKey = colsKey;
+          tableBoundaryBroken = false;
           cols = hdr;
           activeCols = hdr;
           colsHadRow = false;
+          observedDescX = null;
           if (hdr.kind === "cheque") { usedSections = true; needsChronoSort = true; }
-          else if (!hdr.standard) needsChronoSort = true;
+          else if (!hdr.standard && usedSections) needsChronoSort = true;
           if (activeSection) activeSection.hadHeader = true;
           else if (hdr.kind === "cheque") {
             activeSection = {kind:"cheque", title:"Checks", polarity:-1n, rows:[], printedTotal:null, printedCount:null, hadHeader:true, ref};
@@ -907,7 +1041,6 @@ const Statement = (() => {
           } else if (hdr.kind === "daily") {
             activeSection = {kind:"daily", title:"Daily balance", polarity:0n, rows:[], printedTotal:null, printedCount:null, hadHeader:true, ref};
           }
-          lastRawTableBalance = null;
           previous = null; lastGroupY = null;
           continue;
         }
@@ -1065,11 +1198,13 @@ const Statement = (() => {
         if ("amount" in c && c.amount) {
           const mi = moneyInfo(c.amount);
           if (mi) {
-            if (mi.explicitNeg) sawNegativeMarkInTable = true;
-            if (mi.hasPlus) sawExplicitPlusInTable = true;
+            const tStat = ensureTable(currentTableId);
+            if (mi.explicitNeg) tStat.sawNegativeMark = true;
+            if (mi.hasPlus) tStat.sawExplicitPlus = true;
           }
         }
-        const descColX = cols[cols.descIdx ?? 1].x;
+        if (c.date && c._descX !== undefined && observedDescX === null) observedDescX = c._descX;
+        const descColX = observedDescX ?? cols[cols.descIdx ?? 1].x;
 
         // Style B1: Date + Description on line 1, Amount on line 2 (e.g. Wells Fargo wrapped rows or headless section in multi-section statement)
         if (c.date && descClean && !hasMoney && !c._bothDashed && (activeSection || usedSections || !cols.standard)) {
@@ -1099,7 +1234,7 @@ const Statement = (() => {
         }
 
         if (pendingRow) {
-          const indent = l.words[0].x - descColX;
+          const indent = (c._descX ?? l.words[0].x) - descColX;
           if (!c.date && !hasMoney && descClean && indent >= -4 && indent <= 36 && pendingRow.y - l.y <= 18 && !/\d[.,]\d{2}\s*(?:CR|DR)?$/i.test(text)) {
             pendingRow.description += " " + descClean;
             pendingRow.refs.push(ref);
@@ -1123,11 +1258,14 @@ const Statement = (() => {
             try {
               const row = {
                 ...rowOf(merged, order, yearCtx, activeSection?.polarity ?? null, Boolean(activeSection?.unknown)),
+                tableId: currentTableId,
+                inSection: Boolean(activeSection),
                 prevRawTableBalance: pPrevBal,
                 rawText: rawJoined,
                 ...allRefs[0],
                 sources: allRefs,
               };
+              if (row.badBalance) { issue(l.line, text, "Unrecognized running balance."); lastRawTableBalance = null; }
               if (page.ocr) {
                 const uncertain = allWords.filter(w => !Number.isFinite(w.confidence) || w.confidence < 90);
                 row.ocrLow = columns(uncertain, cols, false);
@@ -1145,7 +1283,8 @@ const Statement = (() => {
 
         // Style A or B2: No date and no money -> either continues `previous` row OR is an unattached heading/note
         if (!c.date && descClean && !hasMoney) {
-          const indent = l.words[0].x - descColX;
+          const lineDescX = c._descX ?? l.words[0].x;
+          const indent = lineDescX - descColX;
           if (pendingDesc && indent >= -4 && indent <= 40 && pendingDesc.y - l.y <= 14.5 && !/\d[.,]\d{2}\s*(?:CR|DR)?$/i.test(text)) {
             pendingDesc.description += " " + descClean;
             pendingDesc.refs.push(ref);
@@ -1184,7 +1323,8 @@ const Statement = (() => {
             cols=null; activeCols=null; activeSection=null; previous=null; lastGroupY=null;
             issue(l.line,text,"Outside a recognized transaction table."); continue;
           }
-          if (lastDate && lastGroupY!==null && Math.abs(l.words[0].x-descColX)<=8 && lastGroupY-l.y<=35) {
+          const rowDescX = c._descX ?? l.words[0].x;
+          if (lastDate && lastGroupY!==null && (Math.abs(rowDescX-descColX)<=10 || Math.abs(l.words[0].x-cols[cols.descIdx ?? 1].x)<=8) && lastGroupY-l.y<=35) {
             c._inheritedDate=lastDate;
             lastGroupY=l.y;
           }
@@ -1205,11 +1345,14 @@ const Statement = (() => {
         try {
           const row={
             ...rowOf(c,order,yearCtx,activeSection?.polarity ?? null,Boolean(activeSection?.unknown)),
+            tableId:currentTableId,
+            inSection:Boolean(activeSection),
             prevRawTableBalance,
             rawText:text,
             ...extraRefs[0],
             sources:extraRefs,
           };
+          if (row.badBalance) { issue(l.line, text, "Unrecognized running balance."); lastRawTableBalance = null; }
           if(page.ocr){
             const uncertain=extraWords.filter(w=>!Number.isFinite(w.confidence) || w.confidence<90);
             row.ocrLow=columns(uncertain,cols,false);
@@ -1270,12 +1413,13 @@ const Statement = (() => {
     // (3) recognized polarized section header, or (4) in a table not under an unknown/ambiguous section,
     // either a span-1 verified printed running-balance step (diff === 0n, amount !== 0n) or an unsectioned
     // signed-convention table containing explicit sign(s). Otherwise flag that row and block export!
-    const allowTableConventionBase = !usedSections && !hasUnknownSection &&
-      sawNegativeMarkInTable && !sawExplicitPlusInTable;
     const coveredByOpeningToClosing = result.total !== null && result.total.diff === 0n;
     for (let i = 0; i < result.rows.length; i++) {
       const r = result.rows[i];
       if (!r.signProven) {
+        const tStat = tableStats.get(r.tableId ?? 0) || {sawNegativeMark:false, sawExplicitPlus:false};
+        const allowRowTableConvention = !r.inSection && !r.underUnknownSection && !hasUnknownSection &&
+          tStat.sawNegativeMark && !tStat.sawExplicitPlus;
         const s = result.steps[i];
         const prevBal = i > 0 && result.rows[i - 1].balance !== null
           ? result.rows[i - 1].balance
@@ -1283,7 +1427,7 @@ const Statement = (() => {
         const balanceDecreasedOnPositive = r.amount > 0n && r.balance !== null && prevBal !== null && r.balance < prevBal;
         const rawStepMatches = r.expectsBalance && r.amount !== 0n && r.balance !== null &&
           r.prevRawTableBalance !== null && (r.prevRawTableBalance + r.amount === r.balance);
-        const stepProvesSign = !r.underUnknownSection && !sawExplicitPlusInTable && !balanceDecreasedOnPositive &&
+        const stepProvesSign = !r.underUnknownSection && !tStat.sawExplicitPlus && !balanceDecreasedOnPositive &&
           r.expectsBalance && r.amount !== 0n && ((s?.diff === 0n && s?.span === 1) || rawStepMatches);
         let closeIdx = -1;
         for (let j = i; j < result.rows.length; j++) {
@@ -1294,7 +1438,7 @@ const Statement = (() => {
           : Boolean(result.closingStep && result.closingStep.diff === 0n);
         const rowCoveredByPassingCheck = coveredByOpeningToClosing || coveredByRunningSpan;
         const tableConventionProvesSign = !r.underUnknownSection && !balanceDecreasedOnPositive &&
-          allowTableConventionBase && rowCoveredByPassingCheck;
+          allowRowTableConvention && rowCoveredByPassingCheck;
         if (stepProvesSign || tableConventionProvesSign) {
           r.signProven = true;
         } else {
@@ -1732,7 +1876,41 @@ let pages=null, result=null, sequence=0, job=null;
 const print=n=>n===null || n===undefined?"—":Statement.decimal(n);
 const ref=r=>"p"+r.page+(r.line?" · L"+r.line:"");
 function clearChecker(){el("frame").replaceChildren();el("checker").hidden=true;}
-function reset(){pages=null;result=null;el("year").value="";el("yearWrap").hidden=true;el("sectionCard").hidden=true;el("analysis").hidden=true;el("ack").checked=false;el("download").disabled=true;el("scan").disabled=true;clearChecker();}
+function feedbackBody(){
+  const np=pages?pages.length:0,scn=pages?.some(p=>p.ocr)?"yes":"no",nr=result?result.rows.length:0;
+  let rp=0,ru=1,rf=0,sp=0,su=1,sf=0,cp=0,cu=1,cf=0;
+  if(result){
+    if(!result.total){ru=1;}
+    else if(result.total.diff!==0n){ru=0;rf=1;}
+    else if(unresolved().length || !result.rows.length){ru=1;}
+    else{rp=1;ru=0;}
+    const st=result.steps||[],cs=result.closingStep;
+    sp=st.filter(x=>x.diff===0n).length+(cs?.diff===0n?1:0);
+    sf=st.filter(x=>x.diff!==null && x.diff!==0n).length+(cs && cs.diff!==0n?1:0);
+    su=st.filter(x=>x.diff===null).length+(!st.length && !cs?1:0);
+    const sc=result.sectionCheck?.checks||[];
+    cp=sc.filter(x=>!x.unparsed && x.diff===0n).length;
+    cf=sc.filter(x=>!x.unparsed && x.diff!==0n).length;
+    cu=sc.filter(x=>x.unparsed).length+(!sc.length?1:0);
+  }
+  const checks="Statement reconciliation ("+rp+" passed, "+ru+" couldn't check, "+rf+" failed); Running balances ("+sp+" passed, "+su+" couldn't check, "+sf+" failed); Section totals ("+cp+" passed, "+cu+" couldn't check, "+cf+" failed)";
+  return ["Bank:","What went wrong:","","Filled in by the converter (no amounts, dates or descriptions):","Pages: "+np,"Scanned: "+scn,"Rows found: "+nr,"Checks: "+checks,"","Please don't attach your statement."].join("\n");
+}
+function updateFeedback(show=false){
+  el("problemlink").href="mailto:hello@obsidianventuresystems.tech?subject=Converter%20problem&body="+encodeURIComponent(feedbackBody());
+  if(show)el("feedback").hidden=false;
+}
+function trackConverterProblem(){
+  if(location.hostname!=="obsidianventuresystems.tech" || navigator.webdriver)return;
+  try{
+    if(localStorage.getItem("obsidian.nocount")==="1")return;
+    fetch("https://gateway.umami.is/api/send",{
+      method:"POST",keepalive:true,credentials:"omit",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({type:"event",payload:{website:"fee68022-70a2-4212-952e-d913739ccc63",hostname:location.hostname,url:location.pathname+location.search,title:document.title,referrer:document.referrer,language:navigator.language,screen:screen.width+"x"+screen.height,name:"converter-problem"}})
+    }).catch(()=>{});
+  }catch(_){}
+}
+function reset(){pages=null;result=null;el("year").value="";el("yearWrap").hidden=true;el("sectionCard").hidden=true;el("feedback").hidden=true;el("analysis").hidden=true;el("ack").checked=false;el("download").disabled=true;el("scan").disabled=true;clearChecker();updateFeedback(false);}
 function unresolved(){return result.issues.filter(i=>!i.reviewed);}
 function imageChecksPass() {
   return result.total?.diff===0n && !unresolved().length && !result.hasUnknownSign && (!result.sectionCheck || !result.sectionCheck.failed) &&
@@ -1827,11 +2005,12 @@ function display(){
     ? "Images on page "+n+" were ignored (outside the transaction table)."
     : "Images on page "+n+" are outside the transaction table. Verification is incomplete or failed.").join(" ");
   updateExport();
+  updateFeedback(true);
 }
 let scanController;
 el("cancelScan").onclick=()=>{
   ++sequence;scanController?.abort();if(job)job.destroy().catch(()=>{});job=null;
-  reset();el("cancelScan").hidden=true;el("status").textContent="Scan cancelled.";
+  reset();el("cancelScan").hidden=true;el("status").textContent="Scan cancelled.";updateFeedback(true);
 };
 el("pdf").onchange=async()=>{
   scanController?.abort();el("cancelScan").hidden=true;
@@ -1840,7 +2019,7 @@ el("pdf").onchange=async()=>{
   const previous=job;job=null;reset();
   if(previous) previous.destroy().catch(()=>{});
   if(!file){el("status").textContent="Choose a PDF to begin.";return;}
-  if(file.size>15*1024*1024){el("status").textContent="File exceeds 15 MiB.";return;}
+  if(file.size>15*1024*1024){el("status").textContent="File exceeds 15 MiB.";updateFeedback(true);return;}
   el("status").textContent="Reading statement locally…";
   let task;
   try{
@@ -1877,7 +2056,7 @@ el("pdf").onchange=async()=>{
       found.push({page:n,lines,images,view,ocr,problem});p.cleanup();
     }
     if(id===sequence){pages=found;render();}
-  } catch(e){if(id===sequence){reset();el("status").textContent=e.name==="PasswordException"?"Password-protected PDF. Open an unencrypted copy.":"Could not process this PDF. "+e.message;}}
+  } catch(e){if(id===sequence){reset();el("status").textContent=e.name==="PasswordException"?"Password-protected PDF. Open an unencrypted copy.":"Could not process this PDF. "+e.message;updateFeedback(true);}}
   finally{if(id===sequence)el("cancelScan").hidden=true;await scans?.close();if(task && job===task){job=null;await task.destroy();}}
 };
 el("order").onchange=render;
@@ -1898,5 +2077,22 @@ el("scan").onclick=()=>{
   frame.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(document.getElementById("scanner-source").textContent),c=>c.charCodeAt(0)));
   el("checker").hidden=false;el("frame").append(frame);el("checker").scrollIntoView({behavior:"smooth"});
 };
+updateFeedback(false);
+window.addEventListener("click",e=>{
+  const t=e.target&&e.target.closest?e.target.closest("#problemlink,#copyproblem"):null;
+  if(!t)return;
+  updateFeedback();
+  trackConverterProblem();
+  if(t.id==="copyproblem"){
+    const txt=feedbackBody();
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).catch(()=>{});
+    }else{
+      const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+      document.body.append(ta);ta.select();try{document.execCommand("copy");}catch(_){}ta.remove();
+    }
+  }
+  e.stopPropagation();
+},true);
 
 </script></body></html>
