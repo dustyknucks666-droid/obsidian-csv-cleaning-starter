@@ -7,7 +7,7 @@
 h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.1}h1{font-size:clamp(2.6rem,5vw,4.5rem);letter-spacing:-.035em;margin:.45em 0 .15em}h2{font-size:1.8rem;margin:.1rem 0 .8rem}.lead{max-width:62ch;margin:0 0 1.5rem;color:#40554d}
 section{background:#fffcf6;border:1px solid #c8d0c6;border-radius:10px;padding:clamp(1rem,3vw,1.6rem);margin:1rem 0}.controls{display:flex;flex-wrap:wrap;gap:1rem;align-items:end}label{font-weight:600}input,select,button{font:inherit}input[type=file],select{max-width:100%;display:block;margin-top:.4rem}button,select,input::file-selector-button{border:1px solid #658875;background:white;border-radius:5px;padding:.55rem .8rem;color:#214437}button{cursor:pointer}button.primary{color:white;background:#125643}button:disabled{opacity:.48;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ae610c}.hint{font-size:.92rem;color:#465d51}#status{font-weight:600}
 .cards{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}.cards div{padding:.85rem;background:#eef2eb;border-radius:5px}.cards strong{display:block;font-size:1.12rem}.warn{color:#8c360f} .scroll{overflow:auto;max-height:30rem}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #d7ded3;padding:.5rem .65rem}th{background:#ecf0e8;position:sticky;top:0}td.num{font-variant-numeric:tabular-nums;white-space:nowrap}#issues li{overflow-wrap:anywhere;margin:.4rem 0}.check{display:block;margin:.75rem 0;font-weight:500}iframe{width:100%;height:42rem;border:1px solid #c1cbbd;border-radius:7px}[hidden]{display:none!important}
-.ocr-low{background:#fff1c3;color:#553800}.ocr-low small,.step-error small{display:block;font-weight:600}.step-error{background:#ffdbd4;color:#772219}</style><script defer src="/count.js"></script>
+.ocr-low{background:#fff1c3;color:#553800}.ocr-low small,.step-error small{display:block;font-weight:600}.step-error{background:#ffdbd4;color:#772219}#leftout{margin-top:.8rem;border-top:1px solid #d7ded3;padding-top:.65rem}#leftout summary{cursor:pointer;font-weight:600;color:#214437}#leftoutlist li{overflow-wrap:anywhere;margin:.35rem 0;font-size:.92rem;color:#40554d}</style><script defer src="/count.js"></script>
 </head><body><header>Statement tools</header><main>
 <h1>Free PDF Bank Statement to CSV (Beta)</h1><p class="lead">Beta. Runs entirely in your browser; your statement is never uploaded. The page counts visits anonymously, with no cookies, and never sends anything from your statement. Tested on sample statements; always compare the result with your real statement before importing.</p>
 <section aria-label="Statement settings"><div class="controls"><label>Statement PDF<input id="pdf" type="file" accept=".pdf,application/pdf"></label>
@@ -15,7 +15,7 @@ section{background:#fffcf6;border:1px solid #c8d0c6;border-radius:10px;padding:c
 <p class="hint">Review any exported description beginning with “text: ”. The JSON string after this prefix preserves a spreadsheet-sensitive description. Use a PDF from a single-currency deposit account, in chronological order. Maximum 15 MiB and 100 pages. Scanned statements are in beta for printed English tables. If the rows show only month and day, the year is taken from the statement period at the top; check the dates before you export. Up to 10 scanned pages are read locally at 300 DPI (14 megapixels and 8192 pixels per side per page). Check highlighted OCR values against the original, including dates and descriptions. Password-protected PDFs are unsupported. On text-layer pages, cheque images and images overlapping the transaction table can block export. There is no guarantee a QuickBooks Online or Xero import will succeed.</p><button type="button" id="cancelScan" hidden>Cancel scan</button><p id="status" role="status">Choose a PDF to begin.</p><div id="feedback" hidden><div class="controls" style="margin-top:.6rem;align-items:center"><a id="problemlink" href="mailto:hello@obsidianventuresystems.tech?subject=Converter%20problem">This didn't work on my statement</a><button type="button" id="copyproblem">Copy details</button></div><p class="hint">Opens your email with a few details about the file. No amounts, dates or descriptions are included. Please don't attach your statement.</p></div></section>
 <div id="analysis" hidden><section><h2>Balance checks</h2><div class="cards"><div>Opening balance<strong id="opening"></strong></div><div>Closing balance<strong id="closing"></strong></div><div>Statement reconciliation<strong id="reconciliation"></strong></div><div>Running balances<strong id="running"></strong></div><div id="sectionCard" hidden>Section totals<strong id="sections">NOT CHECKED</strong></div></div><p id="detail"></p><p class="hint">Difference = calculated minus printed. Each running check starts from the previous printed balance when available. Source lines are numbered top to bottom on each page.</p></section>
 <section><h2>Transactions</h2><div class="scroll"><table><thead><tr><th>PDF source</th><th>Date</th><th>Description</th><th>Signed amount</th><th>Printed balance</th><th>Calculated balance</th><th>Step / difference</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<section><h2>Unparsed lines and review items</h2><p class="hint" id="imageNotices" hidden></p><ul id="issues"></ul></section>
+<section><h2>Unparsed lines and review items</h2><p class="hint" id="imageNotices" hidden></p><ul id="issues"></ul><details id="leftout" hidden><summary id="leftouthead"></summary><label id="leftoutackwrap" class="check" hidden><input type="checkbox" id="leftoutack"> I checked these lines and none of them is a transaction.</label><ul id="leftoutlist"></ul></details></section>
 <section><h2>Export CSV</h2><div class="controls"><label>Import layout<select id="format"><option value="qbo3">QuickBooks Online · 3 columns</option><option value="qbo4">QuickBooks Online · 4 columns</option><option value="xero">Xero · bank statement</option></select></label><button id="download" class="primary" disabled>Download CSV</button><button id="scan" disabled>Open in Check My CSV</button></div>
 <p id="mapping" class="hint"></p><label id="ackLabel" class="check" hidden><input type="checkbox" id="ack"> I reviewed any unchecked amounts and joined description lines against the PDF.</label><p id="eligibility" role="status"></p></section></div>
 <section id="checker" hidden><h2>Check My CSV</h2><div id="frame"></div></section>
@@ -123,7 +123,11 @@ const Statement = (() => {
     amount:"amount", "transaction amount":"amount",
     debit:"debit", debits:"debit", withdrawal:"debit", withdrawals:"debit",
     subtractions:"debit", deductions:"debit", charges:"debit", payments:"debit", "money out":"debit",
+    "amounts deducted":"debit", "amount deducted":"debit", "deducted":"debit",
+    "amounts deducted from your account":"debit", "amount deducted from your account":"debit", "deducted from your account":"debit",
     credit:"credit", credits:"credit", deposit:"credit", deposits:"credit", additions:"credit", "money in":"credit",
+    "amounts added":"credit", "amount added":"credit", "added":"credit",
+    "amounts added to your account":"credit", "amount added to your account":"credit", "added to your account":"credit",
     balance:"balance", "running balance":"balance", "ending balance":"balance",
     "daily balance":"balance", "account balance":"balance",
     number:"number", "no":"number", "no.":"number", serial:"number", "serial #":"number", "serial number":"number",
@@ -140,19 +144,39 @@ const Statement = (() => {
     if (suffix) s = s.slice(0, suffix.index).trim();
     const bracket = /^\(.*\)$/.test(s);
     if (bracket) s = s.slice(1,-1).trim();
-    const m = /^([-+\u2212]?)\s*(?:(?:CAD|USD|GBP)\s*|[$£€]\s*)?(\d{1,3}(?:,\d{3})+|\d+|)\.(\d{2})([-\u2212]?)$/i.exec(s);
-    if (!m || [Boolean(m[1]), Boolean(m[4]), bracket, Boolean(suffix)].filter(Boolean).length > 1) return null;
-    const negative = m[1] === "-" || m[1] === "\u2212" || Boolean(m[4]) || bracket || suffix?.[1].toUpperCase() === "DR";
-    return BigInt((m[2] || "0").replaceAll(",","") + m[3]) * (negative ? -1n : 1n);
+    const m = /^([-+\u2212]?)\s*(?:(?:CAD|USD|GBP)\s*|[$£€]\s*)?([-+\u2212]?)\s*(\d{1,3}(?:,\d{3})+|\d+|)\.(\d{2})([-\u2212]?)$/i.exec(s);
+    if (!m || [Boolean(m[1]), Boolean(m[2]), Boolean(m[5]), bracket, Boolean(suffix)].filter(Boolean).length > 1) return null;
+    const negative = m[1] === "-" || m[1] === "\u2212" || m[2] === "-" || m[2] === "\u2212" || Boolean(m[5]) || bracket || suffix?.[1].toUpperCase() === "DR";
+    return BigInt((m[3] || "0").replaceAll(",","") + m[4]) * (negative ? -1n : 1n);
   }
   function moneyInfo(text) {
     const val = money(text);
     if (val === null) return null;
     const s = text.trim();
-    const hasPlus = /^\+/.test(s);
+    const hasPlus = /^(?:\+|(?:[$£€]|CAD|USD|GBP)\s*\+)/i.test(s);
     const explicitPlus = hasPlus || /\bCR$/i.test(s);
-    const explicitNeg = val < 0n || /(?:^[-\u2212(]|[-\u2212)]$|\bDR$)/i.test(s);
+    const explicitNeg = val < 0n || /(?:^[-\u2212(]|^(?:[$£€]|CAD|USD|GBP)\s*[-\u2212]|[-\u2212)]$|\bDR$)/i.test(s);
     return {val, hasPlus, explicitPlus, explicitNeg};
+  }
+  function lineHasMoney(text) {
+    if (/(?:[$£€]|\b(?:CAD|USD|GBP)\b)\s*[-+\u2212]?\s*\(?\d/i.test(text)) return true;
+    return /(?:^|[^.\d])(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}(?![%\d]|\.\d)/.test(text);
+  }
+  // Wider net for the "Lines left out" gate: amounts in other formats, and any dated line that still
+  // holds a number once its dates are removed. Such lines must go to the review tick, never vanish.
+  const LEFTOUT_DATE_RE = /\b(?:\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}|\d{1,2}[-\/.]\d{1,2}(?:[-\/.]\d{2,4})?|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?|\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:,?\s+\d{4})?)\b/gi;
+  function lineHasMoneyLoose(text) {
+    if (!text) return false;
+    if (lineHasMoney(text)) return true;
+    const t = String(text);
+    if (/(?:^|[^\d,.])\d{1,3}(?:[ .'\u00a0\u202f]\d{3})+(?:[,.]\d{1,2})?(?![\d%])/.test(t)) return true;
+    if (/(?:^|[^\d,.])\d+,\d{1,2}(?![\d%])/.test(t)) return true;
+    if (/(?:^|[^\d.])\d+\.\d(?![\d.%])/.test(t)) return true;
+    if (/\d\s*(?:\.\d+\s*)?(?:CR|DR|EUR|CAD|USD|GBP|CHF|AUD|NZD)\b/i.test(t)) return true;
+    if (/\d\s*[+\u2212-]\s*$/.test(t)) return true;
+    const noDates = t.replace(LEFTOUT_DATE_RE, " ");
+    if (noDates !== t && /\d/.test(noDates)) return true;
+    return false;
   }
   function decimal(n) {
     const abs = n < 0n ? -n : n;
@@ -198,9 +222,9 @@ const Statement = (() => {
 
   function detectPeriod(pages, order) {
     const found = [];
-    let openDate = null, closeDate = null, stmtEndDate = null, openMD = null;
-    const record = (start, end) => {
-      if (start && end && start <= end) found.push({start, end, y1: +start.slice(0,4), y2: +end.slice(0,4)});
+    let openDate = null, closeDate = null, stmtEndDate = null, openMD = null, openMDFromTable = false;
+    const record = (start, end, fromEnding=false) => {
+      if (start && end && start <= end) found.push({start, end, y1: +start.slice(0,4), y2: +end.slice(0,4), fromEnding});
     };
     for (const page of pages || []) {
       let inTable = false;
@@ -221,6 +245,8 @@ const Statement = (() => {
         }
         const yob = YEARLESS_OPEN_BAL_RE.exec(text);
         if (yob && !openMD) openMD = parseYearlessMD(yob[1], order);
+        const itob = !openMD && inTable && /^([A-Za-z]{3,9}\.?\s+\d{1,2}|\d{1,2}[- ][A-Za-z]{3,9}\.?)\s+(?:Opening|Beginning)\s+balance\b/i.exec(text);
+        if (itob) { openMD = parseYearlessMD(itob[1], order); openMDFromTable = Boolean(openMD); }
         const sd = STMT_DATE_RE.exec(text);
         if (sd && !stmtEndDate) stmtEndDate = parseHeaderDate(sd[1], order);
         if (inTable) continue;
@@ -268,7 +294,7 @@ const Statement = (() => {
               const pm = em === 1 ? 12 : em - 1, py = em === 1 ? ey - 1 : ey;
               startISO = validISO(py, pm, Math.min(ed, dim(py, pm)));
             }
-            record(startISO, endISO);
+            record(startISO, endISO, true);
           }
         }
       }
@@ -280,6 +306,15 @@ const Statement = (() => {
       const oy = (openMD.m > em || (openMD.m === em && openMD.d > ed)) ? ey - 1 : ey;
       const startISO = validISO(oy, openMD.m, openMD.d);
       if (startISO && startISO <= endAnchor) record(startISO, endAnchor);
+    }
+    if (found.length && openMD && openMDFromTable && found.every(p => p.fromEnding && p.end === found[0].end)) {
+      const endA = found[0].end;
+      const ey = +endA.slice(0,4), em = +endA.slice(5,7), ed = +endA.slice(8,10);
+      const oy = (openMD.m > em || (openMD.m === em && openMD.d > ed)) ? ey - 1 : ey;
+      const openISO = validISO(oy, openMD.m, openMD.d);
+      if (openISO && openISO < found[0].start && (Date.parse(found[0].start + "T00:00:00Z") - Date.parse(openISO + "T00:00:00Z")) <= 15 * 86400000) {
+        for (const p of found) { p.start = openISO; p.y1 = +openISO.slice(0,4); }
+      }
     }
     if (!found.length) return null;
     const first = found[0];
@@ -410,15 +445,24 @@ const Statement = (() => {
     }
     const merged=[];
     for (let i=0;i<raw.length;i++) {
-      if (i+1<raw.length && raw[i+1].x - raw[i].endX < 22) {
-        const pair=raw[i].label + " " + raw[i+1].label;
-        if (fields.has(pair)) {
-          merged.push({name:fields.get(pair), label:pair, x:raw[i].x});
-          i++;
-          continue;
+      let matchedSpan=0;
+      const maxSpan=Math.min(6, raw.length - i);
+      for (let span=maxSpan; span>=2; span--) {
+        let contiguous=true;
+        for (let k=1; k<span; k++) {
+          if (raw[i+k].x - raw[i+k-1].endX >= 22) { contiguous=false; break; }
+        }
+        if (!contiguous) continue;
+        const phrase=raw.slice(i, i+span).map(r=>r.label).join(" ");
+        if (fields.has(phrase)) {
+          merged.push({name:fields.get(phrase), label:phrase, x:raw[i].x, endX:raw[i+span-1].endX});
+          i += span - 1;
+          matchedSpan = span;
+          break;
         }
       }
-      merged.push({name:fields.get(raw[i].label), label:raw[i].label, x:raw[i].x});
+      if (matchedSpan) continue;
+      merged.push({name:fields.get(raw[i].label), label:raw[i].label, x:raw[i].x, endX:raw[i].endX});
     }
     return merged;
   }
@@ -545,6 +589,47 @@ const Statement = (() => {
       const stackedWords = colsAcc.map(a => ({x: a.x, y: band[0].y, width: a.endX - a.x, height: a.height, text: a.text}));
       const hdr = heading(stackedWords, contextKind);
       if (hdr) return {hdr, spanLen, headerLine: {...l0, words: stackedWords}};
+
+      // OCR / word-tokenized two-line header fallback: group tightly-spaced words on each line (gap <= 10pt) first
+      const cellAcc = [];
+      for (const bl of band) {
+        const rowCells = [];
+        for (const w of bl.words) {
+          const cleanW = w.text.replace(/\s+/g, " ").trim();
+          if (!cleanW) continue;
+          const wEnd = w.x + (w.width || cleanW.length * 5.2);
+          const prev = rowCells.at(-1);
+          if (prev && (w.x - prev.endX) <= 10) {
+            prev.text += " " + cleanW;
+            prev.endX = Math.max(prev.endX, wEnd);
+          } else {
+            rowCells.push({x: w.x, endX: wEnd, height: w.height || 10, text: cleanW});
+          }
+        }
+        for (const rc of rowCells) {
+          const rcCenter = (rc.x + rc.endX) / 2;
+          let hit = null, bestDist = Infinity;
+          for (const acc of cellAcc) {
+            const overlap = Math.min(acc.endX, rc.endX) - Math.max(acc.x, rc.x);
+            const dist = Math.abs(acc.centerX - rcCenter);
+            if ((overlap >= -4 || dist <= 20) && dist < bestDist) {
+              hit = acc; bestDist = dist;
+            }
+          }
+          if (hit) {
+            hit.text += " " + rc.text;
+            hit.x = Math.min(hit.x, rc.x);
+            hit.endX = Math.max(hit.endX, rc.endX);
+            hit.centerX = (hit.x + hit.endX) / 2;
+          } else {
+            cellAcc.push({x: rc.x, endX: rc.endX, centerX: rcCenter, height: rc.height, text: rc.text});
+          }
+        }
+      }
+      cellAcc.sort((a, b) => a.x - b.x);
+      const stackedCells = cellAcc.map(a => ({x: a.x, y: band[0].y, width: a.endX - a.x, height: a.height, text: a.text}));
+      const hdr2 = heading(stackedCells, contextKind);
+      if (hdr2) return {hdr: hdr2, spanLen, headerLine: {...l0, words: stackedCells}};
     }
     return null;
   }
@@ -560,7 +645,10 @@ const Statement = (() => {
         const isTraceAfterNum = cols[i].name === "ref" && cols[i-1].name === "number";
         const isRightField = moneyFields.includes(cols[i].name) || (cols[i].name === "date" && i > 0) || cols[i].name === "auxDate" || isTraceAfterNum;
         const div = isTraceAfterNum ? 2.5 : 3;
-        const pad=isRightField?Math.min(30,(cols[i].x-cols[i-1].x)/div):4;
+        let pad=isRightField?Math.min(30,(cols[i].x-cols[i-1].x)/div):4;
+        if (isRightField && cols[i-1].endX && cols[i-1].endX < cols[i].x) {
+          pad = Math.min(pad, Math.max(4, cols[i].x - cols[i-1].endX - 2));
+        }
         if (w.x>=cols[i].x-pad) k=i;
       }
       cells[cols[k].name].push(w.text);
@@ -628,9 +716,9 @@ const Statement = (() => {
     return buckets;
   }
 
-  const MONEY_TAIL_PAT = "([-+\\u2212]?\\s*(?:\\([£€$\\s0-9,.]+\\)|(?:(?:CAD|USD|GBP)\\s*|[$£€]\\s*)?(?:\\d{1,3}(?:,\\d{3})+|\\d+)\\.\\d{2}[-\\u2212]?(?:\\s*(?:CR|DR))?))";
+  const MONEY_TAIL_PAT = "([-+\\u2212]?\\s*(?:\\([£€$\\s0-9,.]+\\)|(?:(?:CAD|USD|GBP)\\s*|[$£€]\\s*)?[-+\\u2212]?\\s*(?:\\d{1,3}(?:,\\d{3})+|\\d+)\\.\\d{2}[-\\u2212]?(?:\\s*(?:CR|DR))?))";
   const DATED_AUTO_BAL_RE = new RegExp("^Balance\\s+(?:on|as\\s+of|at)\\s+([A-Za-z0-9,./ -]+?)\\s*:?\\s+" + MONEY_TAIL_PAT + "$", "i");
-  const QUAL_BAL_TAIL_RE = new RegExp("^(?:(?:on|as\\s+of|at)\\s+[A-Za-z0-9,./ -]+|\\([A-Za-z0-9,./ -]+\\)|[0-9]{1,4}[/-][0-9]{1,2}[/-][0-9]{2,4})?\\s*[:=.\\u2026\\s]*" + MONEY_TAIL_PAT + "$", "i");
+  const QUAL_BAL_TAIL_RE = new RegExp("^(?:(?:on|as\\s+of|at)\\s+[A-Za-z0-9,./ -]+?|\\([A-Za-z0-9,./ -]+\\)|[0-9]{1,4}[/-][0-9]{1,2}[/-][0-9]{2,4})?\\s*[:=.\\u2026\\s]*" + MONEY_TAIL_PAT + "$", "i");
 
   function parseBalanceLine(text) {
     let m=/^(?:Your\s+)?(Opening|Beginning|Previous(?:\s+statement)?|Closing|Ending|Current(?:\s+statement)?)\s+balance\b(.*)$/i.exec(text);
@@ -684,14 +772,17 @@ const Statement = (() => {
       return {kind:"credit", polarity:1n, title:s, isContinued};
     if (/^(?:(?:checks?|cheques?)\s*(?:&|and|\/)\s*(?:other\s+)?(?:debits|withdrawals)|(?:other\s+)?withdrawals(?:\s*(?:&|and|\/)\s*(?:other\s+)?(?:debits|fees|deductions|subtractions))?|(?:electronic|ach|atm|card|debit\s+card|pos|visa\s+check\s+card|other)\s+(?:withdrawals|debits|payments|purchases)(?:\s*(?:&|and)\s*(?:other\s+)?debits)?|debits(?:\s*(?:&|and)\s*(?:other\s+)?withdrawals)?|(?:account\s+)?(?:monthly\s+)?(?:service\s+)?(?:fees|charges)(?:\s*(?:&|and)\s*(?:fees|charges))?|subtractions|deductions)$/i.test(s))
       return {kind:"debit", polarity:-1n, title:s, isContinued};
-    if (/^(?:activity\s+detail|transaction\s+activity|account\s+activity|checking\s+(?:account\s+)?transactions?|your\s+[\w\s]{0,30}activity)$/i.test(s))
+    if (/^(?:here['\u2019]s\s+what\s+happened\s+in\s+your\s+accounts?|activity\s+detail|transaction\s+activity|account\s+activity|checking\s+(?:account\s+)?transactions?|your\s+[\w\s]{0,30}activity)$/i.test(s))
       return {kind:"neutral", polarity:null, title:s, isContinued};
     return null;
   }
 
+  const TOTAL_FOOTER_RE = new RegExp("^Total\\s+([A-Za-z][A-Za-z0-9 &/,'()-]*?)(?:\\s*\\((\\d+)(?:\\s*items?)?\\))?\\s*[:=.\\u2026\\s]*" + MONEY_TAIL_PAT + "$", "i");
+  const SUMMARY_CTRL_RE = new RegExp("^(?:(Plus|Add)\\s+|(Less|Subtract)\\s+)?(?:(\\d+)\\s+)?([A-Za-z][A-Za-z &/,'-]{2,48}?)\\s*[.\\u2026:\\s]+" + MONEY_TAIL_PAT + "$", "i");
+
   function parseTotalFooter(text) {
     if (!/^total\b/i.test(text)) return null;
-    const m = /^Total\s+([A-Za-z][A-Za-z0-9 &/,'()-]*?)(?:\s*\((\d+)(?:\s*items?)?\))?\s*[:=.\u2026\s]*([+-]?\s*(?:\([$\s0-9,.]+\)|(?:CAD\s*|\$\s*)?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}(?:\s*(?:CR|DR))?))$/i.exec(text);
+    const m = TOTAL_FOOTER_RE.exec(text);
     if (!m) return {unparsed: true, label: text};
     const val = money(m[3]);
     if (val === null) return {unparsed: true, label: text};
@@ -710,7 +801,7 @@ const Statement = (() => {
       const cat = /^(?:deposit|credit)/i.test(m[1]) ? "credit" : (/^(?:check|cheque)/i.test(m[1]) ? "cheque" : "debit");
       return {cat, count: +m[2], mag: null};
     }
-    m = /^(?:(Plus|Add)\s+|(Less|Subtract)\s+)?(?:(\d+)\s+)?([A-Za-z][A-Za-z &/,'-]{2,48}?)\s*[.\u2026:\s]+([+-]?\s*(?:\([$\s0-9,.]+\)|(?:CAD\s*|\$\s*)?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}(?:\s*(?:CR|DR))?))$/i.exec(text);
+    m = SUMMARY_CTRL_RE.exec(text);
     if (!m) return null;
     const label = m[4].replace(/[-:\s]+$/, "").trim();
     if (/\b(?:balance|interest\s+(?:earned|paid|rate|and\s+bonuses)|yield|apy|year|period|days)\b/i.test(label)) return null;
@@ -784,20 +875,33 @@ const Statement = (() => {
     if (images.unknown) {issue(null,"","Image placement relative to the transaction table could not be verified.");return;}
     const header=headers[0], view=page.view;
     const after=page.lines.filter(l=>l.line>header.line);
+    const firstRowLineNum = Math.min(...rows.map(r => Math.min(...r.sources.filter(s => s.page === page.page).map(s => s.line || Infinity), Infinity)));
+    const firstData = page.lines.find(l => l.line > header.line && l.line <= firstRowLineNum && /\b(?:opening|beginning)\s+balance\b/i.test(l.text))
+      || page.lines.find(l => l.line === firstRowLineNum) || header;
     const lastLineNum = Math.max(...rows.map(r => Math.max(...r.sources.filter(s => s.page === page.page).map(s => s.line || 0), 0)));
     const last=page.lines.find(l=>l.line===lastLineNum) || header;
-    const end=after.find(l=>l.line>last.line && (/^(?:Closing|Ending) balance\b/i.test(l.text) || footer(l,page)));
+    const end=after.find(l=>l.line>last.line && (/^(?:Closing|Ending) balance\b|\bclosing\s+totals?\b/i.test(l.text) || footer(l,page)));
     const left=Math.min(...headers.map(h=>h.words[0].x))-8;
     let right=view[2]-Math.max(0,left-view[0]);
     for (const line of [header,...after]) for (const word of line.words) right=Math.max(right,word.x+word.width+8);
     const bottom=end ? Math.min(last.y,end.y)-2*Math.max(...end.words.map(w=>w.height)) : view[1];
-    const top=header.y+Math.max(...header.words.map(w=>w.height))+3;
-    const regions=[[left,bottom,right,top]];
+    const dataTop=firstData.y+Math.max(...firstData.words.map(w=>w.height))+3;
+    const regions=[[left,bottom,right,dataTop]];
+    for (const h of headers) {
+      const hh = Math.max(...h.words.map(w => w.height || 10));
+      regions.push([left, h.y - 12, right, h.y + hh + 3]);
+    }
     for (const line of page.lines) {
-      if (/\b(?:opening|beginning|closing|ending) balance\b/i.test(line.text))
+      if (/\b(?:opening|beginning|closing|ending)\s+(?:balance|totals?)\b/i.test(line.text))
         regions.push([line.words[0].x-2,line.y-3,Math.max(...line.words.map(w=>w.x+w.width))+2,line.y+Math.max(...line.words.map(w=>w.height))]);
     }
-    if (images.boxes.some(([l,b,r,t])=>regions.some(([x,y,X,Y])=>l<=X && r>=x && b<=Y && t>=y)))
+    const isFullPageStationery = (bx) => Boolean(
+      bx.underlay && view &&
+      (bx[2] - bx[0]) >= (view[2] - view[0]) * 0.94 &&
+      (bx[3] - bx[1]) >= (view[3] - view[1]) * 0.94
+    );
+    const nonStationery = images.boxes.filter(bx => !isFullPageStationery(bx));
+    if (nonStationery.some(([l,b,r,t])=>regions.some(([x,y,X,Y])=>l<=X && r>=x && b<=Y && t>=y)))
       issue(null,"","Page contains images as well as text. An image overlaps the transaction table or its balance area.");
     else result.outsideImages.push(page.page);
   }
@@ -805,11 +909,47 @@ const Statement = (() => {
   function parse(pages,order="explicit",manualYear="") {
     const period=detectPeriod(pages,order);
     const result={
-      rows:[],issues:[],outsideImages:[],opening:null,closing:null,
+      rows:[],issues:[],leftOut:[],outsideImages:[],opening:null,closing:null,
       steps:[],total:null,period,needsYear:false,sectionCheck:null,dailyBalances:[],
       usedSections:false,hasUnknownSign:false
     };
     const yearCtx={period,manualYear,onNeedYear:()=>{result.needsYear=true;}};
+    const yearCtxSilent={period,manualYear,onNeedYear:()=>{}};
+    let lastClosedTxCols=null;
+    const bmoSummaryAccounts=[];
+    let bmoSummaryTotalRow=null;
+    const BMO_SUM_ROW_RE=new RegExp("^(.+?)\\s+"+MONEY_TAIL_PAT+"\\s+"+MONEY_TAIL_PAT+"\\s+"+MONEY_TAIL_PAT+"\\s+"+MONEY_TAIL_PAT+"$","i");
+    const accountSegments=[];
+    const makeAcctSeg=(acctKey=null)=>{
+      const seg={idx:accountSegments.length,acctKey,opening:null,closing:null,closingTotals:null,summary:null,rows:[],closed:false};
+      accountSegments.push(seg);
+      return seg;
+    };
+    let curAcct=makeAcctSeg(null);
+    const bindBmoSummary=(seg)=>{
+      if(seg.summary || !bmoSummaryAccounts.length) return seg.summary;
+      let hit=null;
+      if(seg.acctKey) hit=bmoSummaryAccounts.find(s=>!s.matched && s.acctKey && s.acctKey===seg.acctKey);
+      if(!hit && !seg.acctKey && bmoSummaryAccounts.length===1 && accountSegments.length===1 && !bmoSummaryAccounts[0].matched) hit=bmoSummaryAccounts[0];
+      if(hit){ hit.matched=true; seg.summary=hit; }
+      return seg.summary;
+    };
+    const pushTxRow=(row)=>{
+      if(curAcct.closed){ curAcct=makeAcctSeg(null); lastDate=null; }
+      row.acctIdx=curAcct.idx;
+      curAcct.rows.push(row);
+      result.rows.push(row);
+    };
+    const isUnsupportedTableHeaderLine = t => /\bdate\b/i.test(t) && (/\b(?:fx\s+(?:amount|value)|cad\s+equivalent|foreign\s+(?:amount|currency))\b/i.test(t) || /\|.*\|/.test(t));
+    const isDatePrefixToken = t => /^(?:\d{1,4}[/-]\d{1,2}(?:[/-]\d{1,4})?|[A-Za-z]{3,9}\.?\s*\d{1,2}(?:[- ,]+\d{2,4})?|\d{1,2}[- ]?[A-Za-z]{3,9}\.?(?:[- ,]+\d{2,4})?)\b/i.test((t || "").trim());
+    const isMetadataOrNoticeLine = (t, lineObj, pg, inNotice) => {
+      if (inNotice || footer(lineObj, pg)) return true;
+      if (!activeSection && !result.rows.length && !result.opening && !summaryBalances.opening && !bmoSummaryAccounts.length) return true;
+      if (/^(?:transaction\s+details?|account\s+details?|statement\s+details?|everyday\s+checking|(?:business|personal)\s+(?:checking|chequing)|important\s+information:?)$/i.test(t)) return true;
+      if (/\b(?:account\s*(?:number|#|no\.?|name|type)|branch\s+transit|member\s+fdic|equal\s+housing|questions\?|call\s+1?[- (]*\d{3}|customer\s+service|statement\s+(?:period|date|ending)|p\.?o\.?\s+box\b|www\.|\.(?:com|org|net|ca|edu|gov|example)\b|annual\s+percentage\s+yield|interest\s+days|page\s+\d+\s+of\s+\d+|\b\d+\s+of\s+\d+$)/i.test(t)) return true;
+      if (/^(?:(?:printed|date|as\s+of)\s*:?\s*)?(?:\d{1,4}[/-]\d{1,2}(?:[/-]\d{1,4})?|[a-z]{3,9}\.?\s+\d{1,2}(?:,?\s+\d{4})?|\d{1,2}\s+[a-z]{3,9}\.?(?:,?\s+\d{4})?)$/i.test(t)) return true;
+      return false;
+    };
     let lastDate="";
     const summaryBalances={};
     const sections=[];
@@ -847,23 +987,68 @@ const Statement = (() => {
       let cols = null;
       let colsHadRow = false;
       let observedDescX = null;
-      let previous = null, lastGroupY = null, summary = false;
+      let previous = null, lastGroupY = null, summary = false, bmoSummary = false;
+      let inUnsupportedTable = false, inNoticeSection = false;
+      let lastBmoCols = null, afterClosingCols = null;
+      lastClosedTxCols = null;
       let pendingRow = null, pendingDesc = null;
       const headers = [], start = result.rows.length;
       const issue = (line,text,reason) => result.issues.push({page:page.page,line,text,reason});
+      const leftOut = (line,text,hasMoney=false) => { if (text) result.leftOut.push({page:page.page,line,text,hasMoney: hasMoney || lineHasMoneyLoose(text)}); };
 
       const flushPending = () => {
         if (pendingRow) {
-          for (const rl of pendingRow.rawLines) issue(rl[0], rl[1], "Unrecognized or missing amount.");
+          for (const rl of pendingRow.rawLines) {
+            if (lineHasMoney(rl[1])) issue(rl[0], rl[1], "Unrecognized or missing amount.");
+            else leftOut(rl[0], rl[1], false);
+          }
           pendingRow = null;
         }
         if (pendingDesc) {
-          for (const rl of pendingDesc.rawLines) issue(rl[0], rl[1], "Unattached description or note.");
-          if (cols?.some(col => col.name === "amount")) {
+          for (const rl of pendingDesc.rawLines) leftOut(rl[0], rl[1], lineHasMoney(rl[1]));
+          if (!isMetadataOrNoticeLine(pendingDesc.description, {text:pendingDesc.description, y:pendingDesc.y}, page, inNoticeSection) && cols?.some(col => col.name === "amount")) {
             markUnknownSection(pendingDesc.description, pendingDesc.refs[0], true);
           }
           pendingDesc = null;
         }
+      };
+
+      const hasUpcomingMoneyLine = (idx0, y0, useCols) => {
+        let prevY = y0;
+        for (let k = idx0 + 1; k < Math.min(page.lines.length, idx0 + 4); k++) {
+          const nl = page.lines[k];
+          if (prevY - nl.y > 18.5) break;
+          const nt = nl.text.replace(/\s+/g, " ");
+          if (heading(nl.words, activeSection?.kind) || parseBalanceLine(nt) || /^total\b/i.test(nt) || footer(nl, page)) break;
+          const nc = columns(nl.words, useCols, page.ocr);
+          if (moneyFields.some(f => nc[f]) && lineHasMoney(nt) && (!nc.date || useCols.descIdx === 0)) return true;
+          if (nc.date) break;
+          prevY = nl.y;
+        }
+        return false;
+      };
+
+      const hasLaterTableRowOnPage = (idx0, useCols) => {
+        if (!useCols || useCols.kind !== "tx") return false;
+        let curUseCols = useCols;
+        for (let k = idx0 + 1; k < page.lines.length; k++) {
+          const nl = page.lines[k];
+          const nt = nl.text.replace(/\s+/g, " ");
+          const nextHdr = heading(nl.words, activeSection?.kind) || multiLineHeading(page.lines, k, activeSection?.kind)?.hdr;
+          if (nextHdr) {
+            if (nextHdr.kind === "tx") { curUseCols = nextHdr; continue; }
+            return false;
+          }
+          if (/^(?:Account|Activity|Checking|Savings|Your\s+account)\s+summary\b/i.test(nt) || /^Important\s+information:?$/i.test(nt)) return false;
+          if (parseBalanceLine(nt) || /^Total\s+/i.test(nt)) continue;
+          const nc = columns(nl.words, curUseCols, page.ocr);
+          if (nc.date) {
+            let okD = false;
+            try { parseDate(nc.date, order, yearCtxSilent); okD = true; } catch {}
+            if (okD && (lineHasMoney(nt) || hasUpcomingMoneyLine(k, nl.y, curUseCols))) return true;
+          }
+        }
+        return false;
       };
 
       if (page.problem) issue(null,"",page.problem);
@@ -880,27 +1065,42 @@ const Statement = (() => {
 
         if (/^(?:Account|Activity|Checking|Savings|Your\s+account)\s+summary(?:\s+Account\s*(?:#|Number:?)\s*[\d-]+|\s+as\s+of\s+.+)?$/i.test(text)) {
           flushPending();
-          cols=null; activeCols=null; activeSection=null; previous=null; lastGroupY=null; tableBoundaryBroken=true;
+          cols=null; activeCols=null; activeSection=null; lastClosedTxCols=null; lastBmoCols=null; afterClosingCols=null;
+          previous=null; lastGroupY=null; tableBoundaryBroken=true;
+          inUnsupportedTable=false; inNoticeSection=false; bmoSummary=false;
+          leftOut(l.line, text, false);
           summary=true; continue;
         }
-        if (cols && /^Important information:?$/i.test(text)) {
+        if (!cols && /^Summary\s+of\s+your\s+accounts?\b/i.test(text)) {
           flushPending();
-          cols=null; activeCols=null; activeSection=null; previous=null; lastGroupY=null; summary=false; tableBoundaryBroken=true;
+          summary=false; bmoSummary=true; inUnsupportedTable=false; inNoticeSection=false;
+          leftOut(l.line, text, false);
+          continue;
+        }
+        if (/^Important\s+information:?$/i.test(text)) {
+          flushPending();
+          cols=null; activeCols=null; activeSection=null; lastClosedTxCols=null; lastBmoCols=null; afterClosingCols=null;
+          previous=null; lastGroupY=null; summary=false; bmoSummary=false; tableBoundaryBroken=true;
+          inUnsupportedTable=false; inNoticeSection=true;
+          leftOut(l.line, text, false);
+          continue;
         }
 
         const secHdr = classifySectionHeader(text);
         if (secHdr && !heading(l.words, activeSection?.kind)) {
           flushPending();
-          summary = false;
+          summary = false; bmoSummary = false; inUnsupportedTable = false; inNoticeSection = false; lastClosedTxCols = null;
+          if (!secHdr.isContinued) afterClosingCols = null;
           previous = null; lastGroupY = null;
           if (secHdr.kind === "neutral") {
             cols = null; activeCols = null;
+            leftOut(l.line, text, false);
             continue;
           }
           if (secHdr.kind === "ambiguous") {
             markUnknownSection(secHdr.title, ref, false);
             cols = null;
-            issue(l.line, text, "Outside a recognized transaction table.");
+            leftOut(l.line, text, false);
             continue;
           }
           usedSections = true;
@@ -928,28 +1128,64 @@ const Statement = (() => {
           continue;
         }
 
-        if (!cols && page.view && l.y>page.view[1]+(page.view[3]-page.view[1])*0.80 && !/\b(payment|transfer|fee|refund|debit|credit to)\b/i.test(text) && /^[A-Za-z][A-Za-z &.'-]{1,45} (?:Bank|Credit Union)(?:\s*(?:[-\u2013\u2014:]\s*)?(?:\(continued\)|\(cont'?d\.?\)|continued|cont'?d\.?))?$/i.test(text)) continue;
-        if (!cols && /^(?:Monthly\s+)?(?:account|bank|checking|chequing|savings)\s+statement(?:\s*(?:[-\u2013\u2014:]\s*)?(?:\(continued\)|\(cont'?d\.?\)|continued|cont'?d\.?))?$/i.test(text)) continue;
-        if (!cols && /^Bank\s+Statement\s+Example$/i.test(text)) continue;
-        if (!cols && !/\d[.,]\d{2}\b/.test(text) && /^(?:(?:\d{1,2}\s+[a-z]{3,9}\.?|[a-z]{3,9}\.?\s+\d{1,2})(?:\s*,?\s+\d{4})?\s*(?:to|through|thru|[-\u2013\u2014])\s*(?:\d{1,2}\s+[a-z]{3,9}\.?|[a-z]{3,9}\.?\s+\d{1,2})\s*,?\s+\d{4}|(?:\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{4})\s*(?:to|through|thru|[-\u2013\u2014])\s*(?:\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{4}))$/i.test(text)) continue;
-        if (!cols && /^SAMPLE(?:\s+CHECKING\s+ACCOUNT\s+STATEMENT)?$/i.test(text)) continue;
-        if (!cols && !/\d[.,]\d{2}\b/.test(text) && /^(?:(?:statement|billing|reporting|account)\s+period\b|period(?:\s+end(?:ing|ed)\b|\s*:)|for\s+the\s+period\b|from\s+(?:[a-z]{3,9}\b|\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{4})|statement\s+date\b|customer\s+since\s*:|number\s+of\s+days\s+in\s+(?:this\s+)?statement\s+period\b)/i.test(text)) continue;
-        if (!cols && /^(?:interest\s+you'?ve\s+earned|annual\s+percentage\s+yield\s+earned\b|average\s+(?:daily|collected)\s+balance\b|interest\s+(?:earned|paid)\s+this\s+period\b|interest\s+(?:and\s+bonuses\s+)?(?:paid|earned)\s+this\s+year\b|year[- ]to[- ]date\s+interest\b)/i.test(text)) continue;
+        if (bmoSummary && !cols && !heading(l.words, activeSection?.kind) && !multiLineHeading(page.lines, li, activeSection?.kind)) {
+          const hasSidebarProse = l.words.some(w => w.x >= 408 && money(w.text) === null) && l.words.some(w => w.x < 408);
+          const leftWords = hasSidebarProse ? l.words.filter(w => w.x < 408) : l.words;
+          const lt = leftWords.map(w => w.text).join(" ").replace(/\s+/g, " ").trim();
+          const bm = BMO_SUM_ROW_RE.exec(lt);
+          if (bm) {
+            const mOpen = money(bm[2]), mDed = money(bm[3]), mAdd = money(bm[4]), mClose = money(bm[5]);
+            const lbl = bm[1].trim();
+            if (mOpen !== null && mDed !== null && mAdd !== null && mClose !== null && mDed >= 0n && mAdd >= 0n) {
+              if (mOpen - mDed + mAdd !== mClose) {
+                const ck = "closing";
+                issue(l.line, text, "Account summary conflicts with the printed " + ck + " balance.");
+              }
+              if (/^Total$/i.test(lbl)) {
+                bmoSummaryTotalRow = {open: mOpen, ded: mDed, add: mAdd, close: mClose, ...ref, text};
+              } else {
+                const akm = /#\s*([\d -]{3,})/.exec(lbl);
+                const acctKey = akm ? akm[1].replace(/\D/g, "") : null;
+                bmoSummaryAccounts.push({acctKey, label: lbl, open: mOpen, ded: mDed, add: mAdd, close: mClose, matched: false, ...ref, text});
+              }
+              leftOut(l.line, text, false);
+              continue;
+            }
+          }
+          leftOut(l.line, text, lineHasMoney(text));
+          continue;
+        }
+
+        if (!cols && page.view && l.y>page.view[1]+(page.view[3]-page.view[1])*0.80 && !/\b(payment|transfer|fee|refund|debit|credit to)\b/i.test(text) && /^[A-Za-z][A-Za-z &.'-]{1,45} (?:Bank|Credit Union)(?:\s*(?:[-\u2013\u2014:]\s*)?(?:\(continued\)|\(cont'?d\.?\)|continued|cont'?d\.?))?$/i.test(text)) { leftOut(l.line,text,false); continue; }
+        if (!cols && /^(?:Monthly\s+)?(?:account|bank|checking|chequing|savings)\s+statement(?:\s*(?:[-\u2013\u2014:]\s*)?(?:\(continued\)|\(cont'?d\.?\)|continued|cont'?d\.?))?$/i.test(text)) { leftOut(l.line,text,false); continue; }
+        if (!cols && /^Bank\s+Statement\s+Example$/i.test(text)) { leftOut(l.line,text,false); continue; }
+        if (!cols && !lineHasMoney(text) && /^(?:(?:\d{1,2}\s+[a-z]{3,9}\.?|[a-z]{3,9}\.?\s+\d{1,2})(?:\s*,?\s+\d{4})?\s*(?:to|through|thru|[-\u2013\u2014])\s*(?:\d{1,2}\s+[a-z]{3,9}\.?|[a-z]{3,9}\.?\s+\d{1,2})\s*,?\s+\d{4}|(?:\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{4})\s*(?:to|through|thru|[-\u2013\u2014])\s*(?:\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{4}))$/i.test(text)) { leftOut(l.line,text,false); continue; }
+        if (!cols && /^SAMPLE(?:\s+CHECKING\s+ACCOUNT\s+STATEMENT)?$/i.test(text)) { leftOut(l.line,text,false); continue; }
+        if (!cols && !lineHasMoney(text) && /^(?:(?:statement|billing|reporting|account)\s+period\b|period(?:\s+end(?:ing|ed)\b|\s*:)|for\s+the\s+period\b|from\s+(?:[a-z]{3,9}\b|\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{4})|statement\s+date\b|customer\s+since\s*:|number\s+of\s+days\s+in\s+(?:this\s+)?statement\s+period\b)/i.test(text)) { leftOut(l.line,text,false); continue; }
+        if (!cols && /^(?:interest\s+you'?ve\s+earned|annual\s+percentage\s+yield\s+earned\b|average\s+(?:daily|collected)\s+balance\b|interest\s+(?:earned|paid)\s+this\s+period\b|interest\s+(?:and\s+bonuses\s+)?(?:paid|earned)\s+this\s+year\b|year[- ]to[- ]date\s+interest\b)/i.test(text)) { leftOut(l.line,text,lineHasMoney(text)); continue; }
 
         if (summary && !cols) {
-          if (/^Account type (?:Business|Personal) chequing(?: Currency CAD)?$/i.test(text) || /^Currency CAD$/i.test(text)) continue;
+          if (/^Account type (?:Business|Personal) chequing(?: Currency CAD)?$/i.test(text) || /^Currency CAD$/i.test(text)) { leftOut(l.line,text,false); continue; }
           const pair=/^Opening balance (.+?) Closing balance (.+)$/i.exec(text);
           const single=/^(Opening|Closing) balance\s*:?\s+(.+)$/i.exec(text);
           const balances=pair ? [["opening",pair[1]],["closing",pair[2]]] :
             single ? [[single[1].toLowerCase(),single[2]]] : [];
           if (balances.length) {
+            let allParsed = true;
             for (const [key,raw] of balances) {
               const value=money(raw);
-              if (value===null || summaryBalances[key]) issue(l.line,text,"Invalid or repeated summary balance.");
-              else summaryBalances[key]={...ref,value};
+              if (value===null) { allParsed = false; break; }
+              const existing = result[key] || summaryBalances[key];
+              if (existing) {
+                if (existing.value !== value) issue(l.line,text,"Account summary conflicts with the printed "+key+" balance.");
+              } else {
+                summaryBalances[key]={...ref,value};
+              }
             }
-            if (summaryBalances.opening && summaryBalances.closing) summary=false;
-            continue;
+            if (allParsed) {
+              if (summaryBalances.opening && summaryBalances.closing) summary=false;
+              continue;
+            }
           }
           const ctrl = parseSummaryControlLine(text);
           if (ctrl) {
@@ -964,20 +1200,59 @@ const Statement = (() => {
         }
 
         const balance=parseBalanceLine(text);
-        if (balance) {
+        if (balance && !inNoticeSection) {
           flushPending();
           let {key,val}=balance;
           if (key === "dated_auto") {
-            key = (!summaryBalances.opening && !result.opening) ? "opening" : "closing";
+            const matchesExistingOpen = !curAcct.rows.length && val !== null &&
+              ((curAcct.opening && curAcct.opening.value === val) || (result.opening && result.opening.value === val) || (summaryBalances.opening && summaryBalances.opening.value === val)) &&
+              !(summaryBalances.closing && summaryBalances.closing.value === val);
+            key = (matchesExistingOpen || (!summaryBalances.opening && !result.opening && !curAcct.opening)) ? "opening" : "closing";
           }
-          if (key==="closing" && !cols && !result.rows.length) {
-            if (val===null || summaryBalances.closing) issue(l.line,text,"Ambiguous, repeated or misplaced statement balance.");
-            else summaryBalances.closing={...ref,value:val};
-          } else if (key==="opening" && cols && !result.rows.length && result.opening && val===result.opening.value) {
-            // Identical in-table opening balance row matches pre-table opening balance.
+          if (val === null) {
+            const malformedCurrencyNumber = /(?:[$£€]\s*)?\d+[.,]\d{3}[.,]\d{2}\b/.test(text);
+            if (!cols && !malformedCurrencyNumber) {
+              leftOut(l.line, text, lineHasMoney(text));
+            } else {
+              issue(l.line, text, "Ambiguous, repeated or misplaced statement balance.");
+            }
           } else {
-            if (val===null || result[key] || key==="opening" && result.rows.length) issue(l.line,text,"Ambiguous, repeated or misplaced statement balance.");
-            else result[key]={...ref,value:val};
+            inUnsupportedTable = false;
+            if (key === "opening" && curAcct.closed && cols) {
+              curAcct = makeAcctSeg(null);
+              lastRawTableBalance = null;
+              lastDate = null;
+            }
+            const isSingleAcct = accountSegments.length === 1;
+            const existing = curAcct[key] || (isSingleAcct ? (result[key] || summaryBalances[key]) : null);
+            if (existing) {
+              if (existing.value !== val) {
+                issue(l.line, text, "Account summary conflicts with the printed " + key + " balance.");
+              } else if (cols && key === "opening" && !curAcct.rows.length) {
+                lastRawTableBalance = val;
+              }
+              if (key === "closing" && (cols || curAcct.rows.length)) {
+                if (!curAcct.closing) curAcct.closing = {...ref, value: val};
+                if (isSingleAcct && !result.closing) result.closing = {...ref, value: val};
+                if (!needsChronoSort) {
+                  curAcct.closed = true;
+                  if (cols) { afterClosingCols = cols; lastBmoCols = cols; cols = null; activeCols = null; }
+                }
+              }
+            } else if (key === "closing" && !cols && !curAcct.rows.length && isSingleAcct) {
+              summaryBalances.closing = {...ref, value: val};
+            } else if (key === "opening" && curAcct.rows.length) {
+              if (cols) issue(l.line, text, "Ambiguous, repeated or misplaced statement balance.");
+              else if (isSingleAcct) summaryBalances.opening = {...ref, value: val};
+            } else {
+              curAcct[key] = {...ref, value: val};
+              if (isSingleAcct) result[key] = {...ref, value: val};
+              if (cols && key === "opening" && !curAcct.rows.length) lastRawTableBalance = val;
+              if (key === "closing" && (cols || curAcct.rows.length) && !needsChronoSort) {
+                curAcct.closed = true;
+                if (cols) { afterClosingCols = cols; lastBmoCols = cols; cols = null; activeCols = null; }
+              }
+            }
           }
           previous=null; continue;
         }
@@ -985,7 +1260,17 @@ const Statement = (() => {
         // Section total footer line (e.g. "Total deposits and interest $1,291.34", "Total withdrawals $1,181.88")
         if ((cols || activeSection || activeUmbrella) && /^Total\s+/i.test(text)) {
           flushPending();
+          if (/^Total\s+(?:overdraft|returned\s+item|nsf|insufficient\s+funds)\b/i.test(text)) {
+            cols = null; activeCols = null; previous = null; lastGroupY = null;
+            leftOut(l.line, text, lineHasMoney(text));
+            continue;
+          }
           const tf = parseTotalFooter(text);
+          if ((!tf || tf.unparsed) && !activeSection && !activeUmbrella && !usedSections) {
+            cols = null; activeCols = null; previous = null; lastGroupY = null;
+            leftOut(l.line, text, lineHasMoney(text));
+            continue;
+          }
           if (!tf || tf.unparsed) {
             issue(l.line, text, "Unrecognized section total.");
             summaryControls.push({cat:"unparsed_total", label:text, count:null, mag:-1n, unparsed:true, ...ref, text});
@@ -1002,6 +1287,7 @@ const Statement = (() => {
             }
           }
           // CRITICAL: Always close activeSection at a Total footer so polarity never leaks into an unrecognized subsequent section!
+          if (activeCols && activeCols.kind === "tx") lastClosedTxCols = activeCols;
           cols = null; activeCols = null; activeSection = null; previous = null; lastGroupY = null; tableBoundaryBroken = true;
           continue;
         }
@@ -1018,9 +1304,14 @@ const Statement = (() => {
         }
         if (hdr) {
           flushPending();
+          inUnsupportedTable = false;
+          inNoticeSection = false;
+          summary = false;
+          bmoSummary = false;
+          afterClosingCols = null;
           headers.push(hdrLineObj);
           const colsKey = (hdr.kind || "tx") + ":" + hdr.map(c => c.name).join(",");
-          const isPageContinuation = !cols && !colsHadRow && !tableBoundaryBroken && colsKey === lastTableColsKey;
+          const isPageContinuation = !cols && !colsHadRow && !tableBoundaryBroken && colsKey === lastTableColsKey && !curAcct.closed;
           if (!isPageContinuation) {
             currentTableId++;
             ensureTable(currentTableId);
@@ -1030,6 +1321,7 @@ const Statement = (() => {
           tableBoundaryBroken = false;
           cols = hdr;
           activeCols = hdr;
+          lastClosedTxCols = hdr.kind === "tx" ? hdr : null;
           colsHadRow = false;
           observedDescX = null;
           if (hdr.kind === "cheque") { usedSections = true; needsChronoSort = true; }
@@ -1045,7 +1337,37 @@ const Statement = (() => {
           continue;
         }
 
-        if (footer(l,page)) {flushPending(); previous=null; lastGroupY=null; continue;}
+        if (footer(l,page)) {flushPending(); leftOut(l.line,text,lineHasMoney(text)); previous=null; lastGroupY=null; continue;}
+
+        // Account # sub-banner inside an open table or starting a 2nd account on the same page after Closing totals
+        if ((cols?.kind === "tx" || lastBmoCols?.kind === "tx") && !lineHasMoney(text) && /\bAccount\s*#\s*[\d -]{4,}/i.test(text)) {
+          flushPending();
+          const isContAcct = /\(continued\)|\(cont'?d\.?\)|\bcontinued$/i.test(text);
+          const mAk = /\bAccount\s*#\s*([\d -]{4,})/i.exec(text);
+          const bannerKey = mAk ? mAk[1].replace(/\D/g, "") : null;
+          if (!cols && lastBmoCols && !isContAcct) {
+            cols = lastBmoCols;
+            activeCols = lastBmoCols;
+            afterClosingCols = null;
+            currentTableId++;
+            ensureTable(currentTableId);
+            colsHadRow = false;
+            observedDescX = null;
+          }
+          if (!isContAcct && bannerKey) {
+            if (curAcct.closed || (curAcct.acctKey && curAcct.acctKey !== bannerKey)) {
+              curAcct = makeAcctSeg(bannerKey);
+              lastRawTableBalance = null;
+              lastDate = null;
+            } else if (!curAcct.acctKey) {
+              curAcct.acctKey = bannerKey;
+            }
+            bindBmoSummary(curAcct);
+          }
+          leftOut(l.line, text, false);
+          previous = null; lastGroupY = null;
+          continue;
+        }
 
         // Headerless daily balance section (e.g. TD Bank "***Balance by Date***" followed directly by "10/15 300.00 11/6 258.30")
         if (activeSection?.kind === "daily" && !cols) {
@@ -1076,18 +1398,70 @@ const Statement = (() => {
             : columns(l.words, activeCols, page.ocr);
           let hasValidDate = false;
           if (probe.date) {
-            try { parseDate(probe.date, order, yearCtx); hasValidDate = true; } catch {}
+            try { parseDate(probe.date, order, yearCtxSilent); hasValidDate = true; } catch {}
           }
           if (hasValidDate) { cols = activeCols; colsHadRow = Boolean(activeSection.rows.length); headers.push(l); }
         }
 
-        if (!cols || (result.closing && !needsChronoSort)) {
-          flushPending();
-          // Any unrecognized non-money line between/before sections revokes stale section polarity
-          if (!cols && !/\d[.,]\d{2}\b/.test(text) && (activeSection || result.opening || summaryBalances.opening || result.rows.length)) {
-            markUnknownSection(text, ref, false);
+        // Re-attach headless orphan section rows after a Total footer under unknown section polarity (unless in footer band)
+        if (!cols && !activeSection && usedSections && !summary && !inNoticeSection && !curAcct.closed && lastClosedTxCols && (!page.view || l.y > page.view[1] + (page.view[3] - page.view[1]) * 0.14)) {
+          const probe = columns(l.words, lastClosedTxCols, page.ocr);
+          let hasValidDate = false;
+          if (probe.date) {
+            try { parseDate(probe.date, order, yearCtxSilent); hasValidDate = true; } catch {}
           }
-          issue(l.line,text,"Outside a recognized transaction table.");previous=null;lastGroupY=null;continue;
+          const probeMoney = moneyFields.some(f => probe[f] && money(probe[f]) !== null);
+          if (hasValidDate && (probe.description || "").trim() && (probeMoney || hasUpcomingMoneyLine(li, l.y, lastClosedTxCols))) {
+            markUnknownSection("", ref, true);
+            cols = lastClosedTxCols;
+            colsHadRow = false;
+            headers.push(l);
+          }
+        }
+
+        if (!cols || (curAcct.closed && !needsChronoSort && !cols)) {
+          flushPending();
+          const hm = lineHasMoney(text);
+          if (!cols && isUnsupportedTableHeaderLine(text)) inUnsupportedTable = true;
+          if (inUnsupportedTable) {
+            issue(l.line, text, "Outside a recognized transaction table.");
+            previous = null; lastGroupY = null; continue;
+          }
+          if (!cols && afterClosingCols && !needsChronoSort && afterClosingCols.kind === "tx") {
+            const cPost = columns(l.words, afterClosingCols, page.ocr);
+            let okPostDate = false;
+            if (cPost.date) {
+              try { parseDate(cPost.date, order, yearCtxSilent); okPostDate = true; } catch {}
+            }
+            const postDesc = (cPost.description || "").trim();
+            const isNewOpenRow = /^(?:opening|beginning) balance$|^balance (?:brought )?forward$/i.test(postDesc) && !cPost.debit && !cPost.credit && (cPost.balance || cPost.amount);
+            if (isNewOpenRow) {
+              cols = afterClosingCols;
+              activeCols = afterClosingCols;
+              afterClosingCols = null;
+              currentTableId++;
+              ensureTable(currentTableId);
+              colsHadRow = false;
+              observedDescX = null;
+            } else {
+              if (okPostDate && hm) {
+                issue(l.line, text, "Outside a recognized transaction table.");
+                afterClosingCols = null;
+                previous = null; lastGroupY = null; continue;
+              }
+              afterClosingCols = null;
+            }
+          }
+          if (!cols) {
+            if (!hm) {
+              if (!lastClosedTxCols || !hasLaterTableRowOnPage(li, lastClosedTxCols)) lastClosedTxCols = null;
+              if (!isMetadataOrNoticeLine(text, l, page, inNoticeSection) && (activeSection || result.opening || summaryBalances.opening || bmoSummaryAccounts.length || result.rows.length)) {
+                markUnknownSection(text, ref, false);
+              }
+            }
+            leftOut(l.line, text, hm);
+            previous = null; lastGroupY = null; continue;
+          }
         }
 
         // Daily balance table with column header (1-up, 2-up, 3-up)
@@ -1149,7 +1523,7 @@ const Statement = (() => {
                   balance: "",
                 };
               }
-              result.rows.push(row);
+              pushTxRow(row);
               colsHadRow = true;
               if (activeSection && !activeSection.unknown) activeSection.rows.push(row);
             } catch (err) {
@@ -1163,39 +1537,117 @@ const Statement = (() => {
         const c = columns(l.words, cols, page.ocr);
         const descClean = (c.description || "").trim();
 
-        // In-table Opening / Beginning / Closing / Ending Balance rows (with or without a Date cell)
+        // In-table Opening / Beginning / Closing / Ending Balance rows & BMO Closing totals (with or without a Date cell)
         if (/^(?:opening|beginning) balance$|^balance (?:brought )?forward$/i.test(descClean) && !c.debit && !c.credit && (!c.amount || !c.balance) && (c.balance || c.amount)) {
           flushPending();
-          if (!result.rows.length) {
-            const bval = money(c.balance || c.amount);
-            if (bval === null) issue(l.line, text, "Ambiguous, repeated or misplaced statement balance.");
-            else {
-              lastRawTableBalance = bval;
-              if (!result.opening) result.opening = {...ref, value: bval};
-              else if (result.opening.value !== bval) issue(l.line, text, "Account summary conflicts with the printed opening balance.");
-            }
-          } else {
+          const bval = money(c.balance || c.amount);
+          if (bval === null) {
             issue(l.line, text, "Ambiguous, repeated or misplaced statement balance.");
+          } else {
+            if (curAcct.closed) {
+              curAcct = makeAcctSeg(null);
+              lastRawTableBalance = null;
+              lastDate = null;
+            }
+            bindBmoSummary(curAcct);
+            if (!curAcct.summary && bmoSummaryAccounts.length) {
+              const rem = bmoSummaryAccounts.find(s => !s.matched && (!s.acctKey || !curAcct.acctKey || s.acctKey === curAcct.acctKey));
+              if (rem) { rem.matched = true; curAcct.summary = rem; }
+            }
+            const isSingleAcct = accountSegments.length === 1;
+            const existingOpen = curAcct.opening ||
+              (curAcct.summary ? {...curAcct.summary, value: curAcct.summary.open} : (isSingleAcct ? (result.opening || summaryBalances.opening) : null));
+            if (!curAcct.rows.length) {
+              lastRawTableBalance = bval;
+              if (existingOpen && existingOpen.value !== bval) {
+                issue(l.line, text, "Account summary conflicts with the printed opening balance.");
+              }
+              if (!curAcct.opening) curAcct.opening = {...ref, value: bval};
+              if (isSingleAcct && !result.opening) result.opening = {...ref, value: bval};
+            } else if (existingOpen && existingOpen.value === bval) {
+              // Agreeing repeated opening balance row
+            } else if (existingOpen) {
+              issue(l.line, text, "Account summary conflicts with the printed opening balance.");
+            } else {
+              issue(l.line, text, "Ambiguous, repeated or misplaced statement balance.");
+            }
           }
           previous = null; continue;
+        }
+        if (/^closing\s+totals?$/i.test(descClean) && !c.balance && !c.amount && (c.debit || c.credit)) {
+          flushPending();
+          const dVal = c.debit ? money(c.debit) : 0n;
+          const aVal = c.credit ? money(c.credit) : 0n;
+          if (dVal === null || aVal === null || curAcct.closingTotals) {
+            issue(l.line, text, "Ambiguous, repeated or misplaced statement balance.");
+          } else {
+            const dedMag = dVal < 0n ? -dVal : dVal;
+            const addMag = aVal < 0n ? -aVal : aVal;
+            curAcct.closingTotals = {ded: dedMag, add: addMag, ...ref, text};
+            bindBmoSummary(curAcct);
+            if (!curAcct.summary && bmoSummaryAccounts.length) {
+              const rem = bmoSummaryAccounts.find(s => !s.matched && (!s.acctKey || !curAcct.acctKey || s.acctKey === curAcct.acctKey));
+              if (rem) { rem.matched = true; curAcct.summary = rem; }
+            }
+            if (curAcct.summary) {
+              if (!curAcct.opening) curAcct.opening = {...curAcct.summary, value: curAcct.summary.open};
+              curAcct.closing = {...curAcct.summary, value: curAcct.summary.close};
+            } else if (curAcct.opening) {
+              curAcct.closing = {...ref, value: curAcct.opening.value - dedMag + addMag};
+            }
+            if (accountSegments.length === 1) {
+              if (!result.opening && curAcct.opening) result.opening = curAcct.opening;
+              if (!result.closing && curAcct.closing) result.closing = curAcct.closing;
+            }
+            curAcct.closed = true;
+            lastBmoCols = cols;
+            afterClosingCols = cols;
+            cols = null;
+            activeCols = null;
+          }
+          previous = null; lastGroupY = null; continue;
         }
         if (/^(?:closing|ending) balance$/i.test(descClean) && !c.debit && !c.credit && (!c.amount || !c.balance) && (c.balance || c.amount)) {
           flushPending();
           const bval = money(c.balance || c.amount);
-          if (bval === null || result.closing) issue(l.line, text, "Ambiguous, repeated or misplaced statement balance.");
-          else result.closing = {...ref, value: bval};
-          previous = null; continue;
+          if (bval === null) {
+            issue(l.line, text, "Ambiguous, repeated or misplaced statement balance.");
+          } else {
+            bindBmoSummary(curAcct);
+            if (!curAcct.summary && bmoSummaryAccounts.length) {
+              const rem = bmoSummaryAccounts.find(s => !s.matched && (!s.acctKey || !curAcct.acctKey || s.acctKey === curAcct.acctKey));
+              if (rem) { rem.matched = true; curAcct.summary = rem; }
+            }
+            const isSingleAcct = accountSegments.length === 1;
+            const existingClose = curAcct.closing ||
+              (curAcct.summary ? {...curAcct.summary, value: curAcct.summary.close} : (isSingleAcct ? (result.closing || summaryBalances.closing) : null));
+            if (existingClose && existingClose.value !== bval) {
+              const ck = "closing";
+              issue(l.line, text, "Account summary conflicts with the printed " + ck + " balance.");
+            }
+            if (!curAcct.closing) curAcct.closing = {...ref, value: bval};
+            if (isSingleAcct && !result.closing) result.closing = {...ref, value: bval};
+            if (!needsChronoSort) {
+              curAcct.closed = true;
+              lastBmoCols = cols;
+              afterClosingCols = cols;
+              cols = null;
+              activeCols = null;
+            }
+          }
+          previous = null; lastGroupY = null; continue;
         }
 
         const hasMoney = moneyFields.some(k => c[k]);
+        const hmLine = lineHasMoney(text);
         const prevRawTableBalance = lastRawTableBalance;
-        if ("balance" in c && c.balance) {
+        if (hmLine && "balance" in c && c.balance) {
           const rb = money(c.balance);
           lastRawTableBalance = rb;
-        } else if (hasMoney && "balance" in c) {
+        } else if (hmLine && hasMoney && "balance" in c) {
           lastRawTableBalance = null;
         }
-        if ("amount" in c && c.amount) {
+        if (hmLine && "amount" in c && c.amount) {
           const mi = moneyInfo(c.amount);
           if (mi) {
             const tStat = ensureTable(currentTableId);
@@ -1203,11 +1655,65 @@ const Statement = (() => {
             if (mi.hasPlus) tStat.sawExplicitPlus = true;
           }
         }
-        if (c.date && c._descX !== undefined && observedDescX === null) observedDescX = c._descX;
+        if (c.date && hmLine && c._descX !== undefined && observedDescX === null) observedDescX = c._descX;
         const descColX = observedDescX ?? cols[cols.descIdx ?? 1].x;
 
-        // Style B1: Date + Description on line 1, Amount on line 2 (e.g. Wells Fargo wrapped rows or headless section in multi-section statement)
-        if (c.date && descClean && !hasMoney && !c._bothDashed && (activeSection || usedSections || !cols.standard)) {
+        // First allow pendingRow to consume continuation / amount lines
+        if (pendingRow) {
+          const indent = (c._descX ?? l.words[0].x) - descColX;
+          if (!c.date && !hasMoney && descClean && indent >= -4 && indent <= 36 && pendingRow.y - l.y <= 18 && !/\d[.,]\d{2}\s*(?:CR|DR)?$/i.test(text)) {
+            pendingRow.description += " " + descClean;
+            pendingRow.refs.push(ref);
+            pendingRow.words.push(...l.words);
+            pendingRow.y = l.y;
+            pendingRow.rawLines.push([l.line, text]);
+            continue;
+          }
+          if (!c.date && hasMoney && hmLine && pendingRow.y - l.y <= 18) {
+            const merged = {
+              ...c,
+              date: pendingRow.rawDate,
+              _inheritedDate: pendingRow.date,
+              description: pendingRow.description + (descClean ? " " + descClean : ""),
+            };
+            const allRefs = [...pendingRow.refs, ref];
+            const allWords = [...pendingRow.words, ...l.words];
+            const rawJoined = pendingRow.rawLines.map(x => x[1]).join(" ") + " " + text;
+            const pPrevBal = pendingRow.prevRawTableBalance ?? null;
+            pendingRow = null;
+            try {
+              if (curAcct.closed) { curAcct = makeAcctSeg(null); lastDate = null; }
+              const row = {
+                ...rowOf(merged, order, yearCtx, activeSection?.polarity ?? null, Boolean(activeSection?.unknown)),
+                tableId: currentTableId,
+                inSection: Boolean(activeSection),
+                prevRawTableBalance: pPrevBal,
+                rawText: rawJoined,
+                ...allRefs[0],
+                sources: allRefs,
+              };
+              if (row.badBalance) { issue(l.line, text, "Unrecognized running balance."); lastRawTableBalance = null; }
+              if (page.ocr) {
+                const uncertain = allWords.filter(w => !Number.isFinite(w.confidence) || w.confidence < 90);
+                row.ocrLow = columns(uncertain, cols, false);
+              }
+              if (!needsChronoSort && lastDate && row.date < lastDate) issue(l.line, text, "Transactions are not in chronological order.");
+              pushTxRow(row);
+              colsHadRow = true;
+              if (activeSection && !activeSection.unknown) activeSection.rows.push(row);
+              lastDate = row.date; previous = {row, y: l.y}; lastGroupY = l.y;
+            } catch (err) { issue(l.line, text, err.message); previous = null; }
+            continue;
+          }
+          flushPending();
+        }
+
+        // Style B1: Date + Description on line 1, Amount on line 2 (confirmed by lookahead so footers are never swallowed)
+        let okStyleB1Date = false;
+        if (c.date && descClean && !hasMoney && !hmLine && !c._bothDashed) {
+          try { parseDate(c.date, order, yearCtxSilent); okStyleB1Date = true; } catch {}
+        }
+        if (c.date && descClean && !hasMoney && !hmLine && !c._bothDashed && ((okStyleB1Date && cols.some(col => col.name === "amount")) || activeSection || usedSections || !cols.standard) && hasUpcomingMoneyLine(li, l.y, cols)) {
           flushPending();
           try {
             const dISO = parseDate(c.date, order, yearCtx);
@@ -1224,64 +1730,13 @@ const Statement = (() => {
             previous = null;
             continue;
           } catch (err) {
-            if (!/\d[.,]\d{2}\b/.test(text) && cols.some(col => col.name === "amount")) {
-              markUnknownSection(text, ref, true);
-            }
             issue(l.line, text, err.message);
             previous = null;
             continue;
           }
         }
 
-        if (pendingRow) {
-          const indent = (c._descX ?? l.words[0].x) - descColX;
-          if (!c.date && !hasMoney && descClean && indent >= -4 && indent <= 36 && pendingRow.y - l.y <= 18 && !/\d[.,]\d{2}\s*(?:CR|DR)?$/i.test(text)) {
-            pendingRow.description += " " + descClean;
-            pendingRow.refs.push(ref);
-            pendingRow.words.push(...l.words);
-            pendingRow.y = l.y;
-            pendingRow.rawLines.push([l.line, text]);
-            continue;
-          }
-          if (!c.date && hasMoney && pendingRow.y - l.y <= 18) {
-            const merged = {
-              ...c,
-              date: pendingRow.rawDate,
-              _inheritedDate: pendingRow.date,
-              description: pendingRow.description + (descClean ? " " + descClean : ""),
-            };
-            const allRefs = [...pendingRow.refs, ref];
-            const allWords = [...pendingRow.words, ...l.words];
-            const rawJoined = pendingRow.rawLines.map(x => x[1]).join(" ") + " " + text;
-            const pPrevBal = pendingRow.prevRawTableBalance ?? null;
-            pendingRow = null;
-            try {
-              const row = {
-                ...rowOf(merged, order, yearCtx, activeSection?.polarity ?? null, Boolean(activeSection?.unknown)),
-                tableId: currentTableId,
-                inSection: Boolean(activeSection),
-                prevRawTableBalance: pPrevBal,
-                rawText: rawJoined,
-                ...allRefs[0],
-                sources: allRefs,
-              };
-              if (row.badBalance) { issue(l.line, text, "Unrecognized running balance."); lastRawTableBalance = null; }
-              if (page.ocr) {
-                const uncertain = allWords.filter(w => !Number.isFinite(w.confidence) || w.confidence < 90);
-                row.ocrLow = columns(uncertain, cols, false);
-              }
-              if (!needsChronoSort && lastDate && row.date < lastDate) issue(l.line, text, "Transactions are not in chronological order.");
-              result.rows.push(row);
-              colsHadRow = true;
-              if (activeSection && !activeSection.unknown) activeSection.rows.push(row);
-              lastDate = row.date; previous = {row, y: l.y}; lastGroupY = l.y;
-            } catch (err) { issue(l.line, text, err.message); previous = null; }
-            continue;
-          }
-          flushPending();
-        }
-
-        // Style A or B2: No date and no money -> either continues `previous` row OR is an unattached heading/note
+        // Style A or B2: No date and no money in money columns -> continues `previous` / `pendingDesc`, or is an outside/heading line
         if (!c.date && descClean && !hasMoney) {
           const lineDescX = c._descX ?? l.words[0].x;
           const indent = lineDescX - descColX;
@@ -1299,7 +1754,7 @@ const Statement = (() => {
             if (page.ocr && l.words.some(w => w.confidence < 90)) previous.row.ocrLow.description = descClean;
             previous.y = l.y; continue;
           }
-          if ((cols.descIdx === 0) && indent >= -4 && indent <= 40 && !/\d[.,]\d{2}\s*(?:CR|DR)?$/i.test(text)) {
+          if ((cols.descIdx === 0) && indent >= -4 && indent <= 40 && !/\d[.,]\d{2}\s*(?:CR|DR)?$/i.test(text) && hasUpcomingMoneyLine(li, l.y, cols)) {
             flushPending();
             pendingDesc = {
               description: descClean,
@@ -1311,10 +1766,50 @@ const Statement = (() => {
             previous = null;
             continue;
           }
-          if (cols.some(col => col.name === "amount") && !/\d[.,]\d{2}\b/.test(text)) {
+          const moreRowsBelow = hasLaterTableRowOnPage(li, cols);
+          if (!hmLine && moreRowsBelow && !isMetadataOrNoticeLine(text, l, page, inNoticeSection) && cols.some(col => col.name === "amount")) {
             markUnknownSection(text, ref, true);
+          } else if (!moreRowsBelow) {
+            cols = null;
           }
-          issue(l.line, text, "Unattached description or note."); previous = null; continue;
+          leftOut(l.line, text, hmLine); previous = null; continue;
+        }
+
+        // Any remaining non-money line while cols is open (e.g. full-width bottom notice, phone number, or yearless footer date)
+        if (!hmLine && !c._bothDashed) {
+          let validRowDate = false;
+          if (c.date) {
+            try { parseDate(c.date, order, yearCtxSilent); validRowDate = true; } catch {}
+          }
+          const hasCorruptedMoneyCell = validRowDate && Boolean(descClean) &&
+            moneyFields.some(f => c[f] && /\d/.test(c[f])) &&
+            !/\b(?:page\s+\d+|\d+\s+of\s+\d+|1?[- (]*\d{3}[- )]+\d{3}[- ]+\d{4})\b/i.test(text);
+          if (!hasCorruptedMoneyCell) {
+            const moreRowsBelow = hasLaterTableRowOnPage(li, cols);
+            if (moreRowsBelow && !isMetadataOrNoticeLine(text, l, page, inNoticeSection) && cols.some(col => col.name === "amount")) {
+              markUnknownSection(text, ref, true);
+            } else if (!moreRowsBelow) {
+              cols = null;
+            }
+            leftOut(l.line, text, false);
+            previous = null; continue;
+          }
+        }
+
+        // Below-table footer / fee-disclosure line containing a money amount after the final transaction row on the page
+        let validMoneyRowDate = false;
+        if (c.date) {
+          try { parseDate(c.date, order, yearCtxSilent); validMoneyRowDate = true; } catch {}
+        }
+        if (hmLine && colsHadRow && !validMoneyRowDate && !isDatePrefixToken(c.date) && !hasLaterTableRowOnPage(li, cols)) {
+          const rowDescXCheck = c._descX ?? l.words[0].x;
+          const isInheritedSameDateRow = !c.date && Boolean(descClean) && Boolean(lastDate) && lastGroupY !== null &&
+            (Math.abs(rowDescXCheck - descColX) <= 10 || Math.abs(l.words[0].x - cols[cols.descIdx ?? 1].x) <= 8) && (lastGroupY - l.y <= 35);
+          if (!isInheritedSameDateRow) {
+            cols = null;
+            leftOut(l.line, text, true);
+            previous = null; lastGroupY = null; continue;
+          }
         }
 
         if (!c.date && descClean && hasMoney) {
@@ -1343,6 +1838,7 @@ const Statement = (() => {
         }
 
         try {
+          if (curAcct.closed) { curAcct = makeAcctSeg(null); lastDate = null; }
           const row={
             ...rowOf(c,order,yearCtx,activeSection?.polarity ?? null,Boolean(activeSection?.unknown)),
             tableId:currentTableId,
@@ -1362,7 +1858,7 @@ const Statement = (() => {
           else if (needsChronoSort && !period && manualYear && activeSection && !activeSection.unknown && activeSection.kind !== "cheque" && activeSection.rows.length && row.date < activeSection.rows.at(-1).date) {
             issue(l.line,text,"Transactions are not in chronological order.");
           }
-          result.rows.push(row);
+          pushTxRow(row);
           colsHadRow = true;
           if (activeSection && !activeSection.unknown) activeSection.rows.push(row);
           lastDate=row.date;previous={row,y:l.y};lastGroupY=l.y;
@@ -1379,33 +1875,153 @@ const Statement = (() => {
       checkImagePositions(page,headers,result.rows.slice(start),issue,result);
     }
 
-    for (const [key,rec] of Object.entries(summaryBalances)) {
-      if (!result[key]) result[key]=rec;
-      else if (result[key].value!==rec.value) result.issues.push({...rec,text:"",reason:"Account summary conflicts with the printed "+key+" balance."});
+    if (bmoSummaryTotalRow && bmoSummaryAccounts.length) {
+      const sOpen = bmoSummaryAccounts.reduce((n, s) => n + s.open, 0n);
+      const sDed = bmoSummaryAccounts.reduce((n, s) => n + s.ded, 0n);
+      const sAdd = bmoSummaryAccounts.reduce((n, s) => n + s.add, 0n);
+      const sClose = bmoSummaryAccounts.reduce((n, s) => n + s.close, 0n);
+      if (sOpen !== bmoSummaryTotalRow.open) {
+        const ok = "opening";
+        result.issues.push({...bmoSummaryTotalRow, text: "", reason: "Account summary conflicts with the printed " + ok + " balance."});
+      }
+      if (sClose !== bmoSummaryTotalRow.close || sDed !== bmoSummaryTotalRow.ded || sAdd !== bmoSummaryTotalRow.add) {
+        const ck = "closing";
+        result.issues.push({...bmoSummaryTotalRow, text: "", reason: "Account summary conflicts with the printed " + ck + " balance."});
+      }
     }
 
+    for (const seg of accountSegments) {
+      if (seg.rows.length || seg.opening || seg.closing || seg.closingTotals) bindBmoSummary(seg);
+    }
+    const prelimSegs = accountSegments.filter(s => s.rows.length > 0 || s.opening || s.closing || s.closingTotals || s.summary);
+    if (bmoSummaryAccounts.some(s => !s.matched) && prelimSegs.some(s => !s.summary)) {
+      for (const seg of prelimSegs) {
+        if (!seg.summary) {
+          const rem = bmoSummaryAccounts.find(s => !s.matched && (!s.acctKey || !seg.acctKey || s.acctKey === seg.acctKey));
+          if (rem) { rem.matched = true; seg.summary = rem; }
+        }
+      }
+    }
+    for (const rem of bmoSummaryAccounts) {
+      if (!rem.matched && (rem.ded !== 0n || rem.add !== 0n || rem.open !== rem.close)) {
+        const miss = makeAcctSeg(rem.acctKey);
+        rem.matched = true;
+        miss.summary = rem;
+        miss.opening = {...rem, value: rem.open};
+        miss.closing = {...rem, value: rem.close};
+        miss.closed = true;
+      }
+    }
+
+    const activeSegs = accountSegments.filter(s => s.rows.length > 0 || s.opening || s.closing || s.closingTotals || s.summary);
     result.usedSections = usedSections;
-    if (needsChronoSort && result.rows.length > 1) {
-      result.rows.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
-    }
 
-    const sum=result.rows.reduce((n,row)=>n+row.amount,0n);
-    if (result.opening && result.closing) {
-      const expected=result.opening.value+sum;
-      result.total={expected,printed:result.closing.value,diff:expected-result.closing.value};
-    }
+    if (activeSegs.length <= 1) {
+      const seg0 = activeSegs[0] || curAcct;
+      if (seg0.summary) {
+        const ok = "opening", ck = "closing";
+        if (!seg0.opening && !result.opening && !summaryBalances.opening) summaryBalances.opening = {...seg0.summary, value: seg0.summary.open};
+        else {
+          const exO = result.opening || seg0.opening || summaryBalances.opening;
+          if (exO && exO.value !== seg0.summary.open) result.issues.push({...seg0.summary, text:"", reason:"Account summary conflicts with the printed "+ok+" balance."});
+        }
+        if (!seg0.closing && !result.closing && !summaryBalances.closing) summaryBalances.closing = {...seg0.summary, value: seg0.summary.close};
+        else {
+          const exC = result.closing || seg0.closing || summaryBalances.closing;
+          if (exC && exC.value !== seg0.summary.close) result.issues.push({...seg0.summary, text:"", reason:"Account summary conflicts with the printed "+ck+" balance."});
+        }
+      }
+      for (const [key,rec] of Object.entries(summaryBalances)) {
+        if (!result[key]) result[key]=rec;
+        else if (result[key].value!==rec.value) result.issues.push({...rec,text:"",reason:"Account summary conflicts with the printed "+key+" balance."});
+      }
+      if (!seg0.opening && result.opening) seg0.opening = result.opening;
+      if (!seg0.closing && result.closing) seg0.closing = result.closing;
 
-    let reference=result.opening?.value??null,span=0;
-    for (const row of result.rows) {
-      span++;
-      if (reference!==null) reference+=row.amount;
-      const expected=reference;
-      const diff=expected===null || row.balance===null?null:expected-row.balance;
-      result.steps.push({expected,printed:row.balance,diff,span});
-      if (row.balance!==null) {reference=row.balance;span=0;}
-    }
-    if (result.closing && reference!==null && result.rows.some(row=>row.balance!==null)) {
-      result.closingStep={expected:reference,printed:result.closing.value,diff:reference-result.closing.value};
+      if (needsChronoSort && result.rows.length > 1) {
+        result.rows.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+      }
+
+      const sum=result.rows.reduce((n,row)=>n+row.amount,0n);
+      if (result.opening && result.closing) {
+        const expected=result.opening.value+sum;
+        result.total={expected,printed:result.closing.value,diff:expected-result.closing.value};
+      }
+
+      let reference=result.opening?.value??null,span=0;
+      for (const row of result.rows) {
+        span++;
+        if (reference!==null) reference+=row.amount;
+        const expected=reference;
+        const diff=expected===null || row.balance===null?null:expected-row.balance;
+        result.steps.push({expected,printed:row.balance,diff,span});
+        if (row.balance!==null) {reference=row.balance;span=0;}
+      }
+      if (result.closing && reference!==null && result.rows.some(row=>row.balance!==null)) {
+        result.closingStep={expected:reference,printed:result.closing.value,diff:reference-result.closing.value};
+      }
+    } else {
+      for (const seg of activeSegs) {
+        if (seg.summary) {
+          const ok = "opening", ck = "closing";
+          if (!seg.opening) seg.opening = {...seg.summary, value: seg.summary.open};
+          else if (seg.opening.value !== seg.summary.open) result.issues.push({...seg.summary, text:"", reason:"Account summary conflicts with the printed "+ok+" balance."});
+          if (!seg.closing) seg.closing = {...seg.summary, value: seg.summary.close};
+          else if (seg.closing.value !== seg.summary.close) result.issues.push({...seg.summary, text:"", reason:"Account summary conflicts with the printed "+ck+" balance."});
+        }
+      }
+      if (needsChronoSort && result.rows.length > 1) {
+        result.rows.sort((a, b) => ((a.acctIdx ?? 0) - (b.acctIdx ?? 0)) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+      }
+      const allHaveOpen = activeSegs.every(s => Boolean(s.opening));
+      const allHaveClose = activeSegs.every(s => Boolean(s.closing));
+      if (allHaveOpen) {
+        const totOpen = activeSegs.reduce((n, s) => n + s.opening.value, 0n);
+        result.opening = {page: activeSegs[0].opening.page, line: activeSegs[0].opening.line, value: totOpen};
+      } else {
+        result.opening = activeSegs.find(s => s.opening)?.opening || null;
+      }
+      if (allHaveClose) {
+        const totClose = activeSegs.reduce((n, s) => n + s.closing.value, 0n);
+        const lastCl = activeSegs.at(-1).closing;
+        result.closing = {page: lastCl.page, line: lastCl.line, value: totClose};
+      } else {
+        result.closing = null;
+      }
+      if (allHaveOpen && allHaveClose) {
+        const totOpen = result.opening.value;
+        const totClose = result.closing.value;
+        const totSum = result.rows.reduce((n, r) => n + r.amount, 0n);
+        const rawDiff = (totOpen + totSum) - totClose;
+        let firstSegDiff = 0n;
+        for (const seg of activeSegs) {
+          const d = (seg.opening.value + seg.rows.reduce((n, r) => n + r.amount, 0n)) - seg.closing.value;
+          if (d !== 0n) { firstSegDiff = d; break; }
+        }
+        const effDiff = rawDiff !== 0n ? rawDiff : firstSegDiff;
+        result.total = {expected: totClose + effDiff, printed: totClose, diff: effDiff};
+      }
+
+      let aggClosingStep = null;
+      for (const seg of activeSegs) {
+        let refBal = seg.opening?.value ?? null, segSpan = 0;
+        const segRows = result.rows.filter(r => r.acctIdx === seg.idx);
+        for (const row of segRows) {
+          segSpan++;
+          if (refBal !== null) refBal += row.amount;
+          const expected = refBal;
+          const diff = expected === null || row.balance === null ? null : expected - row.balance;
+          result.steps.push({expected, printed: row.balance, diff, span: segSpan});
+          if (row.balance !== null) { refBal = row.balance; segSpan = 0; }
+        }
+        if (seg.closing && refBal !== null && segRows.some(r => r.balance !== null)) {
+          const csDiff = refBal - seg.closing.value;
+          if (!aggClosingStep || (aggClosingStep.diff === 0n && csDiff !== 0n)) {
+            aggClosingStep = {expected: refBal, printed: seg.closing.value, diff: csDiff};
+          }
+        }
+      }
+      if (aggClosingStep) result.closingStep = aggClosingStep;
     }
 
     // Universal sign-provenance enforcement:
@@ -1421,7 +2037,7 @@ const Statement = (() => {
         const allowRowTableConvention = !r.inSection && !r.underUnknownSection && !hasUnknownSection &&
           tStat.sawNegativeMark && !tStat.sawExplicitPlus;
         const s = result.steps[i];
-        const prevBal = i > 0 && result.rows[i - 1].balance !== null
+        const prevBal = i > 0 && result.rows[i - 1].acctIdx === r.acctIdx && result.rows[i - 1].balance !== null
           ? result.rows[i - 1].balance
           : (r.prevRawTableBalance ?? (i === 0 ? (result.opening?.value ?? null) : null));
         const balanceDecreasedOnPositive = r.amount > 0n && r.balance !== null && prevBal !== null && r.balance < prevBal;
@@ -1496,6 +2112,40 @@ const Statement = (() => {
             page: umb.printedTotal.page, line: umb.printedTotal.line, text: umb.printedTotal.text,
             reason: `Section total mismatch for ${umb.title}: calculated ${decimal(calcMag)}, printed ${decimal(umb.printedTotal.mag)}, difference ${decimal(diff)}.`
           });
+        }
+      }
+    }
+
+    for (const seg of activeSegs) {
+      if (seg.closingTotals || seg.summary) {
+        const segRows = result.rows.filter(r => r.acctIdx === seg.idx && !r.signUnknown);
+        const segDed = absBig(segRows.filter(r => r.amount < 0n).reduce((n, r) => n + r.amount, 0n));
+        const segAdd = absBig(segRows.filter(r => r.amount > 0n).reduce((n, r) => n + r.amount, 0n));
+        const checkPair = (src, pDed, pAdd) => {
+          const dDiff = segDed - pDed;
+          const lblD = "deducted";
+          checks.push({kind:"summary_total", label:lblD, expected:segDed, printed:pDed, diff:dDiff});
+          if (dDiff !== 0n) {
+            checkFailed = true;
+            result.issues.push({
+              page: src.page, line: src.line, text: src.text,
+              reason: `Summary total mismatch for ${lblD}: calculated ${decimal(segDed)}, printed ${decimal(pDed)}, difference ${decimal(dDiff)}.`
+            });
+          }
+          const aDiff = segAdd - pAdd;
+          const lblA = "added";
+          checks.push({kind:"summary_total", label:lblA, expected:segAdd, printed:pAdd, diff:aDiff});
+          if (aDiff !== 0n) {
+            checkFailed = true;
+            result.issues.push({
+              page: src.page, line: src.line, text: src.text,
+              reason: `Summary total mismatch for ${lblA}: calculated ${decimal(segAdd)}, printed ${decimal(pAdd)}, difference ${decimal(aDiff)}.`
+            });
+          }
+        };
+        if (seg.closingTotals) checkPair(seg.closingTotals, seg.closingTotals.ded, seg.closingTotals.add);
+        if (seg.summary && (!seg.closingTotals || seg.summary.ded !== seg.closingTotals.ded || seg.summary.add !== seg.closingTotals.add)) {
+          checkPair(seg.summary, seg.summary.ded, seg.summary.add);
         }
       }
     }
@@ -1829,13 +2479,13 @@ SOFTWARE.
 function statementImages(list, OPS) {
   const boxes = [], stack = [];
   const identity = new DOMMatrix();
-  let matrix = identity, unknown = false;
+  let matrix = identity, unknown = false, seenText = false;
   function mark(transform) {
     if (!transform) { unknown = true; return; }
     const corners = [[0,0],[1,0],[1,1],[0,1]].map(([x,y]) => transform.transformPoint({x,y}));
     const xs = corners.map(p => p.x), ys = corners.map(p => p.y);
     const box = [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
-    if (box.every(Number.isFinite)) boxes.push(box);
+    if (box.every(Number.isFinite)) { box.underlay = !seenText; boxes.push(box); }
     else unknown = true;
   }
   function compose(base, values) {
@@ -1844,6 +2494,9 @@ function statementImages(list, OPS) {
   for (let i = 0; i < list.fnArray.length; i++) {
     const args = list.argsArray[i], op = list.fnArray[i];
     switch (op) {
+      case OPS.showText: case OPS.showSpacedText:
+      case OPS.nextLineShowText: case OPS.nextLineSetSpacingShowText:
+        seenText = true; break;
       case OPS.save: stack.push(matrix); break;
       case OPS.restore: case OPS.paintFormXObjectEnd: case OPS.endGroup: case OPS.endAnnotation:
         matrix = stack.pop() ?? null; break;
@@ -1852,8 +2505,11 @@ function statementImages(list, OPS) {
         stack.push(matrix);
         if (args[0]) matrix = compose(matrix,args[0]);
         break;
-      case OPS.beginGroup: case OPS.beginAnnotation:
-        // These use separate canvas coordinate systems. Hold any image painted inside.
+      case OPS.beginGroup:
+        stack.push(matrix);
+        if (args?.[0]?.matrix) matrix = compose(matrix, args[0].matrix);
+        break;
+      case OPS.beginAnnotation:
         stack.push(matrix); matrix = null; break;
       case OPS.paintImageXObject: case OPS.paintInlineImageXObject:
       case OPS.paintImageMaskXObject: case OPS.paintSolidColorImageMask:
@@ -1863,7 +2519,10 @@ function statementImages(list, OPS) {
         for (let j=0;j<positions.length;j+=2) mark(compose(matrix,[sx,0,0,sy,positions[j],positions[j+1]]));
         break;
       }
-      case OPS.paintImageMaskXObjectGroup: case OPS.paintImageMaskXObjectRepeat:
+      case OPS.paintImageMaskXObjectGroup:
+        for (const g of (args?.[0] || [])) mark(compose(matrix, g.transform));
+        break;
+      case OPS.paintImageMaskXObjectRepeat:
       case OPS.paintInlineImageXObjectGroup:
         unknown = true; break;
     }
@@ -1882,7 +2541,7 @@ function feedbackBody(){
   if(result){
     if(!result.total){ru=1;}
     else if(result.total.diff!==0n){ru=0;rf=1;}
-    else if(unresolved().length || !result.rows.length){ru=1;}
+    else if(pendingCount() || !result.rows.length){ru=1;}
     else{rp=1;ru=0;}
     const st=result.steps||[],cs=result.closingStep;
     sp=st.filter(x=>x.diff===0n).length+(cs?.diff===0n?1:0);
@@ -1910,10 +2569,12 @@ function trackConverterProblem(){
     }).catch(()=>{});
   }catch(_){}
 }
-function reset(){pages=null;result=null;el("year").value="";el("yearWrap").hidden=true;el("sectionCard").hidden=true;el("feedback").hidden=true;el("analysis").hidden=true;el("ack").checked=false;el("download").disabled=true;el("scan").disabled=true;clearChecker();updateFeedback(false);}
+function reset(){pages=null;result=null;el("year").value="";el("yearWrap").hidden=true;el("sectionCard").hidden=true;el("feedback").hidden=true;el("leftout").hidden=true;el("leftout").open=false;el("leftoutack").checked=false;el("leftoutackwrap").hidden=true;el("leftoutlist").replaceChildren();el("analysis").hidden=true;el("ack").checked=false;el("download").disabled=true;el("scan").disabled=true;clearChecker();updateFeedback(false);}
 function unresolved(){return result.issues.filter(i=>!i.reviewed);}
+function unreviewedLeftOut(){if(!result?.leftOut)return 0;const m=result.leftOut.filter(x=>x.hasMoney).length;return m&&!el("leftoutack").checked?m:0;}
+function pendingCount(){return unresolved().length+unreviewedLeftOut();}
 function imageChecksPass() {
-  return result.total?.diff===0n && !unresolved().length && !result.hasUnknownSign && (!result.sectionCheck || !result.sectionCheck.failed) &&
+  return result.total?.diff===0n && !pendingCount() && !result.hasUnknownSign && (!result.sectionCheck || !result.sectionCheck.failed) &&
     result.steps.every((s,i)=>!result.rows[i].expectsBalance || (s.diff===0n && s.span===1));
 }
 function updateExport(){
@@ -1925,7 +2586,7 @@ function updateExport(){
   const manualYearValid=/^\d{4}$/.test(el("year").value.trim()) && +el("year").value.trim()>=1000;
   if(result.needsYear && !manualYearValid) reason="Enter the 4-digit statement year before exporting.";
   else if(!result.rows.length) reason="No transactions available to export.";
-  else if(unresolved().length || result.hasUnknownSign) reason="Export paused. Resolve the unparsed lines or unsupported content in the statement first.";
+  else if(pendingCount() || result.hasUnknownSign) reason="Export paused. Resolve the unparsed lines or unsupported content in the statement first.";
   else if(result.total && result.total.diff!==0n || result.closingStep && result.closingStep.diff!==0n || result.steps.some(s=>s.diff!==null && s.diff!==0n) || result.sectionCheck?.failed || (!result.total && !result.rows.some(r=>r.balance!==null))) reason="Export paused because a balance check failed.";
   else if(result.outsideImages.length && !imageChecksPass()) reason="Export paused. Outside images require a reconciled statement and all printed running-balance steps.";
   else if(f!=="qbo3" && result.rows.some(r=>r.amount===0n)) reason="This layout cannot represent a zero transaction reliably. Review the source or choose the signed 3-column layout.";
@@ -1936,7 +2597,7 @@ function updateExport(){
 }
 function render(){
   if(!pages)return;
-  clearChecker();el("ack").checked=false;
+  clearChecker();el("ack").checked=false;el("leftoutack").checked=false;el("leftout").open=false;
   result=Statement.parse(pages,el("order").value,el("year").value);
   el("yearWrap").hidden=!result.needsYear;
   el("analysis").hidden=false;
@@ -1944,7 +2605,7 @@ function render(){
 }
 function display(){
   const {total,steps,rows,issues}=result;
-  const pending=unresolved().length;
+  const pending=pendingCount();
   for(const key of ["opening","closing"]){
     const rec=result[key];
     const source=rec && pages.find(p=>p.page===rec.page);
@@ -1995,6 +2656,16 @@ function display(){
     el("issues").append(li);
   }
   if(!issues.length){const li=document.createElement("li");li.textContent="None.";el("issues").append(li);}
+  const lo=result.leftOut||[];
+  el("leftout").hidden=!lo.length;
+  el("leftouthead").textContent=lo.length?"Lines left out ("+lo.length+")":"";
+  el("leftoutackwrap").hidden=!lo.some(x=>x.hasMoney);
+  el("leftoutlist").replaceChildren();
+  for(const entry of lo){
+    const li=document.createElement("li");
+    li.textContent=ref(entry)+" \u2014 "+entry.text;
+    el("leftoutlist").append(li);
+  }
   el("status").textContent=pages.length+" page(s), "+rows.length+" transaction(s), "+pending+" unresolved review item(s).";
   for(const key of ["opening","closing"]){
     if(el(key).classList.contains("ocr-low"))el(key).append(" (Check OCR)");
@@ -2063,6 +2734,7 @@ el("order").onchange=render;
 el("year").oninput=render;
 el("format").onchange=()=>{clearChecker();if(result)updateExport();};
 el("ack").onchange=()=>{clearChecker();updateExport();};
+el("leftoutack").onchange=()=>{el("ack").checked=false;clearChecker();display();};
 function exportFile(){const f=el("format").value;return new File([Statement.csv(result,f)],"transactions-"+f+".csv",{type:"text/csv;charset=utf-8"});}
 el("download").onclick=()=>{
   if(el("download").disabled)return;
