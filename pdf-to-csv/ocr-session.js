@@ -13,6 +13,110 @@ function loadEngine() {
   return library;
 }
 
+function preprocessHeaderBands(ctx, width, height) {
+  const img = ctx.getImageData(0, 0, width, height), d = img.data;
+  const x0 = Math.floor(width * 0.04), x1 = Math.ceil(width * 0.96);
+  const samples4 = Math.max(1, Math.floor((x1 - x0) / 4));
+  const darkRow = new Uint8Array(height);
+  const rowDark = new Uint16Array(height), rowMid = new Uint16Array(height), rowWhite = new Uint16Array(height);
+  for (let y = 0; y < height; y++) {
+    let dark = 0, mid = 0, white = 0, ro = y * width * 4;
+    for (let x = x0; x < x1; x += 4) {
+      const i = ro + x * 4;
+      const luma = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+      if (luma < 115) dark++;
+      else if (luma < 195) mid++;
+      else if (luma > 240) white++;
+    }
+    rowDark[y] = dark; rowMid[y] = mid; rowWhite[y] = white;
+    if (dark > samples4 * 0.45) darkRow[y] = 1;
+  }
+  let changed = false, y = 0;
+  const minH = Math.round(height * 0.008), maxH = Math.round(height * 0.08);
+  while (y < height) {
+    if (!darkRow[y]) { y++; continue; }
+    let endY = y;
+    while (endY < height && darkRow[endY]) endY++;
+    if (endY - y >= minH && endY - y <= maxH) {
+      const mid = ((y + endY) >> 1) * width * 4;
+      let bx0 = width, bx1 = -1;
+      for (let x = 0; x < width; x++) {
+        const i = mid + x * 4;
+        if (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114 < 128) {
+          if (x < bx0) bx0 = x;
+          bx1 = x;
+        }
+      }
+      if (bx1 - bx0 > width * 0.35) {
+        for (let py = y; py < endY; py++) {
+          const ro = py * width * 4;
+          for (let px = bx0; px <= bx1; px++) {
+            const idx = ro + px * 4;
+            d[idx] = 255 - d[idx]; d[idx + 1] = 255 - d[idx + 1]; d[idx + 2] = 255 - d[idx + 2];
+          }
+        }
+        changed = true;
+      }
+    }
+    y = endY;
+  }
+  // Muted-grey-only text strips on white paper (e.g. CSS grey column headers with zero dark ink) get erased by global Otsu.
+  // Require tall character vertical span (>=45% of strip rows active) and no horizontal rule row (maxMid < 25% width).
+  const winH = Math.max(12, Math.round(height * 0.0085)), stepH = Math.max(6, winH >> 1);
+  const tot = winH * samples4, minRowGlyph = Math.max(3, Math.round(samples4 * 0.01)), minTall = Math.round(winH * 0.45);
+  const mutedRow = new Uint8Array(height);
+  let hasMuted = false;
+  for (let sy = 0; sy + winH <= height; sy += stepH) {
+    let sDark = 0, sWhite = 0, maxMid = 0, tall = 0;
+    for (let k = sy; k < sy + winH; k++) {
+      sDark += rowDark[k]; sWhite += rowWhite[k];
+      if (rowMid[k] > maxMid) maxMid = rowMid[k];
+      if (rowMid[k] >= minRowGlyph) tall++;
+    }
+    if (sDark < tot * 0.002 && sWhite > tot * 0.78 && maxMid < samples4 * 0.25 && tall >= minTall) {
+      const a = Math.max(0, sy - 2), b = Math.min(height, sy + winH + 2);
+      for (let k = a; k < b; k++) if (!darkRow[k]) { mutedRow[k] = 1; hasMuted = true; }
+    }
+  }
+  if (hasMuted) {
+    for (let py = 0; py < height; py++) {
+      if (!mutedRow[py]) continue;
+      const ro = py * width * 4;
+      for (let px = x0; px < x1; px++) {
+        const idx = ro + px * 4;
+        const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+        if (r < 200 || g < 200 || b < 200) {
+          const luma = r * 0.299 + g * 0.587 + b * 0.114;
+          if (luma > 45 && luma < 200) {
+            const nl = Math.max(0, Math.round(200 - (200 - luma) * 4.5));
+            d[idx] = d[idx + 1] = d[idx + 2] = nl;
+            changed = true;
+          }
+        }
+      }
+    }
+  } else {
+    // Sharpen JPEG-softened thin strokes and decimal dots (<183.5 luma) without touching >=184 shading/rules/paper.
+    for (let py = 0; py < height; py++) {
+      if (darkRow[py]) continue;
+      const ro = py * width * 4;
+      for (let px = x0; px < x1; px++) {
+        const idx = ro + px * 4;
+        const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+        if (r < 184 || g < 184 || b < 184) {
+          const luma = r * 0.299 + g * 0.587 + b * 0.114;
+          if (luma > 45 && luma < 183.5) {
+            const nl = Math.max(0, Math.round(183.5 - (183.5 - luma) * 3.4));
+            d[idx] = d[idx + 1] = d[idx + 2] = nl;
+            changed = true;
+          }
+        }
+      }
+    }
+  }
+  if (changed) ctx.putImageData(img, 0, 0);
+}
+
 function readLines(tsv, scale, height) {
   const words = [];
   for (const entry of tsv.split(/\r?\n/)) {
@@ -71,9 +175,11 @@ export function scanSession(signal, status) {
     const canvas = document.createElement("canvas");
     canvas.width=width; canvas.height=height;
     try {
-      renderTask=page.render({canvasContext:canvas.getContext("2d",{alpha:false}),viewport});
+      const ctx=canvas.getContext("2d",{alpha:false,willReadFrequently:true});
+      renderTask=page.render({canvasContext:ctx,viewport});
       await renderTask.promise;
       renderTask=null;
+      preprocessHeaderBands(ctx,width,height);
       signal.throwIfAborted();
       const {data}=await worker.recognize(canvas,{rotateAuto:true}, {tsv:true,text:false});
       return {lines:readLines(data.tsv,scale,height/scale),view:[0,0,width/scale,height/scale]};

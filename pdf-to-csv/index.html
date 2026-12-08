@@ -11,8 +11,8 @@ section{background:#fffcf6;border:1px solid #c8d0c6;border-radius:10px;padding:c
 </head><body><header>Statement tools</header><main>
 <h1>Free PDF Bank Statement to CSV (Beta)</h1><p class="lead">Beta. Runs entirely in your browser; your statement is never uploaded. The page counts visits anonymously, with no cookies, and never sends anything from your statement. Tested on sample statements; always compare the result with your real statement before importing.</p>
 <section aria-label="Statement settings"><div class="controls"><label>Statement PDF<input id="pdf" type="file" accept=".pdf,application/pdf"></label>
-<label>Numeric dates in the PDF<select id="order"><option value="explicit">Require year-first or named month</option><option value="DMY">Day / month / year</option><option value="MDY">Month / day / year</option></select></label></div>
-<p class="hint">Review any exported description beginning with “text: ”. The JSON string after this prefix preserves a spreadsheet-sensitive description. Use a PDF from a single-currency deposit account, in chronological order. Maximum 15 MiB and 100 pages. Scanned statements are in beta for printed English tables with a full year in each date. Up to 10 scanned pages are read locally at 300 DPI (14 megapixels and 8192 pixels per side per page). Check highlighted OCR values against the original, including dates and descriptions. Password-protected PDFs are unsupported. On text-layer pages, cheque images and images overlapping the transaction table can block export. There is no guarantee a QuickBooks Online or Xero import will succeed.</p><button type="button" id="cancelScan" hidden>Cancel scan</button><p id="status" role="status">Choose a PDF to begin.</p></section>
+<label>Numeric dates in the PDF<select id="order"><option value="explicit">Require year-first or named month</option><option value="DMY">Day / month / year</option><option value="MDY">Month / day / year</option></select></label><label id="yearWrap" hidden>Statement year<input id="year" type="text" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="YYYY" size="6"></label></div>
+<p class="hint">Review any exported description beginning with “text: ”. The JSON string after this prefix preserves a spreadsheet-sensitive description. Use a PDF from a single-currency deposit account, in chronological order. Maximum 15 MiB and 100 pages. Scanned statements are in beta for printed English tables. If the rows show only month and day, the year is taken from the statement period at the top; check the dates before you export. Up to 10 scanned pages are read locally at 300 DPI (14 megapixels and 8192 pixels per side per page). Check highlighted OCR values against the original, including dates and descriptions. Password-protected PDFs are unsupported. On text-layer pages, cheque images and images overlapping the transaction table can block export. There is no guarantee a QuickBooks Online or Xero import will succeed.</p><button type="button" id="cancelScan" hidden>Cancel scan</button><p id="status" role="status">Choose a PDF to begin.</p></section>
 <div id="analysis" hidden><section><h2>Balance checks</h2><div class="cards"><div>Opening balance<strong id="opening"></strong></div><div>Closing balance<strong id="closing"></strong></div><div>Statement reconciliation<strong id="reconciliation"></strong></div><div>Running balances<strong id="running"></strong></div></div><p id="detail"></p><p class="hint">Difference = calculated minus printed. Each running check starts from the previous printed balance when available. Source lines are numbered top to bottom on each page.</p></section>
 <section><h2>Transactions</h2><div class="scroll"><table><thead><tr><th>PDF source</th><th>Date</th><th>Description</th><th>Signed amount</th><th>Printed balance</th><th>Calculated balance</th><th>Step / difference</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section><h2>Unparsed lines and review items</h2><p class="hint" id="imageNotices" hidden></p><ul id="issues"></ul></section>
@@ -99,6 +99,20 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
 
 const Statement = (() => {
   const months = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+  const monthMap = new Map([
+    ["jan",1],["january",1],["feb",2],["february",2],["mar",3],["march",3],
+    ["apr",4],["april",4],["may",5],["jun",6],["june",6],["jul",7],["july",7],
+    ["aug",8],["august",8],["sep",9],["sept",9],["september",9],
+    ["oct",10],["october",10],["nov",11],["november",11],["dec",12],["december",12]
+  ]);
+  const monthOf = tok => monthMap.get(tok.toLowerCase().replace(/\.$/,"")) || 0;
+  function validISO(y, m, d) {
+    const yn = +y, mn = +m, dn = +d;
+    if (!Number.isInteger(yn) || yn < 1000 || yn > 9999 || mn < 1 || mn > 12 || dn < 1 || dn > 31) return null;
+    const dt = new Date(Date.UTC(yn, mn - 1, dn));
+    if (dt.getUTCFullYear() !== yn || dt.getUTCMonth() + 1 !== mn || dt.getUTCDate() !== dn) return null;
+    return [String(yn).padStart(4,"0"), String(mn).padStart(2,"0"), String(dn).padStart(2,"0")].join("-");
+  }
   const fields = new Map(Object.entries({
     date:"date", description:"description", details:"description", memo:"description",
     amount:"amount", debit:"debit", debits:"debit", withdrawals:"debit",
@@ -112,30 +126,161 @@ const Statement = (() => {
     if (suffix) s = s.slice(0, suffix.index).trim();
     const bracket = /^\(.*\)$/.test(s);
     if (bracket) s = s.slice(1,-1).trim();
-    const m = /^([+-]?)\s*(?:CAD\s*|\$\s*)?(\d{1,3}(?:,\d{3})+|\d+)\.(\d{2})$/i.exec(s);
+    const m = /^([+-]?)\s*(?:CAD\s*|\$\s*)?(\d{1,3}(?:,\d{3})+|\d+|)\.(\d{2})$/i.exec(s);
     if (!m || [Boolean(m[1]), bracket, Boolean(suffix)].filter(Boolean).length > 1) return null;
     const negative = m[1] === "-" || bracket || suffix?.[1].toUpperCase() === "DR";
-    return BigInt(m[2].replaceAll(",","") + m[3]) * (negative ? -1n : 1n);
+    return BigInt((m[2] || "0").replaceAll(",","") + m[3]) * (negative ? -1n : 1n);
   }
   function decimal(n) {
     const abs = n < 0n ? -n : n;
     return (n < 0n ? "-" : "") + abs / 100n + "." + String(abs % 100n).padStart(2,"0");
   }
-  function parseDate(text, order) {
+  function parseHeaderDate(raw, orderHint) {
+    const s = raw.trim().replace(/[,.;:]+$/,"");
+    let p;
+    if ((p = /^(\d{4})([/-])(\d{1,2})\2(\d{1,2})$/.exec(s))) return validISO(p[1], p[3], p[4]);
+    if ((p = /^([a-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})$/i.exec(s)) && monthOf(p[1])) return validISO(p[3], monthOf(p[1]), p[2]);
+    if ((p = /^(\d{1,2})[- ]([a-z]{3,9})\.?[- ,]+(\d{4})$/i.exec(s)) && monthOf(p[2])) return validISO(p[3], monthOf(p[2]), p[1]);
+    if ((p = /^(\d{1,2})([/-])(\d{1,2})\2(\d{4})$/.exec(s))) {
+      const a = +p[1], b = +p[3], y = +p[4];
+      if (orderHint === "DMY") return validISO(y, b, a);
+      if (orderHint === "MDY") return validISO(y, a, b);
+      if (a > 12 && b <= 12) return validISO(y, b, a);
+      if (b > 12 && a <= 12) return validISO(y, a, b);
+      if (a === b && a <= 12) return validISO(y, a, b);
+    }
+    return null;
+  }
+  const FULL_DATE_PAT = "(?:\\d{4}[/-]\\d{1,2}[/-]\\d{1,2}|\\d{1,2}[/-]\\d{1,2}[/-]\\d{4}|[A-Za-z]{3,9}\\.?\\s+\\d{1,2},?\\s+\\d{4}|\\d{1,2}[- ][A-Za-z]{3,9}\\.?[- ,]+\\d{4})";
+  const RANGE_RE = new RegExp("(" + FULL_DATE_PAT + ")\\s*(?:to|through|thru|[-\u2013\u2014]|\\.\\.)\\s*(" + FULL_DATE_PAT + ")", "i");
+  const ENDING_RE = new RegExp("\\bperiod\\s+end(?:ing|ed)\\s*:?\\s*(" + FULL_DATE_PAT + ")", "i");
+  const DATED_BAL_RE = new RegExp("^(?:Your\\s+)?(Opening|Beginning|Previous(?:\\s+statement)?|Closing|Ending|Current(?:\\s+statement)?)\\s+balance\\b.*?(?:on|as\\s+of|\\()\\s*(" + FULL_DATE_PAT + ")", "i");
+  function detectPeriod(pages, order) {
+    const found = [];
+    let openDate = null, closeDate = null;
+    const record = (start, end) => {
+      if (start && end && start <= end) found.push({start, end, y1: +start.slice(0,4), y2: +end.slice(0,4)});
+    };
+    for (const page of pages || []) {
+      let inTable = false;
+      for (const l of page.lines || []) {
+        const text = l.text.replace(/\s+/g, " ");
+        if (heading(l.words)) { inTable = true; continue; }
+        if (inTable && /^(?:Account summary|Important information)\b/i.test(text)) inTable = false;
+        const db = DATED_BAL_RE.exec(text);
+        if (db) {
+          const dt = parseHeaderDate(db[2], order);
+          if (dt) {
+            if (/^(?:opening|beginning|previous)/i.test(db[1])) openDate ??= dt;
+            else closeDate ??= dt;
+          }
+        }
+        if (inTable) continue;
+        let m;
+        if ((m = RANGE_RE.exec(text))) {
+          let hint = order;
+          const n1 = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(m[1].trim());
+          const n2 = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(m[2].trim());
+          if (hint === "explicit" && n1 && n2) {
+            const a1 = +n1[1], b1 = +n1[2], a2 = +n2[1], b2 = +n2[2];
+            if ((b1 > 12 || b2 > 12) && a1 <= 12 && a2 <= 12) hint = "MDY";
+            else if ((a1 > 12 || a2 > 12) && b1 <= 12 && b2 <= 12) hint = "DMY";
+          }
+          record(parseHeaderDate(m[1], hint), parseHeaderDate(m[2], hint));
+          continue;
+        }
+        if ((m = /([A-Za-z]{3,9})\.?\s+(\d{1,2})\s*(?:to|through|thru|[-–—])\s*([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})/i.exec(text))) {
+          const m1 = monthOf(m[1]), d1 = +m[2], m2 = monthOf(m[3]), d2 = +m[4], y2 = +m[5];
+          if (m1 && m2) {
+            const y1 = (m1 > m2 || (m1 === m2 && d1 > d2)) ? y2 - 1 : y2;
+            record(validISO(y1, m1, d1), validISO(y2, m2, d2));
+            continue;
+          }
+        }
+        if ((m = /(\d{1,2})\s+([A-Za-z]{3,9})\.?\s*(?:to|through|thru|[-–—])\s*(\d{1,2})\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})/i.exec(text))) {
+          const d1 = +m[1], m1 = monthOf(m[2]), d2 = +m[3], m2 = monthOf(m[4]), y2 = +m[5];
+          if (m1 && m2) {
+            const y1 = (m1 > m2 || (m1 === m2 && d1 > d2)) ? y2 - 1 : y2;
+            record(validISO(y1, m1, d1), validISO(y2, m2, d2));
+            continue;
+          }
+        }
+        if ((m = /([A-Za-z]{3,9})\.?\s+(\d{1,2})\s*(?:to|through|thru|[-–—])\s*(\d{1,2}),?\s+(\d{4})/i.exec(text))) {
+          const mo = monthOf(m[1]);
+          if (mo) { record(validISO(+m[4], mo, +m[2]), validISO(+m[4], mo, +m[3])); continue; }
+        }
+        if ((m = ENDING_RE.exec(text))) {
+          const endISO = parseHeaderDate(m[1], order);
+          if (endISO) {
+            const ey = +endISO.slice(0,4), em = +endISO.slice(5,7), ed = +endISO.slice(8,10);
+            const dim = (yr, mo) => new Date(Date.UTC(yr, mo, 0)).getUTCDate();
+            let startISO;
+            if (ed === dim(ey, em)) startISO = validISO(ey, em, 1);
+            else {
+              const pm = em === 1 ? 12 : em - 1, py = em === 1 ? ey - 1 : ey;
+              startISO = validISO(py, pm, Math.min(ed, dim(py, pm)));
+            }
+            record(startISO, endISO);
+          }
+        }
+      }
+    }
+    if (!found.length && openDate && closeDate && openDate <= closeDate) record(openDate, closeDate);
+    if (!found.length) return null;
+    const first = found[0];
+    if (found.some(p => p.start !== first.start || p.end !== first.end)) return {conflict: true};
+    return first;
+  }
+  function parseDate(text, order, yearCtx) {
     const s = text.trim();
     let y,m,d,parts;
     if ((parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s))) [,y,m,d]=parts;
     else if ((parts = /^(\d{1,2})([/-])(\d{1,2})\2(\d{4})$/.exec(s))) {
       if (order === "explicit") throw Error("Select DMY or MDY for numeric dates, then review the result.");
       y=parts[4]; [d,m]=order==="DMY"?[parts[1],parts[3]]:[parts[3],parts[1]];
-    } else if ((parts = /^(\d{1,2})[ -]([a-z]{3})[ -](\d{4})$/i.exec(s))) {
-      d=parts[1]; m=months.indexOf(parts[2].toLowerCase())+1; y=parts[3];
-    } else if ((parts = /^([a-z]{3}) (\d{1,2}),? (\d{4})$/i.exec(s))) {
-      m=months.indexOf(parts[1].toLowerCase())+1; d=parts[2]; y=parts[3];
-    } else throw Error("Unrecognized date. A full year is required.");
-    const dt=new Date(Date.UTC(+y,+m-1,+d));
-    if (+y<1000 || dt.getUTCMonth()+1!==+m || dt.getUTCDate()!==+d) throw Error("Invalid calendar date.");
-    return [y,String(m).padStart(2,"0"),String(d).padStart(2,"0")].join("-");
+    } else if ((parts = /^(\d{1,2})[ -]([a-z]{3,9})\.?[ -](\d{4})$/i.exec(s)) && monthOf(parts[2])) {
+      d=parts[1]; m=monthOf(parts[2]); y=parts[3];
+    } else if ((parts = /^([a-z]{3,9})\.? (\d{1,2}),? (\d{4})$/i.exec(s)) && monthOf(parts[1])) {
+      m=monthOf(parts[1]); d=parts[2]; y=parts[3];
+    } else {
+      let ym = 0, yd = 0;
+      if ((parts = /^([a-z]{3,9})\.?[- ]?(\d{1,2})$/i.exec(s)) && monthOf(parts[1])) {
+        ym = monthOf(parts[1]); yd = +parts[2];
+      } else if ((parts = /^(\d{1,2})[- ]?([a-z]{3,9})\.?$/i.exec(s)) && monthOf(parts[2])) {
+        yd = +parts[1]; ym = monthOf(parts[2]);
+      } else if ((parts = /^(\d{1,2})([/-])(\d{1,2})$/.exec(s))) {
+        if (order === "explicit") throw Error("Select DMY or MDY for numeric dates, then review the result.");
+        [yd, ym] = order === "DMY" ? [+parts[1], +parts[3]] : [+parts[3], +parts[1]];
+      } else throw Error("Unrecognized date. A full year is required.");
+      const maxD = [31,29,31,30,31,30,31,31,30,31,30,31][ym - 1] || 0;
+      if (ym < 1 || ym > 12 || yd < 1 || yd > maxD) throw Error("Invalid calendar date.");
+      const period = yearCtx?.period;
+      if (period) {
+        if (period.conflict) throw Error("Conflicting statement periods found on the statement.");
+        const inRange = [];
+        let anyCalValid = false;
+        for (let cy = period.y1; cy <= period.y2; cy++) {
+          const iso = validISO(cy, ym, yd);
+          if (iso) {
+            anyCalValid = true;
+            if (iso >= period.start && iso <= period.end) inRange.push(iso);
+          }
+        }
+        if (!anyCalValid) throw Error("Invalid calendar date.");
+        if (inRange.length === 1) return inRange[0];
+        if (!inRange.length) throw Error("Date is outside the statement period.");
+        throw Error("Ambiguous year across a multi-year statement period.");
+      }
+      yearCtx?.onNeedYear?.();
+      const my = (yearCtx?.manualYear || "").trim();
+      if (!/^\d{4}$/.test(my) || +my < 1000) throw Error("Statement period not found; enter the 4-digit statement year.");
+      const iso = validISO(+my, ym, yd);
+      if (!iso) throw Error("Invalid calendar date.");
+      return iso;
+    }
+    const iso = validISO(y, m, d);
+    if (!iso) throw Error("Invalid calendar date.");
+    return iso;
   }
   function linesOf(items) {
     const words=items.filter(i=>i.str?.trim()).map(i=>({
@@ -153,15 +298,23 @@ const Statement = (() => {
     });
   }
   function heading(words) {
-    const cols=words.map(w=>({name:fields.get(w.text.toLowerCase()),x:w.x}));
+    const cols=[];
+    const unitOnly=/^\((?:[a-z]{3}|[$£€]|[s$5]{1,3})\)$/i;
+    const trailingUnit=/\s*\((?:[a-z]{3}|[$£€]|[s$5]{1,3})\)$/i;
+    for (const w of words) {
+      if (unitOnly.test(w.text) && cols.length && moneyFields.includes(cols.at(-1).name)) continue;
+      const label=w.text.replace(trailingUnit,"").toLowerCase();
+      cols.push({name:fields.get(label),x:w.x});
+    }
     const names=cols.map(c=>c.name);
     if (names[0]!=="date" || names[1]!=="description" || names.includes(undefined) || new Set(names).size!==names.length) return null;
     const amount=names.includes("amount"), split=names.includes("debit") && names.includes("credit");
     if (!(amount && !names.includes("debit") && !names.includes("credit") || !amount && split)) return null;
     return cols;
   }
-  function columns(words,cols) {
+  function columns(words,cols,isOcr=false) {
     const cells=Object.fromEntries(cols.map(c=>[c.name,[]]));
+    const wordLists=Object.fromEntries(cols.map(c=>[c.name,[]]));
     for (const w of words) {
       let k=0;
       for (let i=1;i<cols.length;i++) {
@@ -169,14 +322,45 @@ const Statement = (() => {
         if (w.x>=cols[i].x-pad) k=i;
       }
       cells[cols[k].name].push(w.text);
+      wordLists[cols[k].name].push(w);
     }
-    return Object.fromEntries(Object.entries(cells).map(([k,v])=>[k,v.join(" ")]));
+    const out=Object.fromEntries(Object.entries(cells).map(([k,v])=>[k,v.join(" ")]));
+    const isDash=(k)=>{
+      const s=out[k]?.trim()||"", wl=wordLists[k];
+      if (!s) return false;
+      if (/^(?:-|--|\u2013|\u2014)$/.test(s)) return true;
+      return Boolean(isOcr && wl.length===1 && !/\d/.test(s) && s.length<=2 && (wl[0].width||0)<=4.5);
+    };
+    if ("debit" in out && "credit" in out) {
+      const dDash=isDash("debit"), cDash=isDash("credit");
+      if (dDash && cDash) { out.debit=""; out.credit=""; out._bothDashed=true; }
+      else if (dDash && out.credit) out.debit="";
+      else if (cDash && out.debit) out.credit="";
+    }
+    if ("balance" in out && isDash("balance")) out.balance="";
+    return out;
   }
-  function rowOf(c,order) {
-    const date=parseDate(c.date,order);
+  function parseBalanceLine(text) {
+    const m=/^(?:Your\s+)?(Opening|Beginning|Previous(?:\s+statement)?|Closing|Ending|Current(?:\s+statement)?)\s+balance\b(.*)$/i.exec(text);
+    if (!m) return null;
+    const key=/^(?:opening|beginning|previous)/i.test(m[1])?"opening":"closing";
+    const rest=m[2].trim();
+    if (!rest || /\b(?:closing|ending|opening|beginning|total|deposits|withdrawals|credits|debits)\b/i.test(rest)) return {key,val:null};
+    let val=money(rest.replace(/^[:=]\s*/,""));
+    if (val===null) {
+      const q=/^(?:(?:on|as\s+of)\s+[A-Za-z0-9,./ -]+|\([A-Za-z0-9,./ -]+\))?\s*[:=.\u2026\s]*([+-]?\s*(?:\([$\s0-9,.]+\)|(?:CAD\s*|\$\s*)?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}(?:\s*(?:CR|DR))?))$/i.exec(rest);
+      if (q) val=money(q[1]);
+    }
+    return {key,val};
+  }
+  function rowOf(c,order,yearCtx) {
+    const date=c._inheritedDate || parseDate(c.date,order,yearCtx);
     if (!c.description) throw Error("Missing description.");
+    const balance=c.balance?money(c.balance):null;
+    if (c.balance && balance===null) throw Error("Unrecognized running balance.");
     let amount;
     if ("amount" in c) amount=money(c.amount);
+    else if (c._bothDashed && balance!==null) amount=0n;
     else {
       if (Boolean(c.debit)===Boolean(c.credit)) throw Error("Expected exactly one debit or credit.");
       const value=(c.debit || c.credit);
@@ -185,8 +369,6 @@ const Statement = (() => {
       amount=magnitude===null ? null : magnitude*(c.debit?-1n:1n);
     }
     if (amount===null) throw Error("Unrecognized or missing amount.");
-    const balance=c.balance?money(c.balance):null;
-    if (c.balance && balance===null) throw Error("Unrecognized running balance.");
     return {date,description:c.description,amount,balance,expectsBalance:"balance" in c};
   }
   const pageNumber=/^Page \d+(?: of \d+)?$/i;
@@ -221,12 +403,14 @@ const Statement = (() => {
       issue(null,"","Page contains images as well as text. An image overlaps the transaction table or its balance area.");
     else result.outsideImages.push(page.page);
   }
-  function parse(pages,order="explicit") {
-    const result={rows:[],issues:[],outsideImages:[],opening:null,closing:null,steps:[],total:null};
+  function parse(pages,order="explicit",manualYear="") {
+    const period=detectPeriod(pages,order);
+    const result={rows:[],issues:[],outsideImages:[],opening:null,closing:null,steps:[],total:null,period,needsYear:false};
+    const yearCtx={period,manualYear,onNeedYear:()=>{result.needsYear=true;}};
     let lastDate="";
     const summaryBalances={};
     for (const page of pages) {
-      let cols=null, previous=null, summary=false;
+      let cols=null, previous=null, summary=false, lastGroupY=null;
       const headers=[], start=result.rows.length;
       const issue=(line,text,reason)=>result.issues.push({page:page.page,line,text,reason});
       if (page.problem) issue(null,"",page.problem);
@@ -237,8 +421,10 @@ const Statement = (() => {
           issue(l.line,text,"Text contains unmapped glyphs.");previous=null;continue;
         }
         if (!cols && /^Account summary$/i.test(text)) {summary=true;continue;}
+        if (cols && (/^(?:Account summary|Important information:?)$/i.test(text) || /^\*{2,}.*\*{2,}$/.test(text))) {cols=null;previous=null;lastGroupY=null;}
         if (!cols && page.view && l.y>page.view[1]+(page.view[3]-page.view[1])*0.80 && !/\b(payment|transfer|fee|refund|debit|credit to)\b/i.test(text) && /^[A-Za-z][A-Za-z &'-]{1,45} (?:Bank|Credit Union)$/i.test(text)) continue;
         if (!cols && /^Monthly account statement$/i.test(text)) continue;
+        if (!cols && !/\d[.,]\d{2}\b/.test(text) && /^(?:(?:statement|billing|reporting|account)\s+period\b|period(?:\s+end(?:ing|ed)\b|\s*:)|for\s+the\s+period\b|from\s+(?:[a-z]{3,9}\b|\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{4})|statement\s+date\s*:|customer\s+since\s*:)/i.test(text)) continue;
         if (!cols && /^Transaction activity$/i.test(text)) {summary=false;continue;}
         if (summary && !cols) {
           if (/^Account type (?:Business|Personal) chequing(?: Currency CAD)?$/i.test(text) || /^Currency CAD$/i.test(text)) continue;
@@ -256,23 +442,36 @@ const Statement = (() => {
             continue;
           }
         }
-        const balance=/^(Opening|Beginning|Closing|Ending) balance\s*:?\s+(.+)$/i.exec(text);
+        const balance=parseBalanceLine(text);
         if (balance) {
-          const key=/^(opening|beginning)$/i.test(balance[1])?"opening":"closing";
-          const val=money(balance[2]);
-          if (val===null || result[key] || key==="opening" && result.rows.length) issue(l.line,text,"Ambiguous, repeated or misplaced statement balance.");
-          else result[key]={...ref,value:val};
+          const {key,val}=balance;
+          if (key==="closing" && !cols && !result.rows.length) {
+            if (val===null || summaryBalances.closing) issue(l.line,text,"Ambiguous, repeated or misplaced statement balance.");
+            else summaryBalances.closing={...ref,value:val};
+          } else if (key==="opening" && cols && !result.rows.length && result.opening && val===result.opening.value) {
+            // Identical in-table opening balance row matches pre-table opening balance.
+          } else {
+            if (val===null || result[key] || key==="opening" && result.rows.length) issue(l.line,text,"Ambiguous, repeated or misplaced statement balance.");
+            else result[key]={...ref,value:val};
+          }
           previous=null; continue;
         }
         const hdr=heading(l.words);
-        if (hdr) {headers.push(l);cols=hdr;previous=null;continue;}
-        if (footer(l,page)) {previous=null;continue;}
-        if (!cols || result.closing) {issue(l.line,text,"Outside a recognized transaction table.");previous=null;continue;}
-        const c=columns(l.words,cols);
+        if (hdr) {headers.push(l);cols=hdr;previous=null;lastGroupY=null;continue;}
+        if (footer(l,page)) {previous=null;lastGroupY=null;continue;}
+        if (!cols || result.closing) {issue(l.line,text,"Outside a recognized transaction table.");previous=null;lastGroupY=null;continue;}
+        const c=columns(l.words,cols,page.ocr);
+        if (!result.rows.length && /^(?:opening|beginning) balance$|^balance (?:brought )?forward$/i.test(c.description) && !c.debit && !c.credit && !c.amount && c.balance) {
+          const bval=money(c.balance);
+          if (bval===null) issue(l.line,text,"Ambiguous, repeated or misplaced statement balance.");
+          else if (!result.opening) result.opening={...ref,value:bval};
+          else if (result.opening.value!==bval) issue(l.line,text,"Account summary conflicts with the printed opening balance.");
+          previous=null;continue;
+        }
         if (!c.date && c.description && !moneyFields.some(k=>c[k])) {
-          // Only an indented, adjacent description fragment can continue the preceding row.
+          // Only an aligned or indented, adjacent description fragment can continue the preceding row.
           const indent=l.words[0].x-cols[1].x;
-          if (previous && indent>=5 && indent<=28 && previous.y-l.y<=16 && !/\d[.,]\d{2}\s*(?:CR|DR)?$/i.test(text)) {
+          if (previous && indent>=-2 && indent<=28 && previous.y-l.y<=16 && !/\d[.,]\d{2}\s*(?:CR|DR)?$/i.test(text)) {
             previous.row.description+=" "+c.description;
             previous.row.sources.push(ref);
             if(page.ocr && l.words.some(w=>w.confidence<90))previous.row.ocrLow.description=c.description;
@@ -280,14 +479,22 @@ const Statement = (() => {
           }
           issue(l.line,text,"Unattached description or note.");previous=null;continue;
         }
+        if (!c.date && c.description && moneyFields.some(k=>c[k])) {
+          if (/^total\b/i.test(c.description)) {cols=null;previous=null;lastGroupY=null;issue(l.line,text,"Outside a recognized transaction table.");continue;}
+          if (lastDate && lastGroupY!==null && Math.abs(l.words[0].x-cols[1].x)<=8 && lastGroupY-l.y<=35) {
+            c._inheritedDate=lastDate;
+            lastGroupY=l.y;
+          }
+        }
         try {
-          const row={...rowOf(c,order),...ref,sources:[ref]};
+          const row={...rowOf(c,order,yearCtx),...ref,sources:[ref]};
           if(page.ocr){
             const uncertain=l.words.filter(w=>!Number.isFinite(w.confidence) || w.confidence<90);
-            row.ocrLow=columns(uncertain,cols);
+            row.ocrLow=columns(uncertain,cols,false);
+            if(c._inheritedDate) row.ocrLow.date=c._inheritedDate;
           }
           if (lastDate && row.date<lastDate) issue(l.line,text,"Transactions are not in chronological order.");
-          result.rows.push(row);lastDate=row.date;previous={row,y:l.y};
+          result.rows.push(row);lastDate=row.date;previous={row,y:l.y};lastGroupY=l.y;
         } catch (err) {issue(l.line,text,err.message);previous=null;}
       }
       if(page.ocr && !page.problem && (!headers.length || result.rows.length===start))
@@ -603,7 +810,7 @@ let pages=null, result=null, sequence=0, job=null;
 const print=n=>n===null || n===undefined?"—":Statement.decimal(n);
 const ref=r=>"p"+r.page+(r.line?" · L"+r.line:"");
 function clearChecker(){el("frame").replaceChildren();el("checker").hidden=true;}
-function reset(){pages=null;result=null;el("analysis").hidden=true;el("ack").checked=false;el("download").disabled=true;el("scan").disabled=true;clearChecker();}
+function reset(){pages=null;result=null;el("year").value="";el("yearWrap").hidden=true;el("analysis").hidden=true;el("ack").checked=false;el("download").disabled=true;el("scan").disabled=true;clearChecker();}
 function unresolved(){return result.issues.filter(i=>!i.reviewed);}
 function imageChecksPass() {
   return result.total?.diff===0n && !unresolved().length &&
@@ -615,7 +822,9 @@ function updateExport(){
   const incomplete=!result.total || result.steps.some(s=>s.diff===null || s.span!==1);
   const wrapped=result.rows.some(r=>r.sources.length>1);
   let reason="";
-  if(!result.rows.length) reason="No transactions available to export.";
+  const manualYearValid=/^\d{4}$/.test(el("year").value.trim()) && +el("year").value.trim()>=1000;
+  if(result.needsYear && !manualYearValid) reason="Enter the 4-digit statement year before exporting.";
+  else if(!result.rows.length) reason="No transactions available to export.";
   else if(unresolved().length) reason="Export paused. Resolve the unparsed lines or unsupported content in the statement first.";
   else if(result.total && result.total.diff!==0n || result.closingStep && result.closingStep.diff!==0n || result.steps.some(s=>s.diff!==null && s.diff!==0n)) reason="Export paused because a balance check failed.";
   else if(result.outsideImages.length && !imageChecksPass()) reason="Export paused. Outside images require a reconciled statement and all printed running-balance steps.";
@@ -628,7 +837,8 @@ function updateExport(){
 function render(){
   if(!pages)return;
   clearChecker();el("ack").checked=false;
-  result=Statement.parse(pages,el("order").value);
+  result=Statement.parse(pages,el("order").value,el("year").value);
+  el("yearWrap").hidden=!result.needsYear;
   el("analysis").hidden=false;
   display();
 }
@@ -744,6 +954,7 @@ el("pdf").onchange=async()=>{
   finally{if(id===sequence)el("cancelScan").hidden=true;await scans?.close();if(task && job===task){job=null;await task.destroy();}}
 };
 el("order").onchange=render;
+el("year").oninput=render;
 el("format").onchange=()=>{clearChecker();if(result)updateExport();};
 el("ack").onchange=()=>{clearChecker();updateExport();};
 function exportFile(){const f=el("format").value;return new File([Statement.csv(result,f)],"transactions-"+f+".csv",{type:"text/csv;charset=utf-8"});}
