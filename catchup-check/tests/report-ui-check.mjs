@@ -140,7 +140,7 @@ try {
     const reportText = await reportPage.locator('body').innerText();
     assert.match(reportText, /Catch-up Check review report/);
     assert.match(reportText, /Generated: .+/);
-    assert.match(reportText, /Page version: Catch-up Check/);
+    assert.match(reportText, /Page version: Catch-up Check · Beta/);
     assert.match(reportText, /reviewed by: ____/);
     assert.ok(reportText.includes(visible(actualName)), `${fixtureName}: report must show the selected file name as text`);
     const fileDates = expected.transactions.map(tx => tx.date).sort();

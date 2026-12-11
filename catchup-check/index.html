@@ -66,7 +66,7 @@
       const fileInput = $('files'), optionRoot = $('file-options'), analyzeButton = $('analyze');
       let selectedFiles = [], latestResult = null, latestInputs = null;
       const text = (tag, value, className) => { const node = document.createElement(tag); node.textContent = value; if (className) node.className = className; return node; };
-      const PAGE_VERSION = 'Catch-up Check · Beta (catchup-report, based on 26ea8ed6)';
+      const PAGE_VERSION = 'Catch-up Check · Beta';
       const visibleText = value => String(value == null ? '' : value)
         .replace(/\u0009/g, '⟦TAB⟧').replace(/\r/g, '⟦CR⟧').replace(/\n/g, '⟦LF⟧')
         .replace(/\u200e/g, '⟦U+200E LEFT-TO-RIGHT MARK⟧').replace(/\u200f/g, '⟦U+200F RIGHT-TO-LEFT MARK⟧')
