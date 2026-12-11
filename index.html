@@ -1,142 +1,211 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Old bank statements into QuickBooks and Xero | OBSIDIAN Venture Systems</title>
-<meta name="description" content="Free in-browser converter that turns PDF bank statements into QuickBooks Online and Xero CSVs and checks balances where possible.">
-<link rel="canonical" href="https://obsidianventuresystems.tech/">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,10 90,50 50,90 10,50' fill='%23176b58'/></svg>">
-<meta property="og:title" content="Clean bank CSVs for QuickBooks and Xero">
-<meta property="og:description" content="Free in-browser converter that turns PDF bank statements into QuickBooks Online and Xero CSVs and checks balances where possible.">
-<meta property="og:url" content="https://obsidianventuresystems.tech/">
-<meta property="og:type" content="website">
-<meta property="og:image" content="https://obsidianventuresystems.tech/launch/pdf-to-csv-demo-poster.jpg">
-<meta property="og:site_name" content="OBSIDIAN Venture Systems">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Clean bank CSVs for QuickBooks and Xero">
-<meta name="twitter:description" content="Free browser tools and CSV cleaning with a change log. First 25 rows free, full files from CA$15.">
-<meta name="twitter:image" content="https://obsidianventuresystems.tech/launch/pdf-to-csv-demo-poster.jpg">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  "name": "OBSIDIAN Venture Systems",
-  "url": "https://obsidianventuresystems.tech/",
-  "description": "Bank CSV and spreadsheet cleanup for QuickBooks and Xero, with a change log of every edit and possible duplicates flagged instead of deleted.",
-  "founder": { "@type": "Person", "name": "Dustin Rebellato" },
-  "address": { "@type": "PostalAddress", "addressLocality": "Ottawa", "addressRegion": "ON", "addressCountry": "CA" },
-  "areaServed": ["Canada", "Worldwide"],
-  "hasOfferCatalog": {
-    "@type": "OfferCatalog",
-    "name": "CSV cleaning",
-    "itemListElement": [
-      { "@type": "Offer", "name": "CSV Cleaning Starter (up to 50 rows)", "price": "15.00", "priceCurrency": "CAD", "url": "https://buy.stripe.com/14A9AT0qB6wc22Sffp7N600" },
-      { "@type": "Offer", "name": "Full File CSV Cleaning (up to 2,000 rows)", "price": "49.00", "priceCurrency": "CAD", "url": "https://buy.stripe.com/dRm9AT6OZ9IofTId7h7N603" },
-      { "@type": "Offer", "name": "Duplicate Detection & Audit (up to 2,000 rows)", "price": "29.00", "priceCurrency": "CAD", "url": "https://buy.stripe.com/7sY9ATehrdYEfTI7MX7N601" },
-      { "@type": "Offer", "name": "Spreadsheet Quality Audit (up to 100 rows, 30 columns)", "price": "39.00", "priceCurrency": "CAD", "url": "https://buy.stripe.com/aFadR98X72fW5f4aZ97N602" }
-    ]
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catch up a client's books from old statements | OBSIDIAN Venture Systems</title>
+  <meta name="description" content="For catch-up bookkeeping: convert PDF statements in your browser with balance checks where possible, review the files before import, or use done-for-you statement conversion.">
+  <link rel="canonical" href="https://obsidianventuresystems.tech/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;polygon points='50,10 90,50 50,90 10,50' fill='%2317694F'/&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="/homepage.css">
+  <meta property="og:title" content="Catch up a client's books from old statements">
+  <meta property="og:description" content="Convert PDF statements in your browser with balance checks where possible, or use done-for-you statement conversion.">
+  <meta property="og:url" content="https://obsidianventuresystems.tech/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://obsidianventuresystems.tech/launch/pdf-to-csv-demo-poster.jpg">
+  <meta property="og:site_name" content="OBSIDIAN Venture Systems">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Catch up a client's books from old statements">
+  <meta name="twitter:description" content="Free in-browser statement conversion and CSV cleaning with clear checks and pricing.">
+  <meta name="twitter:image" content="https://obsidianventuresystems.tech/launch/pdf-to-csv-demo-poster.jpg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "name": "OBSIDIAN Venture Systems",
+    "url": "https://obsidianventuresystems.tech/",
+    "description": "Bank CSV and spreadsheet cleanup for QuickBooks and Xero, with a change log of every edit and possible duplicates flagged instead of deleted.",
+    "founder": { "@type": "Person", "name": "Dustin Rebellato" },
+    "address": { "@type": "PostalAddress", "addressLocality": "Ottawa", "addressRegion": "ON", "addressCountry": "CA" },
+    "areaServed": ["Canada", "Worldwide"]
   }
-}
-</script>
-<style>
-:root{color-scheme:dark;--ink:#0f1a17;--surface:#16241f;--line:#34473e;--text:#eaf0eb;--muted:#b1c1b7;--mint:#99d9bc;--gold:#e9b44c}
-*{box-sizing:border-box}
-body{margin:0;background:var(--ink);color:var(--text);font:1rem/1.5 "Segoe UI",system-ui,sans-serif}
-.wrap{width:min(70rem,calc(100% - 3rem));margin-inline:auto}
-h1,h2,h3,p,figure{margin:0}h1,h2,h3{line-height:1.14;text-wrap:balance}
-h1{font-size:clamp(2.65rem,5.2vw,4.6rem);letter-spacing:-.055em;font-weight:650}
-h1 span{color:var(--mint)}
-h2{font-size:clamp(1.65rem,2.8vw,2.25rem);letter-spacing:-.035em;margin-bottom:1.1rem}
-h3{font-size:1.14rem;font-weight:650}
-a{color:var(--text);text-underline-offset:.2em}a:hover{color:var(--mint)}
-:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
-.skip{position:absolute;left:1rem;top:-6rem;padding:.5rem 1rem;background:var(--text);color:var(--ink);z-index:2}.skip:focus{top:.5rem}
-header{border-bottom:1px solid var(--line)}
-header .wrap,nav{display:flex;align-items:center;gap:1.3rem}header .wrap{justify-content:space-between;min-height:4rem}
-.brand{font-size:.96rem;letter-spacing:.07em;font-weight:750;text-decoration:none;white-space:nowrap}
-.brand::before{content:"";display:inline-block;width:.65rem;height:.65rem;background:#52b697;transform:rotate(45deg);margin-right:.65rem}
-nav a{font-size:.94rem;color:var(--muted);text-decoration:none}nav a:hover{text-decoration:underline}
-.hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:clamp(1.6rem,5vw,4.2rem);padding-block:clamp(2rem,5vw,4.5rem)}
-.hero p{color:var(--muted);font-size:1.1rem;max-width:38ch;margin:1rem 0 1.35rem}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.65rem;padding:.55rem 1rem;border:1px solid #52665a;border-radius:.5rem;text-decoration:none;font-weight:600;white-space:nowrap}
-.btn:hover{border-color:var(--mint)}.primary{background:var(--text);color:var(--ink);border-color:var(--text)}.primary:hover{background:var(--mint);color:var(--ink)}
-video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#090f0c;border:1px solid var(--line);border-radius:.7rem}
-figcaption{font-size:.86rem;color:var(--muted);margin-top:.45rem}
-section,footer{border-top:1px solid var(--line);padding-block:clamp(1.75rem,3vw,2.75rem)}
-.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
-.tool{display:block;padding:1.15rem;background:var(--surface);border:1px solid var(--line);border-radius:.6rem;text-decoration:none}
-.tool:hover{border-color:var(--mint)}.tool strong{display:block;margin-bottom:.25rem;font-size:1.1rem}
-.tool strong::after{content:" ↗";color:var(--mint)}
-.tool span,.terms,.stripe-card p,footer p{color:var(--muted)}.tool span,.stripe-card p,.terms{font-size:.95rem}
-.sample{display:flex;align-items:center;justify-content:space-between;gap:1.25rem;border-left:3px solid var(--gold);padding:1.05rem 1.2rem;background:#202b23;border-radius:.3rem}
-.sample p{margin-top:.4rem;max-width:63ch}
-.ledger{list-style:none;padding:0;margin:.75rem 0 0}.stripe-card{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem .25rem;border-bottom:1px solid var(--line)}
-.stripe-card p{margin-top:.25rem}.stripe-card a{min-width:7.2rem;font-variant-numeric:tabular-nums}
-footer .wrap{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap}footer h2{margin:0}footer a{overflow-wrap:anywhere}
-@media(max-width:760px){.hero{grid-template-columns:1fr}.tools{grid-template-columns:1fr}.wrap{width:min(42rem,calc(100% - 2rem))}.sample{align-items:flex-start;flex-direction:column}nav{gap:.85rem}}
-@media(max-width:460px){header .wrap{align-items:flex-start;flex-direction:column;gap:.35rem;padding-block:.75rem}nav{gap:1.15rem}.stripe-card{align-items:flex-start}.btn{font-size:.93rem}.stripe-card a{min-width:6rem}.hero{gap:1.4rem}}
-</style>
-<script defer src="/count.js"></script>
+  </script>
 </head>
 <body>
-<a class="skip" href="#main-content">Skip to content</a>
-<header id="home"><div class="wrap">
-  <a class="brand" href="/">OBSIDIAN</a>
-  <nav aria-label="Main"><a href="#tools">Free tools</a><a href="#services">Pricing</a><a id="articles" href="/scanner/#bank-import-errors">Guides</a><a href="#contact">Contact</a></nav>
-</div></header>
-<main class="wrap" id="main-content">
-  <div class="hero">
-    <div>
-      <h1>Old bank statements, into <span>QuickBooks and Xero.</span></h1>
-      <p>For catch-up bookkeeping. Convert PDF statements in your browser with balance checks where possible.</p>
-      <a class="btn primary" href="/pdf-to-csv/">Convert a statement free</a>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="OBSIDIAN Venture Systems home"><span class="brand-mark" aria-hidden="true"></span>OBSIDIAN</a>
+      <nav class="main-nav" aria-label="Main">
+        <a href="#tools">Tools</a>
+        <a href="#done-for-you">Done for you</a>
+        <a href="#services">Pricing</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <a class="button button-primary header-cta" href="/pdf-to-csv/">Convert a statement free</a>
     </div>
-    <figure id="demonstrations">
-      <video controls muted playsinline preload="none" width="1280" height="720" aria-label="PDF bank statement to CSV demo" poster="/launch/pdf-to-csv-demo-poster.jpg"><source src="/launch/pdf-to-csv-demo.mp4" type="video/mp4"></video>
-      <figcaption>PDF to CSV demo · 30 seconds</figcaption>
-    </figure>
-  </div>
-  <section id="statement-tools" aria-labelledby="statement-tools-heading">
-    <h2 id="statement-tools-heading">Statement tools</h2>
-    <div class="tools">
-      <a class="tool" href="/pdf-to-csv/"><strong>PDF statement to CSV (beta)</strong><span>Runs in your browser, so your statement is never uploaded. Checks balances where possible and stops the export if a balance check fails. Reads text PDFs and, in beta, scanned ones.</span></a>
+  </header>
+
+  <main id="main-content">
+    <div class="hero-band">
+    <section class="hero wrap" id="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Catch-up bookkeeping</p>
+        <h1 id="hero-title">Catch up a client's books from their old statements.</h1>
+        <p class="hero-intro">Convert PDF statements in your browser, check the files before import, or send statements for done-for-you conversion.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="/pdf-to-csv/">Convert a statement free</a>
+          <a class="text-link" href="#demonstrations">Watch the 30-second demo</a>
+        </div>
+      </div>
+
+      <figure class="statement-card" aria-labelledby="statement-caption">
+        <figcaption id="statement-caption" class="statement-heading">
+          <span>Sample statement</span>
+          <span class="sample-label">Illustrative data</span>
+        </figcaption>
+        <dl class="statement-meta">
+          <div><dt>Account</dt><dd>Business chequing</dd></div>
+          <div><dt>Period</dt><dd>June 1–30</dd></div>
+        </dl>
+        <table class="statement-table" aria-label="Illustrative statement transactions and balances">
+          <thead><tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Amount</th><th scope="col">Balance</th></tr></thead>
+          <tbody>
+            <tr><td>Jun 01</td><td>Opening balance</td><td>—</td><td>$4,210.55</td></tr>
+            <tr><td>Jun 04</td><td>Card purchase</td><td>−$1,120.40</td><td>$3,090.15</td></tr>
+            <tr><td>Jun 12</td><td>Bank fee</td><td>−$12.18</td><td>$3,077.97</td></tr>
+            <tr><td>Jun 21</td><td>Supplier</td><td>−$169.60</td><td>$2,908.37</td></tr>
+            <tr><td>Jun 30</td><td>Closing balance</td><td>—</td><td>$2,908.37</td></tr>
+          </tbody>
+        </table>
+        <p class="balance-status" id="balance-status"><span class="checkmark" aria-hidden="true">✓</span><span><strong>Balance check passed.</strong> Example: opening balance plus transactions matches the closing balance.</span></p>
+      </figure>
+    </section>
     </div>
-  </section>
-  <section id="done-for-you" aria-labelledby="done-for-you-heading">
-    <h2 id="done-for-you-heading">Done-for-you PDF statement conversion</h2>
-    <ol>
-      <li>Email PDF statements to <a href="mailto:hello@obsidianventuresystems.tech">hello@obsidianventuresystems.tech</a>. We check them for free before charging anything.</li>
-      <li>Pay only for statements that pass the check: text PDFs are CA$5 each (minimum 5); scanned PDFs are CA$8 each (minimum 4). After the check, we reply with a payment link for the passing statements. If fewer than the minimum pass, we send a one-off invoice for just those statements instead. Statements we can't convert are never charged.</li>
-      <li>Your CSVs are delivered by email within 2 business days. Dustin, the founder, checks every delivery and sends it himself.</li>
-      <li>Statements are never sent to an AI service. Files, working copies and your email are deleted 7 days after delivery, or sooner if you ask.</li>
-    </ol>
-    <a class="btn primary" href="mailto:hello@obsidianventuresystems.tech?subject=PDF%20statements%20for%20conversion">Email your statements</a>
-  </section>
-  <section id="tools" aria-labelledby="tools-heading">
-    <h2 id="tools-heading">Free tools</h2>
-    <div class="tools">
-      <a class="tool" href="/scanner/"><strong>Check My CSV</strong><span>Find duplicate rows, missing values and uneven columns.</span></a>
-      <a class="tool" href="/dataproof-lite/"><strong>Free CSV cleaner</strong><span>Trim stray spaces and standardize unambiguous dates.</span></a>
-      <a class="tool" href="/contact-cleaner/"><strong>Contact list cleaner</strong><span>Lowercase emails, format phone numbers and flag duplicates in your browser.</span></a>
+
+    <section class="promise-band" id="promises" aria-label="Statement service details">
+      <div class="wrap promise-grid">
+        <article class="promise"><span class="promise-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 8h17"/><circle cx="6.5" cy="6" r=".55"/><circle cx="9" cy="6" r=".55"/></svg></span><h2>Runs in your browser.</h2><p>The PDF statement converter keeps the statement in your browser.</p></article>
+        <article class="promise"><span class="promise-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.5 19 6v5.3c0 4.5-3.1 7.5-7 9.2-3.9-1.7-7-4.7-7-9.2V6l7-2.5Z"/><path d="m8.5 12.1 2.2 2.2 4.8-5"/></svg></span><h2>Checks before export.</h2><p>It checks balances where possible and stops export if a balance check fails.</p></article>
+        <article class="promise"><span class="promise-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9 3.5v3M15 3.5v3M9 17.5v3M15 17.5v3M3.5 9h3M3.5 15h3M17.5 9h3M17.5 15h3M4 4l16 16"/></svg></span><h2>Never sent to an AI service.</h2><p>Done-for-you statements are never sent to an AI service.</p></article>
+        <article class="promise"><span class="promise-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.5-3.4 3.5-5.5 7.5-5.5s7 2.1 7.5 5.5"/></svg></span><h2>Checked by a person.</h2><p>Dustin, the founder, checks every done-for-you delivery and sends it himself.</p></article>
+      </div>
+    </section>
+
+    <section class="wrap section-block" id="catch-up" aria-labelledby="catch-up-title">
+      <div class="section-heading">
+        <p class="eyebrow">Three steps</p>
+        <h2 id="catch-up-title">How a catch-up runs</h2>
+      </div>
+      <ol class="steps-grid">
+        <li class="step-card">
+          <span class="step-number">Step 1</span>
+          <h3>Convert old statements</h3>
+          <p>Use the PDF statement to CSV converter.</p>
+          <a class="text-link" href="/pdf-to-csv/">Open the converter</a>
+        </li>
+        <li class="step-card">
+          <span class="step-number">Step 2</span>
+          <h3>Check files before import</h3>
+          <p>Open Catch-up Check before importing the files.</p>
+          <a class="text-link" href="/catchup-check/">Open Catch-up Check</a>
+        </li>
+        <li class="step-card">
+          <span class="step-number">Step 3</span>
+          <h3>Send them to us</h3>
+          <p>Email PDF statements. We check them for free before charging anything.</p>
+          <a class="text-link" href="#done-for-you">See done-for-you pricing</a>
+        </li>
+      </ol>
+    </section>
+
+    <section class="demo-section" id="demonstrations" aria-labelledby="demo-title">
+      <div class="wrap demo-inner">
+        <div>
+          <p class="eyebrow">PDF to CSV</p>
+          <h2 id="demo-title">Watch the 30-second demo</h2>
+        </div>
+        <figure class="video-frame">
+          <video controls muted playsinline preload="none" width="1280" height="720" aria-label="PDF bank statement to CSV demo" poster="/launch/pdf-to-csv-demo-poster.jpg"><source src="/launch/pdf-to-csv-demo.mp4" type="video/mp4"></video>
+          <figcaption>PDF to CSV demo · 30 seconds</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap section-block done-for-you" id="done-for-you" aria-labelledby="done-title">
+      <div class="service-panel">
+        <div class="service-copy">
+          <p class="eyebrow">Prefer to send the PDFs?</p>
+          <h2 id="done-title">Done-for-you statement conversion</h2>
+          <p>Email PDF statements to <a class="address-link" href="mailto:hello@obsidianventuresystems.tech">hello@obsidianventuresystems.tech</a>. We check them for free before charging anything. Your CSVs are delivered by email within 2 business days.</p>
+          <a class="button button-light" href="mailto:hello@obsidianventuresystems.tech?subject=PDF%20statements%20for%20conversion">Email your statements</a>
+        </div>
+        <div class="service-rates" aria-label="Statement conversion prices">
+          <article class="rate-card"><p>Text PDF</p><h3>CA$5</h3><p>per statement, minimum 5</p></article>
+          <article class="rate-card"><p>Scanned PDF</p><h3>CA$8</h3><p>per statement, minimum 4</p></article>
+          <p class="rate-conditions">After the check, we reply with a payment link for the statements that pass. If fewer than the minimum pass, we send a one-off invoice for just those statements. Statements we can't convert are never charged.</p>
+        </div>
+        <ul class="service-promises">
+          <li>Dustin, the founder, checks every delivery and sends it himself.</li>
+          <li>Statements are never sent to an AI service.</li>
+          <li>Files, working copies and your email are deleted 7 days after delivery, or sooner if you ask.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="free-tools-band" id="tools" aria-labelledby="tools-title">
+      <div class="wrap section-block free-tools">
+      <div class="section-heading">
+        <p class="eyebrow">Free CSV tools</p>
+        <h2 id="tools-title">Free CSV tools</h2>
+      </div>
+      <div class="tool-grid">
+        <a class="tool-card" href="/scanner/"><span class="tool-name">Check My CSV</span><span>Find duplicate rows, missing values and uneven columns.</span></a>
+        <a class="tool-card" href="/dataproof-lite/"><span class="tool-name">Free CSV cleaner</span><span>Trim stray spaces and standardize unambiguous dates.</span></a>
+        <a class="tool-card" href="/contact-cleaner/"><span class="tool-name">Contact list cleaner</span><span>Lowercase emails, format phone numbers and flag duplicates in your browser.</span></a>
+      </div>
+      </div>
+    </section>
+
+    <section class="pricing-section" id="services" aria-labelledby="pricing-title">
+      <div class="wrap section-block">
+        <div class="section-heading">
+          <p class="eyebrow">CSV services</p>
+          <h2 id="pricing-title">CSV cleaning prices</h2>
+        </div>
+
+        <div class="sample-offer">
+          <div>
+            <h3>First 25 rows free</h3>
+            <p>Email only a redacted CSV or TSV extract (up to 25 data rows, 1 MiB). Remove names, contact and account details. Never send passwords or card numbers. Email attachments go to our Gmail inbox. One sample per person or business. We reply with the cleaned sample, change log and review list, or explain what we need to proceed.</p>
+          </div>
+          <a class="button button-primary" href="mailto:obsidian1change1the1world@gmail.com?subject=Free%20sample%20clean">Email for a free sample</a>
+        </div>
+        <p class="terms">Blank lines are excluded from cleaning. Duplicate and conflicting records are kept for review. Before paying, contact <a class="address-link" href="mailto:hello@obsidianventuresystems.tech">hello@obsidianventuresystems.tech</a> to agree scope and a private transfer route. Use a redacted CSV. After checkout, use the checkout email address and include your receipt number when submitting the file by the agreed route. Paid orders are delivered within 24 hours of a verified payment.</p>
+
+        <ul class="pricing-grid" aria-label="CSV cleaning prices">
+          <li class="price-card"><div><h3>CSV Cleaning Starter</h3><p>Up to 50 data rows. Cleaned file, change log and exceptions report.</p></div><a class="button button-primary" href="https://buy.stripe.com/14A9AT0qB6wc22Sffp7N600">Pay CA$15</a></li>
+          <li class="price-card"><div><h3>Duplicate Detection &amp; Audit</h3><p>Up to 2,000 data rows. Read-only duplicate report with row numbers.</p></div><a class="button button-primary" href="https://buy.stripe.com/7sY9ATehrdYEfTI7MX7N601">Pay CA$29</a></li>
+          <li class="price-card"><div><h3>Spreadsheet Quality Audit</h3><p>Up to 100 rows, 30 columns and 1 MiB. Read-only findings and a profile of each column.</p></div><a class="button button-primary" href="https://buy.stripe.com/aFadR98X72fW5f4aZ97N602">Pay CA$39</a></li>
+          <li class="price-card"><div><h3>Full File CSV Cleaning</h3><p>Up to 2,000 data rows. Cleaned file, change log and exceptions report.</p></div><a class="button button-primary" href="https://buy.stripe.com/dRm9AT6OZ9IofTId7h7N603">Pay CA$49</a></li>
+        </ul>
+        <p class="disclaimer">We don't guarantee a QuickBooks or Xero import will succeed.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="wrap footer-inner">
+      <div>
+        <p class="footer-brand">OBSIDIAN Venture Systems</p>
+        <p>Ottawa, Ontario. Built and run by Dustin Rebellato.</p>
+      </div>
+      <div class="footer-links">
+        <a class="address-link" href="mailto:hello@obsidianventuresystems.tech">hello@obsidianventuresystems.tech</a>
+        <a class="text-link" href="/trust/">How we handle your files and data</a>
+      </div>
     </div>
-  </section>
-  <section id="services" aria-labelledby="price-heading">
-    <h2 id="price-heading">Pricing</h2>
-    <div class="sample free-sample-offer">
-      <div><h3>First 25 rows free</h3><p class="terms">Email only a redacted CSV or TSV extract (up to 25 data rows, 1 MiB). Remove names, contact and account details. Never send passwords or card numbers. Email attachments go to our Gmail inbox. One sample per person or business. We reply with the cleaned sample, change log and review list, or explain what we need to proceed.</p></div>
-      <a class="btn primary" href="mailto:obsidian1change1the1world@gmail.com?subject=Free%20sample%20clean">Email for a free sample</a>
-    </div>
-    <p class="terms">Blank lines are excluded from cleaning. Duplicate and conflicting records are kept for review. Before paying, contact <a href="mailto:hello@obsidianventuresystems.tech">hello@obsidianventuresystems.tech</a> to agree scope and a private transfer route. Use a redacted CSV. After checkout, use the checkout email address and include your receipt number when submitting the file by the agreed route. Paid orders are delivered within 24 hours of a verified payment.</p>
-    <ul class="ledger">
-      <li class="stripe-card"><div><h3>CSV Cleaning Starter</h3><p>Up to 50 data rows. Cleaned file, change log and exceptions report.</p></div><a class="btn" href="https://buy.stripe.com/14A9AT0qB6wc22Sffp7N600">Pay CA$15</a></li>
-      <li class="stripe-card"><div><h3>Full File CSV Cleaning</h3><p>Up to 2,000 data rows. Cleaned file, change log and exceptions report.</p></div><a class="btn" href="https://buy.stripe.com/dRm9AT6OZ9IofTId7h7N603">Pay CA$49</a></li>
-      <li class="stripe-card"><div><h3>Duplicate Detection &amp; Audit</h3><p>Up to 2,000 data rows. Read-only duplicate report with row numbers.</p></div><a class="btn" href="https://buy.stripe.com/7sY9ATehrdYEfTI7MX7N601">Pay CA$29</a></li>
-      <li class="stripe-card"><div><h3>Spreadsheet Quality Audit</h3><p>Up to 100 rows, 30 columns and 1 MiB. Read-only findings and a profile of each column.</p></div><a class="btn" href="https://buy.stripe.com/aFadR98X72fW5f4aZ97N602">Pay CA$39</a></li>
-    </ul>
-    <p class="terms">We don't guarantee a QuickBooks or Xero import will succeed.</p>
-  </section>
-</main>
-<footer id="contact"><div class="wrap"><h2>Contact</h2><a href="mailto:hello@obsidianventuresystems.tech">hello@obsidianventuresystems.tech</a></div><p class="count-note">This site counts visits and a few button clicks anonymously, with no cookies, using Umami. Nothing from a file you open here is ever sent. <a href="/trust/">How we handle your files and data</a></p>
-</footer>
-</body></html>
+  </footer>
+</body>
+</html>
