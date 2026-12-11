@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none';">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <title>Catch-up Check — Local CSV review</title>
+</head>
+<body>
+  <header class="site-bar">Statement tools <span>Catch-up Check · Beta</span></header>
+  <main>
+    <p class="eyebrow">FREE · RUNS IN THIS BROWSER</p>
+    <h1>Catch-up Check</h1>
+    <p class="lead">A first review of bank and card CSVs before ledger import. Your selected files are read in this browser and are not uploaded or saved by this page.</p>
+
+    <section class="privacy" aria-label="Privacy and review note">
+      <strong>Your file stays here.</strong>
+      <p>No account connection, sign-in, analytics, or background upload. Each result is a prompt to check the original statement. This page does not determine fraud, missing money, or confirmed duplicates.</p>
+    </section>
+
+    <section aria-labelledby="file-title">
+      <h2 id="file-title">1. Choose CSV files</h2>
+      <label class="file-label">Bank or card CSVs
+        <input id="files" type="file" accept=".csv,text/csv,.tsv,text/tab-separated-values" multiple>
+      </label>
+      <p class="hint">Use one file per account where possible. Converter CSV output is supported. Do not choose workbooks or PDFs.</p>
+      <div id="file-options" class="file-options" aria-live="polite"></div>
+      <button id="analyze" class="primary" type="button" disabled>Review selected files</button>
+      <p id="status" role="status" aria-live="polite">Choose one or more CSV files to begin.</p>
+    </section>
+
+    <div id="results" hidden>
+      <section aria-labelledby="duplicate-title">
+        <h2 id="duplicate-title">2. Likely duplicates</h2>
+        <p class="hint">Rows with matching fields are candidates only. Nothing is removed or merged.</p>
+        <ul id="duplicates" class="result-list"></ul>
+      </section>
+      <section aria-labelledby="unusual-title">
+        <h2 id="unusual-title">3. Unusual transactions</h2>
+        <p class="hint">Each prompt names its rule and the amount of selected history available.</p>
+        <ul id="unusual" class="result-list"></ul>
+      </section>
+      <section aria-labelledby="missing-title">
+        <h2 id="missing-title">4. Coverage, balance and transfer review</h2>
+        <p class="hint">Coverage and balance prompts are check requests. A gap can also mean no activity or an incomplete export.</p>
+        <ul id="missing" class="result-list"></ul>
+      </section>
+      <section class="download-row">
+        <button id="download" type="button" disabled>Download findings (CSV)</button>
+        <span id="summary" class="hint"></span>
+      </section>
+    </div>
+
+    <footer>Review the original bank or card statement before acting on a prompt. No result guarantees import acceptance.</footer>
+  </main>
+  <script src="./checker.js"></script>
+  <script>
+    'use strict';
+    (() => {
+      const $ = id => document.getElementById(id);
+      const fileInput = $('files'), optionRoot = $('file-options'), analyzeButton = $('analyze');
+      let selectedFiles = [], latestResult = null;
+      const text = (tag, value, className) => { const node = document.createElement(tag); node.textContent = value; if (className) node.className = className; return node; };
+
+      function renderOptions() {
+        selectedFiles = Array.from(fileInput.files || []);
+        optionRoot.replaceChildren(); latestResult = null; $('results').hidden = true; $('download').disabled = true;
+        analyzeButton.disabled = selectedFiles.length === 0;
+        if (!selectedFiles.length) { $('status').textContent = 'Choose one or more CSV files to begin.'; return; }
+        selectedFiles.forEach((file, index) => {
+          const card = document.createElement('fieldset'); card.className = 'file-card';
+          const legend = text('legend', file.name); card.append(legend);
+          const grid = document.createElement('div'); grid.className = 'settings-grid';
+          const addInput = (labelText, id, type, placeholder = '') => {
+            const label = document.createElement('label'); label.textContent = labelText;
+            const input = document.createElement('input'); input.id = id; input.type = type; input.placeholder = placeholder;
+            if (type === 'date') input.autocomplete = 'off';
+            label.append(input); grid.append(label); return input;
+          };
+          addInput('Account name (leave blank only if the CSV has an Account column)', `account-${index}`, 'text', 'e.g. Household Chequing');
+          addInput('Currency (leave blank only if the CSV has a Currency column)', `currency-${index}`, 'text', 'CAD');
+          const signLabel = document.createElement('label'); signLabel.textContent = 'Amount direction';
+          const sign = document.createElement('select'); sign.id = `sign-${index}`;
+          [['','Choose if Amount is signed'],['negative-outflow','Negative = money out'],['positive-outflow','Positive = money out']].forEach(([value,label]) => { const option=document.createElement('option'); option.value=value; option.textContent=label; sign.append(option); });
+          signLabel.append(sign); grid.append(signLabel);
+          const dateLabel = document.createElement('label'); dateLabel.textContent = 'Numeric date order';
+          const dateOrder = document.createElement('select'); dateOrder.id = `date-order-${index}`;
+          [['auto','Auto only when unambiguous'],['DMY','Day / month / year'],['MDY','Month / day / year']].forEach(([value,label]) => { const option=document.createElement('option'); option.value=value; option.textContent=label; dateOrder.append(option); });
+          dateLabel.append(dateOrder); grid.append(dateLabel);
+          addInput('Statement coverage start (optional)', `coverage-start-${index}`, 'date');
+          addInput('Statement coverage end (optional)', `coverage-end-${index}`, 'date');
+          card.append(grid);
+          const note = text('p', 'If the file contains explicit Account or Currency columns, those values are used. Signed Amount files need a direction choice.'); note.className='hint'; card.append(note);
+          optionRoot.append(card);
+        });
+        $('status').textContent = `${selectedFiles.length} file${selectedFiles.length === 1 ? '' : 's'} selected. Confirm each file’s account, currency, amount direction, and any known coverage dates.`;
+      }
+
+      function addReviewItem(list, title, body, details = '') {
+        const item = document.createElement('li'); item.className = 'review-item';
+        item.append(text('strong', title)); item.append(text('p', body));
+        if (details) item.append(text('small', details));
+        list.append(item);
+      }
+
+      function render() {
+        const result = latestResult;
+        $('duplicates').replaceChildren(); $('unusual').replaceChildren(); $('missing').replaceChildren();
+        result.duplicates.forEach(item => {
+          const rows = item.records.map(row => `${row.sourceFile}, row ${row.sourceRow}`).join('; ');
+          addReviewItem($('duplicates'), 'Review duplicate candidate', item.reason, `Rule: ${item.rule}. Matching fields: ${item.matchingFields.join(', ')}. Source rows: ${rows}.`);
+        });
+        result.unusual.forEach(item => {
+          addReviewItem($('unusual'), item.reason, `${item.description} · ${item.date} · ${CatchupCheck.formatCents(item.amountCents)} · ${item.account}`, `Rule: ${item.rule}. Prior sample size: ${item.sampleSize}. Source: ${item.sourceFile}, row ${item.sourceRow}.`);
+        });
+        result.missing.forEach(item => {
+          const period = item.month || (item.from && item.to ? `${item.from} to ${item.to}` : item.date || '');
+          const difference = item.differenceCents == null ? '' : ` Difference: ${CatchupCheck.formatCents(item.differenceCents)}.`;
+          addReviewItem($('missing'), item.account ? `${item.account}${period ? ` · ${period}` : ''}` : (item.rule === 'unmatched-transfer-candidate' ? 'Unmatched transfer candidate' : item.rule), item.reason + difference, `Rule: ${item.rule}.`);
+        });
+        result.transferPairs.forEach(item => {
+          const rows = item.records.map(row => `${row.account} · ${row.date} · ${CatchupCheck.formatCents(row.amountCents)} · ${row.sourceFile}, row ${row.sourceRow}`).join(' ↔ ');
+          addReviewItem($('missing'), 'Matched transfer candidate · review, not a missing-item claim', rows, `Rule: ${item.rule}. ${item.reason}`);
+        });
+        if (!result.duplicates.length) $('duplicates').append(text('li', 'No duplicate candidates under these matching rules.', 'empty-result'));
+        if (!result.unusual.length) $('unusual').append(text('li', 'No unusual-transaction prompts under these rules.', 'empty-result'));
+        if (!result.missing.length && !result.transferPairs.length) $('missing').append(text('li', 'No coverage, balance, or transfer prompts were generated.', 'empty-result'));
+        $('summary').textContent = `${result.transactions.length} rows reviewed across ${result.sourceFiles.length} files. Every item remains for bookkeeper review.`;
+        $('results').hidden = false; $('download').disabled = false;
+      }
+
+      fileInput.addEventListener('change', renderOptions);
+      analyzeButton.addEventListener('click', async () => {
+        analyzeButton.disabled = true; latestResult = null; $('results').hidden = true;
+        $('status').textContent = 'Reading files locally…';
+        try {
+          const files = await Promise.all(selectedFiles.map(async (file, index) => ({
+            name: file.name,
+            data: new Uint8Array(await file.arrayBuffer()),
+            metadata: {
+              accountName: $(`account-${index}`).value.trim(),
+              currency: $(`currency-${index}`).value.trim(),
+              signConvention: $(`sign-${index}`).value,
+              dateOrder: $(`date-order-${index}`).value,
+              coverageStart: $(`coverage-start-${index}`).value,
+              coverageEnd: $(`coverage-end-${index}`).value
+            }
+          })));
+          latestResult = CatchupCheck.analyze(files);
+          render(); $('status').textContent = 'Review ready. No file content was sent or saved by this page.';
+        } catch (error) {
+          $('status').textContent = error && error.message ? error.message : 'The files could not be analyzed. No partial results were produced.';
+        } finally { analyzeButton.disabled = selectedFiles.length === 0; }
+      });
+      $('download').addEventListener('click', () => {
+        if (!latestResult) return;
+        const blob = new Blob([CatchupCheck.findingsCSV(latestResult)], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob); const anchor = document.createElement('a');
+        anchor.href = url; anchor.download = 'catchup-check-findings.csv'; anchor.click();
+        URL.revokeObjectURL(url);
+      });
+    })();
+  </script>
+</body>
+</html>

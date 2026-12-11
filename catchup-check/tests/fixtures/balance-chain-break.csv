@@ -1,0 +1,3 @@
+Account,Statement,Statement Start,Statement End,Date,Description,Amount,Opening Balance,Closing Balance,Currency
+Household Chequing,AUG-2026,2026-08-01,2026-08-31,2026-08-02,COMMUNITY PAYROLL,2000.00,1000.00,3000.00,CAD
+Household Chequing,SEP-2026,2026-09-01,2026-09-30,2026-09-02,OTTAWA WATER SERVICE,-1200.00,2998.50,1798.50,CAD
