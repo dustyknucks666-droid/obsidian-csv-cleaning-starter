@@ -269,17 +269,19 @@
       };
       transactions.push(record);
       const statementKey = `${account}\u0000${currency}\u0000${statementId}`;
-      const summary = statements.get(statementKey) || { account, currency, statementId, coverage, sourceFile: name, opening: null, closing: null };
+      const summary = statements.get(statementKey) || { account, currency, statementId, coverage, sourceFile: name, opening: null, closing: null, openingSourceRow: null, closingSourceRow: null };
       const opening = getCell(source, idx.opening);
       const closing = getCell(source, idx.closing);
       if (opening) {
         const cents = parseMoney(opening);
         if (summary.opening != null && summary.opening !== cents) fail(`Opening balance changes inside statement “${statementId}”.`);
+        if (summary.opening == null) summary.openingSourceRow = source.line;
         summary.opening = cents;
       }
       if (closing) {
         const cents = parseMoney(closing);
         if (summary.closing != null && summary.closing !== cents) fail(`Closing balance changes inside statement “${statementId}”.`);
+        if (summary.closing == null) summary.closingSourceRow = source.line;
         summary.closing = cents;
       }
       if (coverage) {
@@ -314,11 +316,29 @@
     return sorted.length % 2 ? sorted[mid] : Math.round((sorted[mid-1] + sorted[mid]) / 2);
   }
 
+  const RULE_DESCRIPTIONS = Object.freeze({
+    'same-transaction-signature': 'Groups rows with matching account, currency, date, amount, and reference or normalized description for review.',
+    'first-time-in-these-files': 'Flags the first occurrence of a payee in the selected files.',
+    'payee-amount-outlier': 'Compares a row with at least five earlier selected rows for the same payee, account, and currency.',
+    'round-amount-context': 'Shows round-amount transactions as low-priority context prompts.',
+    'weekend-date-context': 'Shows weekend-dated transactions as low-priority context prompts.',
+    'declared-coverage-gap': 'Checks for uncovered dates between declared statement ranges.',
+    'no-rows-in-declared-month': 'Checks declared coverage months that contain no transaction rows.',
+    'balance-chain-break': 'Compares the closing balance of one statement with the next statement opening balance.',
+    'balance-chain-not-checkable': 'Reports when adjacent statements do not contain balances needed for comparison.',
+    'equal-opposite-transfer': 'Finds equal and opposite transfer-labelled rows across covered accounts.',
+    'unmatched-transfer-candidate': 'Checks a covered transfer-labelled row for an equal and opposite row in another loaded account.'
+  });
+
   function analyze(files) {
     if (!Array.isArray(files) || !files.length) fail('Choose at least one CSV file.');
     const parsed = files.map(parseFile);
     const transactions = parsed.flatMap(item => item.transactions).sort((a,b) => a.date.localeCompare(b.date) || a.sourceFile.localeCompare(b.sourceFile) || a.sourceRow-b.sourceRow);
     const duplicates = [], unusual = [], missing = [], transferPairs = [];
+    const rulesRun = new Set([
+      'same-transaction-signature', 'first-time-in-these-files',
+      'round-amount-context', 'weekend-date-context'
+    ]);
 
     const duplicateGroups = new Map();
     for (const tx of transactions) {
@@ -345,6 +365,7 @@
       const prior = payeeHistory.get(key) || [];
       if (!prior.length) unusual.push(unusualItem(tx, 'first-time-in-these-files', 'First time this payee appears in the selected files; it may be normal.', 0, 'informational'));
       if (prior.length >= 5) {
+        rulesRun.add('payee-amount-outlier');
         const amounts = prior.map(value => Math.abs(value.amountCents));
         const center = median(amounts);
         const mad = median(amounts.map(value => Math.abs(value-center)));
@@ -366,7 +387,9 @@
     const coverageByAccount = new Map();
     for (const tx of transactions) if (tx.coverage) {
       const list = coverageByAccount.get(tx.account) || [];
-      if (!list.some(item => item.start === tx.coverage.start && item.end === tx.coverage.end)) list.push({ start: tx.coverage.start, end: tx.coverage.end, sourceFile: tx.sourceFile });
+      const existing = list.find(item => item.start === tx.coverage.start && item.end === tx.coverage.end);
+      if (existing) existing.sourceFiles = [...new Set([...existing.sourceFiles, tx.sourceFile])];
+      else list.push({ start: tx.coverage.start, end: tx.coverage.end, sourceFiles: [tx.sourceFile] });
       coverageByAccount.set(tx.account, list);
     }
     for (const [account, ranges] of coverageByAccount.entries()) {
@@ -376,22 +399,37 @@
         const last = mergedRanges[mergedRanges.length - 1];
         if (last && dateMillis(range.start) <= dateMillis(addDays(last.end, 1))) {
           if (range.end > last.end) last.end = range.end;
-          last.sourceFiles = [...new Set([...last.sourceFiles, range.sourceFile])];
-        } else mergedRanges.push({ ...range, sourceFiles: [range.sourceFile] });
+          last.sourceFiles = [...new Set([...last.sourceFiles, ...range.sourceFiles])];
+        } else mergedRanges.push({ ...range, sourceFiles: [...range.sourceFiles] });
       }
       coverageByAccount.set(account, mergedRanges);
+      if (mergedRanges.length > 1) rulesRun.add('declared-coverage-gap');
+      if (mergedRanges.length) rulesRun.add('no-rows-in-declared-month');
       for (let i = 1; i < mergedRanges.length; i += 1) {
         const previous = mergedRanges[i-1], current = mergedRanges[i];
         if (!previous || !current) continue;
         if (dateMillis(current.start) > dateMillis(addDays(previous.end, 1))) {
-          missing.push({ rule: 'declared-coverage-gap', status: 'review', account, from: addDays(previous.end, 1), to: addDays(current.start, -1), reason: 'No selected statement covers this date range; confirm whether a statement is absent.' });
+          const accountRows = transactions.filter(tx => tx.account === account);
+          const previousRows = accountRows.filter(tx => previous.sourceFiles.includes(tx.sourceFile) && tx.date <= previous.end).sort((a,b) => a.date.localeCompare(b.date) || a.sourceRow-b.sourceRow);
+          const currentRows = accountRows.filter(tx => current.sourceFiles.includes(tx.sourceFile) && tx.date >= current.start).sort((a,b) => a.date.localeCompare(b.date) || a.sourceRow-b.sourceRow);
+          const records = [previousRows.at(-1), currentRows[0]].filter(Boolean).map(sourceOf);
+          missing.push({ rule: 'declared-coverage-gap', status: 'review', account, from: addDays(previous.end, 1), to: addDays(current.start, -1), sourceFiles: [...new Set([...previous.sourceFiles, ...current.sourceFiles])], records, reason: 'No selected statement covers this date range; confirm whether a statement is absent.' });
         }
       }
       const accountTx = transactions.filter(tx => tx.account === account);
       for (const range of mergedRanges) {
         for (const month of monthList(range.start, range.end)) {
           const hasRow = accountTx.some(tx => monthOf(tx.date) === month && tx.date >= range.start && tx.date <= range.end);
-          if (!hasRow) missing.push({ rule: 'no-rows-in-declared-month', status: 'review', account, month, reason: 'No transaction rows appear in this declared coverage month; confirm no activity versus an incomplete export.' });
+          if (!hasRow) {
+            const start = `${month}-01`;
+            const [year, monthNumber] = month.split('-').map(Number);
+            const nextMonth = new Date(Date.UTC(year, monthNumber, 1)).toISOString().slice(0, 10);
+            const coveredRows = accountTx.filter(tx => tx.coverage && range.sourceFiles.includes(tx.sourceFile) && tx.coverage.start <= start && tx.coverage.end >= start && tx.date >= tx.coverage.start && tx.date <= tx.coverage.end);
+            const before = coveredRows.filter(tx => tx.date < start).sort((a,b) => b.date.localeCompare(a.date) || b.sourceRow-a.sourceRow)[0];
+            const after = coveredRows.filter(tx => tx.date >= nextMonth).sort((a,b) => a.date.localeCompare(b.date) || a.sourceRow-b.sourceRow)[0];
+            const records = [before, after].filter(Boolean).map(sourceOf);
+            missing.push({ rule: 'no-rows-in-declared-month', status: 'review', account, month, sourceFiles: range.sourceFiles, records, reason: 'No transaction rows appear in this declared coverage month; confirm no activity versus an incomplete export.' });
+          }
         }
       }
     }
@@ -409,32 +447,48 @@
         const previous = list[i-1], current = list[i];
         if (previous.currency !== current.currency) continue;
         if (previous.closing == null || current.opening == null) {
-          missing.push({ rule: 'balance-chain-not-checkable', status: 'review', account, from: previous.coverage.end, to: current.coverage.start, reason: 'Opening or closing balance was not provided for both statements; balance chaining is not checkable.' });
+          rulesRun.add('balance-chain-not-checkable');
+          missing.push({ rule: 'balance-chain-not-checkable', status: 'review', account, from: previous.coverage.end, to: current.coverage.start, sourceFiles: [previous.sourceFile, current.sourceFile], records: statementBoundaryRows(previous, transactions, 'last').concat(statementBoundaryRows(current, transactions, 'first')), reason: 'Opening or closing balance was not provided for both statements; balance chaining is not checkable.' });
         } else if (previous.closing !== current.opening) {
+          rulesRun.add('balance-chain-break');
           const differenceCents = current.opening-previous.closing;
-          missing.push({ rule: 'balance-chain-break', status: 'review', account, from: previous.coverage.end, to: current.coverage.start, differenceCents, reason: `Next opening balance differs from the prior closing balance by ${formatCents(differenceCents)}.` });
+          missing.push({ rule: 'balance-chain-break', status: 'review', account, from: previous.coverage.end, to: current.coverage.start, differenceCents, sourceFiles: [previous.sourceFile, current.sourceFile], records: statementBoundaryRows(previous, transactions, 'last').concat(statementBoundaryRows(current, transactions, 'first')), reason: `Next opening balance differs from the prior closing balance by ${formatCents(differenceCents)}.` });
+        } else {
+          rulesRun.add('balance-chain-break');
         }
       }
     }
 
     const transferRows = transactions.filter(tx => /\b(?:TRANSFER|XFER)\b/i.test(tx.description));
+    if (transferRows.length) rulesRun.add('equal-opposite-transfer');
     const paired = new Set();
     for (const tx of transferRows) {
       if (paired.has(tx)) continue;
       const match = transferRows.find(other => other !== tx && !paired.has(other) && other.account !== tx.account && other.currency === tx.currency && other.amountCents === -tx.amountCents && Math.abs(dateMillis(other.date)-dateMillis(tx.date)) <= 3*86400000 && coverageContains(coverageByAccount.get(tx.account), tx.date) && coverageContains(coverageByAccount.get(other.account), other.date));
       if (match) {
         paired.add(tx); paired.add(match);
-        transferPairs.push({ rule: 'equal-opposite-transfer', status: 'review', reason: 'Equal and opposite amounts are within three days across two accounts with declared coverage; confirm this is an internal transfer.', records: [tx,match].map(sourceOf) });
+        transferPairs.push({ rule: 'equal-opposite-transfer', status: 'review', reason: 'Equal and opposite amounts are within three days across two accounts with declared coverage; confirm this is an internal transfer.', sourceFiles: [...new Set([tx.sourceFile, match.sourceFile])], records: [tx,match].map(sourceOf) });
       } else if (accountNames.some(name => name !== tx.account) && coverageContains(coverageByAccount.get(tx.account), tx.date)) {
         const otherCovered = accountNames.some(name => name !== tx.account && coverageContains(coverageByAccount.get(name), tx.date));
-        if (otherCovered) missing.push({ rule: 'unmatched-transfer-candidate', status: 'review', account: tx.account, date: tx.date, reason: 'Transfer-labelled row has no equal and opposite row in another loaded account with coverage for this date.' });
+        if (otherCovered) {
+          rulesRun.add('unmatched-transfer-candidate');
+          missing.push({ rule: 'unmatched-transfer-candidate', status: 'review', account: tx.account, date: tx.date, sourceFiles: [tx.sourceFile], records: [sourceOf(tx)], reason: 'Transfer-labelled row has no equal and opposite row in another loaded account with coverage for this date.' });
+        }
       }
     }
-    return { transactions, duplicates, unusual, missing, transferPairs, sourceFiles: parsed.map(item => ({ name:item.name, rows:item.transactions.length, delimiter:item.delimiter, currency:item.currency })) };
+    return { transactions, duplicates, unusual, missing, transferPairs, rulesRun: [...rulesRun], sourceFiles: parsed.map(item => ({ name:item.name, rows:item.transactions.length, delimiter:item.delimiter, currency:item.currency })) };
+  }
+
+  function statementBoundaryRows(statement, transactions, side) {
+    const rows = transactions.filter(tx => tx.sourceFile === statement.sourceFile && tx.statementId === statement.statementId)
+      .sort((a,b) => a.sourceRow-b.sourceRow);
+    const sourceRow = side === 'last' ? statement.closingSourceRow : statement.openingSourceRow;
+    const row = (sourceRow && rows.find(item => item.sourceRow === sourceRow)) || (side === 'last' ? rows.at(-1) : rows[0]);
+    return row ? [sourceOf(row)] : [];
   }
 
   function coverageContains(ranges, date) { return !!ranges && ranges.some(range => date >= range.start && date <= range.end); }
-  function sourceOf(tx) { return { sourceFile: tx.sourceFile, sourceRow: tx.sourceRow, account: tx.account, date: tx.date, amountCents: tx.amountCents, description: tx.description }; }
+  function sourceOf(tx) { return { sourceFile: tx.sourceFile, sourceRow: tx.sourceRow, account: tx.account, currency: tx.currency, date: tx.date, amountCents: tx.amountCents, description: tx.description }; }
   function unusualItem(tx, rule, reason, sampleSize, priority) {
     return { rule, priority, sampleSize, reason, ...sourceOf(tx) };
   }
@@ -450,7 +504,7 @@
     const rows = [];
     for (const item of result.duplicates) for (const record of item.records) rows.push(['Likely duplicate',item.rule,item.status,'',record.account,record.date,'',item.records.length,record.sourceFile,record.sourceRow,item.reason]);
     for (const item of result.unusual) rows.push(['Unusual',item.rule,'review',item.priority,item.account,item.date,'',item.sampleSize,item.sourceFile,item.sourceRow,item.reason]);
-    for (const item of result.missing) rows.push(['Possibly missing',item.rule,item.status,'',item.account,item.month || `${item.from || ''}${item.to ? ' to '+item.to : ''}`,item.differenceCents == null ? '' : formatCents(item.differenceCents), '',item.sourceFile || '',item.sourceRow || '',item.reason]);
+    for (const item of result.missing) rows.push(['Coverage, balance and transfer review',item.rule,item.status,'',item.account,item.month || `${item.from || ''}${item.to ? ' to '+item.to : ''}`,item.differenceCents == null ? '' : formatCents(item.differenceCents), '',item.sourceFile || '',item.sourceRow || '',item.reason]);
     for (const item of result.transferPairs) for (const record of item.records) rows.push(['Matched transfer review', item.rule, item.status, '', record.account, record.date, formatCents(record.amountCents), item.records.length, record.sourceFile, record.sourceRow, item.reason]);
     return [head,...rows].map(row => row.map(csvCell).join(',')).join('\r\n')+'\r\n';
   }
@@ -462,6 +516,6 @@
       const delimiter = chooseDelimiter(text);
       return parseMatrix(text, delimiter);
     },
-    parseDate, parseMoney, parseFile, analyze, findingsCSV, formatCents
+    parseDate, parseMoney, parseFile, analyze, findingsCSV, formatCents, RULE_DESCRIPTIONS
   });
 });

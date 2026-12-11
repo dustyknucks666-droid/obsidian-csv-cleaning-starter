@@ -50,8 +50,10 @@
       </section>
       <section class="download-row">
         <button id="download" type="button" disabled>Download findings (CSV)</button>
+        <button id="download-report" type="button" disabled>Download review report</button>
         <span id="summary" class="hint"></span>
       </section>
+      <p class="hint">The report contains your client's transactions; save it only where you keep client files.</p>
     </div>
 
     <footer>Review the original bank or card statement before acting on a prompt. No result guarantees import acceptance.</footer>
@@ -62,12 +64,19 @@
     (() => {
       const $ = id => document.getElementById(id);
       const fileInput = $('files'), optionRoot = $('file-options'), analyzeButton = $('analyze');
-      let selectedFiles = [], latestResult = null;
+      let selectedFiles = [], latestResult = null, latestInputs = null;
       const text = (tag, value, className) => { const node = document.createElement(tag); node.textContent = value; if (className) node.className = className; return node; };
+      const PAGE_VERSION = 'Catch-up Check · Beta (catchup-report, based on 26ea8ed6)';
+      const visibleText = value => String(value == null ? '' : value)
+        .replace(/\u0009/g, '⟦TAB⟧').replace(/\r/g, '⟦CR⟧').replace(/\n/g, '⟦LF⟧')
+        .replace(/\u200e/g, '⟦U+200E LEFT-TO-RIGHT MARK⟧').replace(/\u200f/g, '⟦U+200F RIGHT-TO-LEFT MARK⟧')
+        .replace(/\u202a/g, '⟦U+202A LEFT-TO-RIGHT EMBEDDING⟧').replace(/\u202b/g, '⟦U+202B RIGHT-TO-LEFT EMBEDDING⟧')
+        .replace(/\u202c/g, '⟦U+202C POP DIRECTIONAL FORMATTING⟧').replace(/\u202d/g, '⟦U+202D LEFT-TO-RIGHT OVERRIDE⟧')
+        .replace(/\u202e/g, '⟦U+202E RIGHT-TO-LEFT OVERRIDE⟧');
 
       function renderOptions() {
         selectedFiles = Array.from(fileInput.files || []);
-        optionRoot.replaceChildren(); latestResult = null; $('results').hidden = true; $('download').disabled = true;
+        optionRoot.replaceChildren(); latestResult = null; latestInputs = null; $('results').hidden = true; $('download').disabled = true; $('download-report').disabled = true;
         analyzeButton.disabled = selectedFiles.length === 0;
         if (!selectedFiles.length) { $('status').textContent = 'Choose one or more CSV files to begin.'; return; }
         selectedFiles.forEach((file, index) => {
@@ -129,7 +138,7 @@
         if (!result.unusual.length) $('unusual').append(text('li', 'No unusual-transaction prompts under these rules.', 'empty-result'));
         if (!result.missing.length && !result.transferPairs.length) $('missing').append(text('li', 'No coverage, balance, or transfer prompts were generated.', 'empty-result'));
         $('summary').textContent = `${result.transactions.length} rows reviewed across ${result.sourceFiles.length} files. Every item remains for bookkeeper review.`;
-        $('results').hidden = false; $('download').disabled = false;
+        $('results').hidden = false; $('download').disabled = false; $('download-report').disabled = false;
       }
 
       fileInput.addEventListener('change', renderOptions);
@@ -150,6 +159,7 @@
             }
           })));
           latestResult = CatchupCheck.analyze(files);
+          latestInputs = files;
           render(); $('status').textContent = 'Review ready. No file content was sent or saved by this page.';
         } catch (error) {
           $('status').textContent = error && error.message ? error.message : 'The files could not be analyzed. No partial results were produced.';
@@ -161,6 +171,113 @@
         const url = URL.createObjectURL(blob); const anchor = document.createElement('a');
         anchor.href = url; anchor.download = 'catchup-check-findings.csv'; anchor.click();
         URL.revokeObjectURL(url);
+      });
+
+      function appendText(parent, tag, value, className) {
+        const node = document.createElement(tag); node.textContent = visibleText(value);
+        if (className) node.className = className;
+        parent.append(node); return node;
+      }
+
+      async function buildReportDocument() {
+        const doc = document.implementation.createHTMLDocument('Catch-up Check review report');
+        const head = doc.head;
+        const viewport = doc.createElement('meta'); viewport.name = 'viewport'; viewport.content = 'width=device-width, initial-scale=1'; head.append(viewport);
+        const charset = doc.createElement('meta'); charset.setAttribute('charset', 'utf-8'); head.prepend(charset);
+        const policy = doc.createElement('meta'); policy.httpEquiv = 'Content-Security-Policy'; policy.content = "default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; script-src 'none'; connect-src 'none';"; head.append(policy);
+        const style = doc.createElement('style');
+        style.textContent = `:root{font:15px/1.5 Arial, sans-serif;color:#182b26;background:#fff}*{box-sizing:border-box}body{max-width:900px;margin:0 auto;padding:28px}h1,h2,h3{line-height:1.2}h1{font-size:2rem}h2{font-size:1.35rem;border-bottom:1px solid #aab7ae;padding-bottom:.35rem}h3{font-size:1.05rem;margin:.25rem 0}.meta,.muted{color:#40574c}.section{margin:1.4rem 0;break-inside:avoid}.file,.finding{border:1px solid #c5cec5;border-radius:6px;padding:12px;margin:.65rem 0;overflow-wrap:anywhere}.findings{padding-left:1.35rem}.record{margin:.5rem 0;padding:.55rem;background:#f1f4ef;overflow-wrap:anywhere}.reviewed{font-weight:700;margin-top:.75rem}.hash{font-family:monospace;overflow-wrap:anywhere}.disclaimer{background:#f1f4ef;padding:12px}footer{border-top:1px solid #aab7ae;margin-top:2rem;padding-top:1rem;font-weight:700;overflow-wrap:anywhere}@page{size:A4;margin:16mm} @media(max-width:500px){body{padding:16px}h1{font-size:1.65rem}} @media print{body{max-width:none;padding:0;font-size:10.5pt}h1{font-size:20pt}h2{font-size:14pt}.section,.file,.finding{break-inside:avoid}footer{position:static}}`;
+        head.append(style);
+
+        const body = doc.body;
+        appendText(body, 'h1', 'Catch-up Check review report');
+        appendText(body, 'p', `Generated: ${new Date().toLocaleString()}`, 'meta');
+        appendText(body, 'p', `Page version: ${PAGE_VERSION}`, 'meta');
+
+        const filesSection = doc.createElement('section'); filesSection.className = 'section';
+        appendText(filesSection, 'h2', 'Files checked');
+        for (const input of latestInputs || []) {
+          const transactions = latestResult.transactions.filter(tx => tx.sourceFile === input.name);
+          const dates = transactions.map(tx => tx.date).sort();
+          const ranges = [...new Map(transactions.filter(tx => tx.coverage).map(tx => [`${tx.coverage.start}/${tx.coverage.end}`, `${tx.coverage.start} to ${tx.coverage.end}`])).values()].sort();
+          const bytes = input.data instanceof Uint8Array ? input.data : new Uint8Array(input.data);
+          const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+          const hash = Array.from(digest, value => value.toString(16).padStart(2, '0')).join('');
+          const card = doc.createElement('article'); card.className = 'file';
+          appendText(card, 'h3', input.name);
+          appendText(card, 'p', `Rows: ${transactions.length}`);
+          appendText(card, 'p', `First transaction date: ${dates[0] || 'none'}; last transaction date: ${dates.at(-1) || 'none'}`);
+          appendText(card, 'p', `Declared coverage: ${ranges.length ? ranges.join('; ') : 'not declared'}`);
+          appendText(card, 'p', `Raw-byte SHA-256: ${hash}`, 'hash');
+          filesSection.append(card);
+        }
+        body.append(filesSection);
+
+        const findings = [];
+        latestResult.duplicates.forEach(item => findings.push({ category:'Likely duplicate', item }));
+        latestResult.unusual.forEach(item => findings.push({ category:'Unusual transaction', item }));
+        latestResult.missing.forEach(item => findings.push({ category:'Coverage, balance and transfer review', item }));
+        latestResult.transferPairs.forEach(item => findings.push({ category:'Coverage, balance and transfer review', item }));
+        const counts = new Map();
+        findings.forEach(({ item }) => counts.set(item.rule, (counts.get(item.rule) || 0) + 1));
+        const rulesSection = doc.createElement('section'); rulesSection.className = 'section';
+        appendText(rulesSection, 'h2', 'Rules run and finding counts');
+        const rules = doc.createElement('ul');
+        latestResult.rulesRun.slice().sort().forEach(rule => {
+          const description = CatchupCheck.RULE_DESCRIPTIONS[rule] || 'Rule description unavailable.';
+          appendText(rules, 'li', `${rule}: ${description} Findings: ${counts.get(rule) || 0}.`);
+        });
+        rulesSection.append(rules); body.append(rulesSection);
+
+        const findingsSection = doc.createElement('section'); findingsSection.className = 'section';
+        appendText(findingsSection, 'h2', 'Findings for bookkeeper review');
+        if (!findings.length) appendText(findingsSection, 'p', 'No findings were generated by the rules that ran.');
+        const list = doc.createElement('ol'); list.className = 'findings';
+        findings.forEach(({ category, item }) => {
+          const entry = doc.createElement('li'); entry.className = 'finding';
+          appendText(entry, 'h3', category);
+          appendText(entry, 'p', `Rule: ${item.rule} — ${CatchupCheck.RULE_DESCRIPTIONS[item.rule] || 'Rule description unavailable.'}`);
+          appendText(entry, 'p', `Finding: ${item.reason || ''}`);
+          const records = Array.isArray(item.records) ? item.records : (item.sourceFile && item.sourceRow ? [item] : []);
+          if (records.length) {
+            const sources = doc.createElement('ul');
+            records.forEach(record => appendText(sources, 'li', `Source file: ${record.sourceFile}; row: ${record.sourceRow}; date: ${record.date}; description: ${record.description}; amount: ${CatchupCheck.formatCents(record.amountCents)}.`, 'record'));
+            entry.append(sources);
+          } else {
+            const files = item.sourceFiles || (item.sourceFile ? [item.sourceFile] : []);
+            const fileLabel = files.length ? files.join(', ') : 'Source file not available in the finding data.';
+            const period = item.month || (item.from && item.to ? `${item.from} to ${item.to}` : item.date || 'not applicable');
+            appendText(entry, 'p', `Source file: ${fileLabel}; row: none (coverage or balance check has no applicable transaction row); date or period: ${period}; description: none; amount: none.`, 'record');
+          }
+          appendText(entry, 'p', 'reviewed by: ____', 'reviewed');
+          list.append(entry);
+        });
+        findingsSection.append(list); body.append(findingsSection);
+
+        const disclaimer = doc.createElement('section'); disclaimer.className = 'section disclaimer';
+        appendText(disclaimer, 'h2', 'What this report does not show');
+        const limits = doc.createElement('ul');
+        appendText(limits, 'li', 'No finding proves a missing transaction, a duplicate or an error.');
+        appendText(limits, 'li', 'The checks ran only on the files listed in this report.');
+        appendText(limits, 'li', 'No ledger was compared.');
+        disclaimer.append(limits); body.append(disclaimer);
+        appendText(body, 'footer', 'Checked locally by OBSIDIAN Catch-up Check. No file left this computer.');
+        return '<!doctype html>\n' + doc.documentElement.outerHTML;
+      }
+
+      $('download-report').addEventListener('click', async () => {
+        if (!latestResult || !latestInputs) return;
+        const button = $('download-report'); button.disabled = true;
+        try {
+          const report = await buildReportDocument();
+          const blob = new Blob([report], { type:'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob); const anchor = document.createElement('a');
+          anchor.href = url; anchor.download = 'catchup-check-review-report.html'; anchor.click();
+          setTimeout(() => URL.revokeObjectURL(url), 0);
+          $('status').textContent = 'Review report downloaded locally.';
+        } catch (error) {
+          $('status').textContent = error && error.message ? error.message : 'The review report could not be generated.';
+        } finally { button.disabled = false; }
       });
     })();
   </script>

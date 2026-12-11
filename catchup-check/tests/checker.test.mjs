@@ -102,6 +102,13 @@ test('test_findings_csv_neutralizes_formula_like_cells', () => {
   assert.match(output, /'=HYPERLINK/);
 });
 
+test('test_findings_csv_uses_coverage_review_category', () => {
+  const result = Checker.analyze([fixture('declared-month-gap.csv', baseMeta)]);
+  const output = Checker.findingsCSV(result);
+  assert.match(output, /Coverage, balance and transfer review/);
+  assert.doesNotMatch(output, /Possibly missing/);
+});
+
 test('test_date_gap_inside_csv_is_not_itself_a_missing_claim', () => {
   const sparse = {
     name:'sparse-declared-year.csv',
