@@ -118,7 +118,7 @@ try {
   assert.equal(await page.locator('#file-options fieldset').count(), 3);
   assert.equal(await page.locator('#duplicates .review-item').count(), 1);
   assert.equal(await page.locator('#missing .review-item').count(), 5);
-  assert.equal(await page.locator('#unusual .review-item').count(), 21);
+  assert.equal(await page.locator('#unusual .review-item').count(), 8);
   const sampleFindings = await page.locator('#missing').innerText();
   for (const rule of ['declared-coverage-gap','balance-chain-break','unmatched-transfer-candidate']) assert.match(sampleFindings, new RegExp(rule));
   assert.equal((sampleFindings.match(/Matched transfer candidate/g) || []).length, 2);
@@ -130,7 +130,7 @@ try {
   await sampleLink.click();
   const sampleZip = await sampleZipPromise;
   assert.equal(sampleZip.suggestedFilename(), 'catchup-samples.zip');
-  console.log('SAMPLE_BUTTON_OK structuralFindings=6; informationalFirstTime=21; sampleFiles=3; zipDownload=PASS');
+  console.log('SAMPLE_BUTTON_OK structuralFindings=6; informationalFirstTime=8; sampleFiles=3; zipDownload=PASS');
 
   const browserCounts = await page.evaluate(() => ({ storage:window.__catchupStorageWrites, database:window.__catchupDatabaseWrites }));
   assert.deepEqual(browserCounts, { storage:0, database:0 });

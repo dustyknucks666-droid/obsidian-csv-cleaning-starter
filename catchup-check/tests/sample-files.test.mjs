@@ -19,6 +19,16 @@ function loadSamples() {
   }));
 }
 
+test('the samples ZIP holds exactly the three CSV files, byte for byte', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const script = 'import zipfile,sys,hashlib\nz=zipfile.ZipFile(sys.argv[1])\nassert z.testzip() is None\nprint("|".join(n+":"+hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()))';
+  const python = process.env.OBSIDIAN_PYTHON || 'python';
+  const listing = execFileSync(python, ['-c', script, join(samples, 'catchup-samples.zip')], { encoding: 'utf8' }).trim().split('|');
+  const { createHash } = await import('node:crypto');
+  const expected = names.map(name => `${name}:${createHash('sha256').update(readFileSync(join(samples, name))).digest('hex')}`);
+  assert.deepEqual(listing, expected);
+});
+
 test('fictional samples expose the six required structural findings and no extra structural finding', () => {
   const files = loadSamples();
   assert.deepEqual(files.map(file => Checker.parseCSV(file.data).rows.length), [28, 27, 27]);
@@ -46,5 +56,6 @@ test('fictional samples expose the six required structural findings and no extra
   ]);
   assert.ok(result.unusual.every(item => item.rule === 'first-time-in-these-files'));
   assert.ok(result.unusual.length > 0, 'the existing checker labels first-time payees as informational context');
+  assert.ok(result.unusual.length <= 8, `first-time payee notes must stay at 8 or fewer, got ${result.unusual.length}`);
   console.log(`SAMPLE_STRUCTURAL_FINDINGS_OK count=${findingCount}; informationalFirstTime=${result.unusual.length}`);
 });

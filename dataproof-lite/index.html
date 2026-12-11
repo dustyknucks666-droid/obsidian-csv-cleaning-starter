@@ -976,6 +976,44 @@ $("importready").addEventListener("change", () => {
 if (location.hash === "#sample") {
   $("sample").click();
 }
+// OBSIDIAN Catch-up embed hook (same-origin frame only). Inert unless this page is framed.
+// It accepts messages only from this site's own parent window, runs the page's own cleaner,
+// keeps the free row limit, and adds no network call.
+(() => {
+  if (window.parent === window || !location.origin || location.origin === "null") return;
+  const origin = location.origin;
+  const post = (m) => { try { window.parent.postMessage(m, origin); } catch (_) {} };
+  addEventListener("message", async (e) => {
+    if (e.origin !== origin || e.source !== window.parent || !e.data || typeof e.data !== "object") return;
+    const d = e.data;
+    if (d.type !== "obsidian-clean" || !(d.file instanceof File)) return;
+    const reply = (extra) => post({ type: "obsidian-clean-result", id: d.id, ...extra });
+    try {
+      const buffer = new Uint8Array(await d.file.arrayBuffer());
+      if (looksLikeWorkbook(buffer, d.file.name)) {
+        reply({ ok: false, reason: "CSV or TSV only. This looks like an Excel workbook (" + d.file.name + "); export it to CSV first." });
+        return;
+      }
+      const result = cleanTable(decodeBytes(buffer));
+      const summary = summarise(result);
+      if (summary.rowsIn > FREE_ROW_LIMIT) {
+        reply({ ok: false, reason: "This file has " + summary.rowsIn + " rows, over the free limit of " + FREE_ROW_LIMIT + ".", rowsIn: summary.rowsIn });
+        return;
+      }
+      const base = String(d.file.name || "file").replace(/\.[^.]+$/, "");
+      reply({
+        ok: true, filename: "cleaned-" + base + ".csv", csv: toCsv([result.header, ...result.cleaned]),
+        rowsIn: summary.rowsIn, rowsOut: summary.rowsOut,
+        changes: result.changes.map((c) => ({ row: c.row, column: c.column, rule: c.rule, from: c.from, to: c.to })),
+        exceptions: result.exceptions.map((x) => ({ row: x.row, column: x.column, type: x.type, detail: x.detail }))
+      });
+    } catch (error) {
+      reply({ ok: false, reason: "Could not clean this file. " + (error && error.message ? error.message : "") });
+    }
+  });
+  post({ type: "obsidian-ready", tool: "dataproof-lite" });
+})();
+
 </script>
 </body>
 </html>

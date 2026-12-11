@@ -2767,4 +2767,47 @@ window.addEventListener("click",e=>{
   e.stopPropagation();
 },true);
 
+// OBSIDIAN Catch-up embed hook (same-origin frame only). Inert unless this page is framed.
+// It accepts messages only from this site's own parent window, drives the page's normal flow,
+// and answers with the page's own results. It never ticks a review box and adds no network call.
+(()=>{
+  if(window.parent===window||!location.origin||location.origin==="null")return;
+  const origin=location.origin;
+  const post=m=>{try{window.parent.postMessage(m,origin);}catch(_){}};
+  addEventListener("message",async e=>{
+    if(e.origin!==origin||e.source!==window.parent||!e.data||typeof e.data!=="object")return;
+    const d=e.data;
+    if(d.type==="obsidian-cancel"){if(!el("cancelScan").hidden)el("cancelScan").click();return;}
+    if(d.type!=="obsidian-convert"||!(d.file instanceof File))return;
+    const reply=extra=>post({type:"obsidian-convert-result",id:d.id,...extra});
+    try{
+      if(["explicit","DMY","MDY"].includes(d.order))el("order").value=d.order;
+      el("format").value="qbo3";
+      const transfer=new DataTransfer();transfer.items.add(d.file);el("pdf").files=transfer.files;
+      await el("pdf").onchange();
+      if(result&&result.needsYear&&/^\d{4}$/.test(String(d.year||""))){
+        el("year").value=String(d.year);el("year").dispatchEvent(new Event("input"));
+      }
+      const exportable=Boolean(result)&&!el("download").disabled;
+      const info={
+        status:el("status").textContent,
+        pages:pages?pages.length:0,
+        scanned:Boolean(pages&&pages.some(p=>p.ocr)),
+        rows:result?result.rows.length:0,
+        checks:result?{reconciliation:el("reconciliation").textContent,running:el("running").textContent,
+          sections:el("sectionCard").hidden?null:el("sections").textContent}:null,
+        issues:result?[...document.querySelectorAll("#issues li")].map(li=>li.textContent).filter(t=>t&&t!=="None."):[],
+        leftOut:result&&result.leftOut?result.leftOut.length:0,
+        needsYear:Boolean(result&&result.needsYear)
+      };
+      if(!exportable){reply({ok:false,blocked:true,reason:result?el("eligibility").textContent:el("status").textContent,...info});return;}
+      const file=exportFile();
+      reply({ok:true,csv:await file.text(),filename:file.name,...info});
+    }catch(error){
+      reply({ok:false,blocked:true,reason:"Could not process this PDF. "+(error&&error.message?error.message:""),status:el("status").textContent,pages:0,scanned:false,rows:0,checks:null,issues:[],leftOut:0,needsYear:false});
+    }
+  });
+  post({type:"obsidian-ready",tool:"pdf-to-csv"});
+})();
+
 </script></body></html>

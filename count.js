@@ -8,6 +8,8 @@
   var WEBSITE = "fee68022-70a2-4212-952e-d913739ccc63";
   var ENDPOINT = "https://gateway.umami.is/api/send";
   if (location.hostname !== "obsidianventuresystems.tech" || navigator.webdriver) return;
+  // A tool page framed inside OBSIDIAN Catch-up (?embed=1) is not a separate visit: send nothing from the frame.
+  if (window.parent !== window && /(?:^|[?&])embed=1(?:&|$)/.test(location.search)) return;
   try {
     var params = new URLSearchParams(location.search);
     if (params.get("nocount") === "1") localStorage.setItem("obsidian.nocount", "1");
