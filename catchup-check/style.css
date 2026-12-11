@@ -26,6 +26,10 @@ button { border: 1px solid #658875; border-radius: 5px; background: white; paddi
 button.primary { background: #125643; color: white; }
 button:disabled { opacity: .48; cursor: default; }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #ae610c; outline-offset: 2px; }
+.file-title-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; }
+.file-title-row h2 { margin-bottom: .45rem; }
+.sample-notice { border-left: 4px solid #658875; background: #eef2eb; padding: .65rem .8rem; margin: .4rem 0; }
+.sample-download { margin: .35rem 0 .8rem; }
 .file-options { display: grid; gap: .8rem; margin: 1rem 0; }
 .file-card { min-width: 0; border: 1px solid #c8d0c6; border-radius: 7px; padding: 1rem; }
 .file-card legend { max-width: 100%; overflow-wrap: anywhere; padding: 0 .3rem; font-weight: 700; }
