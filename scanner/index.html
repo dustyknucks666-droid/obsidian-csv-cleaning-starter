@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://gateway.umami.is; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data: blob:; connect-src https://gateway.umami.is; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Check a CSV export locally on your device for duplicate records, date errors, whitespace, and formatting risks with zero data uploads. Free in-browser diagnostic.">
   <meta name="theme-color" content="#f5f7f4">
@@ -123,25 +123,27 @@ footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line
 }
   </style>
 <script defer src="/count.js"></script>
+  <link rel="stylesheet" href="/tools-nav.css">
 </head>
 <body>
 <a class="skip-link" href="#scan">Skip to the scanner</a>
 
-<header class="top-nav">
-  <div class="top-nav-inner">
-    <a href="../index.html" class="brand-link">
-      <span style="font-size:1.15rem;">&#9670;</span> OBSIDIAN VENTURE SYSTEMS
-    </a>
-    <nav class="nav-links">
-      <a href="../index.html#services">Services &amp; Pricing</a>
-      <a href="../csv-import-guide.html">CSV Import Guide</a>
-      <a href="../showcase/">Synthetic Proof</a>
-      <a href="../index.html#contact" style="color:var(--accent);font-weight:650;">Contact &rarr;</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>OBSIDIAN</a>
+    <nav class="main-nav" aria-label="Main">
+<a href="/catch-up/">OBSIDIAN Catch-up</a>
+<a href="/pdf-to-csv/">Convert</a>
+<a href="/dataproof-lite/">Clean</a>
+<a href="/catchup-check/" aria-current="page">Check</a>
+<a href="/contact-cleaner/">Contact lists</a>
     </nav>
+    <a class="text-link header-link" href="/trust/">How we handle files</a>
   </div>
 </header>
 
 <main class="page" id="top">
+  <p class="also-catch-up">Also in <a href="/catch-up/">OBSIDIAN Catch-up</a></p>
   <div class="engine-badge">&#9670; Check My CSV &bull; Beta</div>
   <h1>Check My CSV</h1>
   <p class="lede">Diagnose formatting defects, duplicate records, blank required fields, and spreadsheet formula risks before importing into your CRM or database. Free, instant, and runs entirely in your browser.</p>

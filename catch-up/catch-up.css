@@ -1,7 +1,7 @@
 /* OBSIDIAN Catch-up front door. Builds on /homepage.css (same fonts, colours and mint button). */
 .header-link { white-space: nowrap; font-size: .9rem; }
 .cu-hero-band { background: var(--dark-panel); color: #fff; }
-.cu-hero { padding-block: clamp(40px, 7vw, 84px); display: grid; gap: 18px; max-width: 880px; margin-inline: 0; }
+.cu-hero { padding-block: clamp(40px, 7vw, 84px); display: grid; gap: 18px; max-width: 1200px; margin-inline: auto; }
 .cu-hero .eyebrow { color: #7fe0b4; margin: 0; }
 .cu-hero h1 { color: #fff; }
 .cu-lead { font-size: 1.2rem; color: var(--dark-muted); max-width: 62ch; }
@@ -63,7 +63,6 @@
 .cu-engines iframe { width: 1024px; height: 768px; border: 0; }
 
 @media (max-width: 560px) {
-  .header-link { display: none; }
   .cu-hero { padding-block: 32px; }
   .cu-button { width: 100%; }
   .cu-row .cu-button { width: auto; }
