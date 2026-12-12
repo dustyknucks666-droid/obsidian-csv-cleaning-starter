@@ -327,8 +327,25 @@
       [duplicates, unusual, missing].forEach(list => list.append(text('li', 'Nothing was checked.', 'cu-empty')));
       $('summary').textContent = 'No files were checked.';
     }
+    const requestText = missingItemsRequest(result);
+    $('missing-request-section').hidden = !requestText;
+    $('missing-request-message').value = requestText;
+    $('missing-request-status').textContent = '';
     ['download-pack', 'download-report', 'download-findings'].forEach(id => { $(id).disabled = !result; });
     $('results').hidden = false;
+  }
+
+  function missingItemsRequest(result) {
+    if (!result) return '';
+    const lines = result.missing.filter(item => item.account &&
+      (item.rule === 'declared-coverage-gap' || item.rule === 'balance-chain-break')).map(item => {
+      if (item.rule === 'declared-coverage-gap') {
+        return `${item.account}: statements covering ${item.from} to ${item.to} (or a note that the account had no activity then).`;
+      }
+      return `${item.account}: the statement(s) between ${item.from} and ${item.to}. The closing and opening balances differ by ${CatchupCheck.formatCents(Math.abs(item.differenceCents))}.`;
+    });
+    if (!lines.length) return '';
+    return `Hi [client name],\n\nTo finish your catch-up, I still need:\n${lines.join('\n')}\n\nThank you,\n[your name]`;
   }
 
   /* ---------- the review report (same content as Catch-up Check, plus the conversion results) ---------- */
@@ -446,6 +463,8 @@
     for (const item of latest.cleaned) entries.push({ name: 'cleaned/' + uniqueName(used, item.clean.filename), data: item.clean.csv });
     entries.push({ name: 'catchup-check-findings.csv', data: CatchupCheck.findingsCSV(latest.result) });
     entries.push({ name: 'catchup-check-review-report.html', data: await buildReportDocument() });
+    const requestText = missingItemsRequest(latest.result);
+    if (requestText) entries.push({ name: 'missing-items-request.txt', data: requestText });
     return entries;
   }
 
@@ -466,6 +485,14 @@
   $('download-findings').addEventListener('click', () => guarded($('download-findings'), async () => {
     save(new Blob([CatchupCheck.findingsCSV(latest.result)], { type: 'text/csv;charset=utf-8' }), 'catchup-check-findings.csv');
   }, 'Findings downloaded locally.'));
+  $('copy-missing-request').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('missing-request-message').value);
+      $('missing-request-status').textContent = 'Message copied.';
+    } catch (_) {
+      $('missing-request-status').textContent = 'Copy was unavailable in this browser.';
+    }
+  });
 
   /* ---------- wiring ---------- */
   $('files').addEventListener('change', async event => {

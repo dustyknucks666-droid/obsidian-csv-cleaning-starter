@@ -8,6 +8,7 @@
 .cu-privacy { color: var(--dark-muted); max-width: 68ch; border-left: 3px solid #3fbf8a; padding-left: 14px; }
 
 .cu-section { padding-block: 34px 6px; display: grid; gap: 12px; }
+.cu-section[hidden] { display: none !important; }
 .cu-section h2 { font-size: clamp(1.45rem, 2.4vw, 1.9rem); }
 .cu-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .cu-hint { color: var(--muted); font-size: .95rem; max-width: 78ch; }
@@ -25,8 +26,10 @@
 .cu-secondary:hover:not(:disabled) { background: var(--wash); }
 .cu-button:disabled { opacity: .55; cursor: default; }
 .cu-button:focus-visible, .cu-drop input:focus-visible, .cu-field input:focus-visible, .cu-field select:focus-visible,
+.cu-section textarea:focus-visible,
 .cu-inline input:focus-visible, .cu-confirm input:focus-visible, .cu-details summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .cu-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.cu-section textarea { box-sizing: border-box; width: 100%; min-height: 11rem; padding: 12px; border: 1px solid #9fb3aa; border-radius: 8px; font: inherit; line-height: 1.5; resize: vertical; }
 
 .cu-drop { border: 2px dashed #9fb3aa; border-radius: 12px; background: var(--wash); padding: 22px; display: grid; gap: 10px; }
 .cu-drop.over { border-color: var(--green); background: var(--wash-green); }

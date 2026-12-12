@@ -24,6 +24,14 @@ const fakeWorkbook = asFile('notes.xlsx', Buffer.concat([Buffer.from([0x50, 0x4b
 const server = await startServer();
 const { context, profile } = await launch();
 const requests = [], problems = [];
+await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: server.origin });
+await context.addInitScript(() => {
+  const original = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (...args) {
+    window.__storageWrites = (window.__storageWrites || 0) + 1;
+    return original.apply(this, args);
+  };
+});
 context.on('request', r => requests.push({ url: r.url(), method: r.method(), body: r.postData() }));
 const watch = page => {
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
@@ -130,6 +138,8 @@ try {
   assert.ok(await page.locator('#run').isEnabled());
   await runAndWait(page);
   assert.match(await page.locator('#status').innerText(), /Review ready/);
+  assert.equal(await page.locator('#missing-request-section').isHidden(), true,
+    'empty-case fixture findings: ' + await page.locator('#missing').innerText() + '\nrequest: ' + await page.locator('#missing-request-message').inputValue());
   assert.match(await page.locator('#converted').innerText(), /small-statement\.pdf converted[\s\S]*2 transaction\(s\) on 1 page\(s\)[\s\S]*Statement reconciliation: PASS\. Running balances: PASS/);
   const withoutClean = await downloadZip(page, 'no-clean');
   assert.deepEqual(withoutClean.map(e => e[0]), ['converted/small-statement.csv', 'catchup-check-findings.csv', 'catchup-check-review-report.html']);
@@ -151,6 +161,7 @@ try {
   assert.match(await page.locator('#cleaned').innerText(), /a\.csv: cleaned copy made[\s\S]*The original is unchanged/);
   const withClean = await downloadZip(page, 'clean');
   assert.deepEqual(withClean.map(e => e[0]), ['converted/small-statement.csv', 'cleaned/cleaned-a.csv', 'cleaned/cleaned-b.csv', 'catchup-check-findings.csv', 'catchup-check-review-report.html']);
+  assert.ok(!withClean.some(e => e[0] === 'missing-items-request.txt'), 'no request file is added without a gap or break');
   assert.match(withClean[1][1], /^Date,Description,Amount/);
   assert.match(withClean[1][1], new RegExp(CANARY));
   results.zipWithClean = withClean.map(e => e[0]);
@@ -195,7 +206,47 @@ try {
   assert.equal((missingText.match(/Matched transfer candidate/g) || []).length, 2);
   assert.ok(planted.duplicates + (planted.missing) === 6, 'six planted findings: 1 duplicate, 3 coverage/balance/transfer, 2 matched transfers');
   assert.match(await page.locator('#unusual').innerText(), /First time this payee appears/);
+  const expectedGap = 'Maple Street Bakery Chequing: statements covering 2026-09-01 to 2026-09-10 (or a note that the account had no activity then).';
+  const expectedBreak = 'Maple Street Bakery Chequing: the statement(s) between 2026-07-31 and 2026-08-01. The closing and opening balances differ by $60.00.';
+  const requestBox = page.locator('#missing-request-message');
+  assert.equal(await page.locator('#missing-request-section').isVisible(), true);
+  const requestText = await requestBox.inputValue();
+  assert.match(requestText, /^Hi \[client name\],\n\nTo finish your catch-up, I still need:\n/);
+  assert.match(requestText, /\n\nThank you,\n\[your name\]$/);
+  const requestLines = requestText.split('\n').filter(line => line.startsWith('Maple Street Bakery'));
+  assert.equal(requestLines.length, 2, 'request contains exactly the two coverage/balance lines and omits transfer prompts');
+  assert.deepEqual(new Set(requestLines), new Set([expectedGap, expectedBreak]));
+  await page.locator('#copy-missing-request').click();
+  await page.waitForFunction(() => document.querySelector('#missing-request-status').textContent === 'Message copied.');
+  assert.equal((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n'), requestText,
+    'Copy message writes the editable request to the clipboard');
+  const requestZip = await downloadZip(page, 'missing-items-request');
+  const requestEntry = requestZip.find(e => e[0] === 'missing-items-request.txt');
+  assert.ok(requestEntry, 'ZIP includes the missing-items-request.txt file');
+  assert.equal(requestEntry[1], requestText);
   results.samples = `planted findings=${planted.duplicates + planted.missing}; first-time notes=${planted.unusual}`;
+
+  /* ---------- hostile confirmed account text stays inert ---------- */
+  const hostileName = '<img src=x onerror=alert(1)>';
+  const sampleNames = ['sample-chequing.csv', 'sample-savings.csv', 'sample-visa.csv'];
+  const hostileFiles = sampleNames.map(name => {
+    const source = readFileSync(join(here, '..', '..', 'catchup-check', 'samples', name), 'utf8');
+    return asFile(name, source.replaceAll('Maple Street Bakery Chequing', hostileName));
+  });
+  await page.reload();
+  await openCatchUp(page);
+  await page.locator('#files').setInputFiles(hostileFiles);
+  await page.waitForFunction(() => document.querySelectorAll('.cu-file').length === 3);
+  for (const card of await page.locator('.cu-file').all()) await card.locator('select').nth(1).selectOption('negative-outflow');
+  await confirmAll(page);
+  await runAndWait(page);
+  assert.match(await page.locator('#status').innerText(), /Review ready/);
+  const hostileRequest = await page.locator('#missing-request-message').inputValue();
+  assert.ok(hostileRequest.includes(`${hostileName}: statements covering`));
+  assert.ok(hostileRequest.includes(`${hostileName}: the statement(s) between`));
+  assert.equal(await page.locator('#missing-request-section img').count(), 0, 'account names are inserted as text, never HTML');
+  assert.equal(await page.evaluate(() => window.__storageWrites || 0), 0, 'building the request performs no storage writes');
+  results.requestSafety = 'hostile account name remained plain text; 0 storage writes';
 
   for (const [width, name] of [[375, 'catch-up-375.png'], [768, null], [1440, 'catch-up-1440.png']]) {
     await page.setViewportSize({ width, height: width === 375 ? 800 : 900 });
@@ -221,6 +272,7 @@ try {
   assert.deepEqual(outside, [], 'only this site\'s own static files may load');
   assert.ok(requests.every(r => !['POST', 'PUT', 'PATCH'].includes(r.method) && !r.body), 'no request carries a body');
   assert.ok(requests.every(r => !r.url.includes(CANARY) && !decodeURIComponent(r.url).includes(CANARY)), 'no URL carries file text');
+  assert.ok(requests.every(r => !r.url.includes(encodeURIComponent(hostileName)) && !decodeURIComponent(r.url).includes(hostileName)), 'no URL carries the confirmed hostile account name');
   assert.ok(server.log.every(r => r.method === 'GET' && !r.path.includes(CANARY)));
   assert.deepEqual(problems, [], 'no console or page errors');
   results.privacy = `${requests.length} requests, all GET to this site; 0 bodies; 0 canary hits; hosts=${[...hosts].join(',')}`;
