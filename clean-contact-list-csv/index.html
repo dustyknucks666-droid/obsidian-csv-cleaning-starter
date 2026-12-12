@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://gateway.umami.is; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://gateway.umami.is; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Clean a contact list CSV in your browser (no upload) | DataProof Lite</title>
 <meta name="description" content="Clean a contact list CSV or TSV locally in your browser: trim stray spaces, format 10-digit North American phones, fix unambiguous dates, keep ID leading zeros, and flag duplicates without uploading contact data.">
 <meta name="robots" content="index,follow">
@@ -72,9 +72,24 @@ ul.tight li { margin: .25rem 0; }
 @media (max-width: 40rem) { .row { align-items: stretch; } .row > * { width: 100%; } }
 </style>
 <script defer src="/count.js"></script>
+  <link rel="stylesheet" href="/tools-nav.css">
 </head>
 <body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>OBSIDIAN</a>
+    <nav class="main-nav" aria-label="Main">
+<a href="/catch-up/">OBSIDIAN Catch-up</a>
+<a href="/pdf-to-csv/">Convert</a>
+<a href="/dataproof-lite/" aria-current="page">Clean</a>
+<a href="/catchup-check/">Check</a>
+<a href="/contact-cleaner/">Contact lists</a>
+    </nav>
+    <a class="text-link header-link" href="/trust/">How we handle files</a>
+  </div>
+</header>
 <div class="wrap">
+  <p class="also-catch-up">Also in <a href="/catch-up/">OBSIDIAN Catch-up</a></p>
 <header class="hero">
   <p class="badge">Free tool - no account - no upload</p>
   <h1>Clean a contact list CSV in your browser (no upload)</h1>

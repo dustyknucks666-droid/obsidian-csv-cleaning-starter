@@ -2,16 +2,30 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none';">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./style.css">
   <title>Catch-up Check — Local CSV review</title>
+  <link rel="stylesheet" href="/tools-nav.css">
 </head>
 <body>
-  <header class="site-bar">Statement tools <span>Catch-up Check · Beta</span></header>
+  <header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>OBSIDIAN</a>
+    <nav class="main-nav" aria-label="Main">
+<a href="/catch-up/">OBSIDIAN Catch-up</a>
+<a href="/pdf-to-csv/">Convert</a>
+<a href="/dataproof-lite/">Clean</a>
+<a href="/catchup-check/" aria-current="page">Check</a>
+<a href="/contact-cleaner/">Contact lists</a>
+    </nav>
+    <a class="text-link header-link" href="/trust/">How we handle files</a>
+  </div>
+</header>
   <main>
+  <p class="also-catch-up">Also in <a href="/catch-up/">OBSIDIAN Catch-up</a></p>
     <p class="eyebrow">FREE · RUNS IN THIS BROWSER</p>
     <h1>Catch-up Check</h1>
     <p class="lead">A first review of bank and card CSVs before ledger import. Your selected files are read in this browser and are not uploaded or saved by this page.</p>
@@ -22,7 +36,12 @@
     </section>
 
     <section aria-labelledby="file-title">
-      <h2 id="file-title">1. Choose CSV files</h2>
+      <div class="file-title-row">
+        <h2 id="file-title">1. Choose CSV files</h2>
+        <button id="try-samples" type="button">Try it with sample files</button>
+      </div>
+      <p id="sample-notice" class="sample-notice" role="status" hidden>Sample data: made-up accounts, not real statements.</p>
+      <p class="hint sample-download"><a id="download-samples" href="./samples/catchup-samples.zip" download>Download the sample files</a></p>
       <label class="file-label">Bank or card CSVs
         <input id="files" type="file" accept=".csv,text/csv,.tsv,text/tab-separated-values" multiple>
       </label>
@@ -64,6 +83,8 @@
     (() => {
       const $ = id => document.getElementById(id);
       const fileInput = $('files'), optionRoot = $('file-options'), analyzeButton = $('analyze');
+      const sampleButton = $('try-samples'), sampleNotice = $('sample-notice');
+      let sampleLoading = false;
       let selectedFiles = [], latestResult = null, latestInputs = null;
       const text = (tag, value, className) => { const node = document.createElement(tag); node.textContent = value; if (className) node.className = className; return node; };
       const PAGE_VERSION = 'Catch-up Check · Beta';
@@ -141,7 +162,34 @@
         $('results').hidden = false; $('download').disabled = false; $('download-report').disabled = false;
       }
 
-      fileInput.addEventListener('change', renderOptions);
+      fileInput.addEventListener('change', () => {
+        if (!sampleLoading) sampleNotice.hidden = true;
+        renderOptions();
+      });
+      sampleButton.addEventListener('click', async () => {
+        sampleButton.disabled = true;
+        $('status').textContent = 'Loading fictional sample files…';
+        try {
+          const names = ['sample-chequing.csv', 'sample-savings.csv', 'sample-visa.csv'];
+          const files = await Promise.all(names.map(async name => {
+            const response = await fetch(`./samples/${name}`, { credentials:'same-origin' });
+            if (!response.ok) throw new Error(`Sample file “${name}” could not be loaded (HTTP ${response.status}).`);
+            return new File([await response.arrayBuffer()], name, { type:'text/csv' });
+          }));
+          const transfer = new DataTransfer();
+          files.forEach(file => transfer.items.add(file));
+          fileInput.files = transfer.files;
+          sampleLoading = true;
+          fileInput.dispatchEvent(new Event('change', { bubbles:true }));
+          sampleLoading = false;
+          sampleNotice.hidden = false;
+          selectedFiles.forEach((_, index) => { $(`sign-${index}`).value = 'negative-outflow'; });
+          analyzeButton.click();
+        } catch (error) {
+          sampleLoading = false;
+          $('status').textContent = error && error.message ? error.message : 'The sample files could not be loaded.';
+        } finally { sampleButton.disabled = false; }
+      });
       analyzeButton.addEventListener('click', async () => {
         analyzeButton.disabled = true; latestResult = null; $('results').hidden = true;
         $('status').textContent = 'Reading files locally…';

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://gateway.umami.is; worker-src 'self'; frame-src 'self' about:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://gateway.umami.is; worker-src 'self'; frame-src 'self' about:; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
 <title>Free PDF Bank Statement to CSV (Beta) &mdash; QuickBooks &amp; Xero</title><style>
 :root{color-scheme:light;font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:#1b302c;background:#f3f3ed}*{box-sizing:border-box}body{margin:0}main,header{max-width:74rem;margin:auto;padding:1.3rem clamp(1rem,4vw,3rem)}header{border-bottom:1px solid #b4c1b7;font-weight:650;color:#30594c}
@@ -8,7 +8,21 @@ h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.1}h1{font-size:cla
 section{background:#fffcf6;border:1px solid #c8d0c6;border-radius:10px;padding:clamp(1rem,3vw,1.6rem);margin:1rem 0}.controls{display:flex;flex-wrap:wrap;gap:1rem;align-items:end}label{font-weight:600}input,select,button{font:inherit}input[type=file],select{max-width:100%;display:block;margin-top:.4rem}button,select,input::file-selector-button{border:1px solid #658875;background:white;border-radius:5px;padding:.55rem .8rem;color:#214437}button{cursor:pointer}button.primary{color:white;background:#125643}button:disabled{opacity:.48;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ae610c}.hint{font-size:.92rem;color:#465d51}#status{font-weight:600}
 .cards{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}.cards div{padding:.85rem;background:#eef2eb;border-radius:5px}.cards strong{display:block;font-size:1.12rem}.warn{color:#8c360f} .scroll{overflow:auto;max-height:30rem}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #d7ded3;padding:.5rem .65rem}th{background:#ecf0e8;position:sticky;top:0}td.num{font-variant-numeric:tabular-nums;white-space:nowrap}#issues li{overflow-wrap:anywhere;margin:.4rem 0}.check{display:block;margin:.75rem 0;font-weight:500}iframe{width:100%;height:42rem;border:1px solid #c1cbbd;border-radius:7px}[hidden]{display:none!important}
 .ocr-low{background:#fff1c3;color:#553800}.ocr-low small,.step-error small{display:block;font-weight:600}.step-error{background:#ffdbd4;color:#772219}#leftout{margin-top:.8rem;border-top:1px solid #d7ded3;padding-top:.65rem}#leftout summary{cursor:pointer;font-weight:600;color:#214437}#leftoutlist li{overflow-wrap:anywhere;margin:.35rem 0;font-size:.92rem;color:#40554d}</style><script defer src="/count.js"></script>
-</head><body><header>Statement tools</header><main>
+  <link rel="stylesheet" href="/tools-nav.css">
+</head><body><header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>OBSIDIAN</a>
+    <nav class="main-nav" aria-label="Main">
+<a href="/catch-up/">OBSIDIAN Catch-up</a>
+<a href="/pdf-to-csv/" aria-current="page">Convert</a>
+<a href="/dataproof-lite/">Clean</a>
+<a href="/catchup-check/">Check</a>
+<a href="/contact-cleaner/">Contact lists</a>
+    </nav>
+    <a class="text-link header-link" href="/trust/">How we handle files</a>
+  </div>
+</header><main>
+  <p class="also-catch-up">Also in <a href="/catch-up/">OBSIDIAN Catch-up</a></p>
 <h1>Free PDF Bank Statement to CSV (Beta)</h1><p class="lead">Beta. Runs entirely in your browser; your statement is never uploaded. The page counts visits anonymously, with no cookies, and never sends anything from your statement. Tested on sample statements; always compare the result with your real statement before importing.</p>
 <section aria-label="Statement settings"><div class="controls"><label>Statement PDF<input id="pdf" type="file" accept=".pdf,application/pdf"></label>
 <label>Numeric dates in the PDF<select id="order"><option value="explicit">Require year-first or named month</option><option value="DMY">Day / month / year</option><option value="MDY">Month / day / year</option></select></label><label id="yearWrap" hidden>Statement year<input id="year" type="text" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="YYYY" size="6"></label></div>
@@ -2766,5 +2780,48 @@ window.addEventListener("click",e=>{
   }
   e.stopPropagation();
 },true);
+
+// OBSIDIAN Catch-up embed hook (same-origin frame only). Inert unless this page is framed.
+// It accepts messages only from this site's own parent window, drives the page's normal flow,
+// and answers with the page's own results. It never ticks a review box and adds no network call.
+(()=>{
+  if(window.parent===window||!location.origin||location.origin==="null")return;
+  const origin=location.origin;
+  const post=m=>{try{window.parent.postMessage(m,origin);}catch(_){}};
+  addEventListener("message",async e=>{
+    if(e.origin!==origin||e.source!==window.parent||!e.data||typeof e.data!=="object")return;
+    const d=e.data;
+    if(d.type==="obsidian-cancel"){if(!el("cancelScan").hidden)el("cancelScan").click();return;}
+    if(d.type!=="obsidian-convert"||!(d.file instanceof File))return;
+    const reply=extra=>post({type:"obsidian-convert-result",id:d.id,...extra});
+    try{
+      if(["explicit","DMY","MDY"].includes(d.order))el("order").value=d.order;
+      el("format").value="qbo3";
+      const transfer=new DataTransfer();transfer.items.add(d.file);el("pdf").files=transfer.files;
+      await el("pdf").onchange();
+      if(result&&result.needsYear&&/^\d{4}$/.test(String(d.year||""))){
+        el("year").value=String(d.year);el("year").dispatchEvent(new Event("input"));
+      }
+      const exportable=Boolean(result)&&!el("download").disabled;
+      const info={
+        status:el("status").textContent,
+        pages:pages?pages.length:0,
+        scanned:Boolean(pages&&pages.some(p=>p.ocr)),
+        rows:result?result.rows.length:0,
+        checks:result?{reconciliation:el("reconciliation").textContent,running:el("running").textContent,
+          sections:el("sectionCard").hidden?null:el("sections").textContent}:null,
+        issues:result?[...document.querySelectorAll("#issues li")].map(li=>li.textContent).filter(t=>t&&t!=="None."):[],
+        leftOut:result&&result.leftOut?result.leftOut.length:0,
+        needsYear:Boolean(result&&result.needsYear)
+      };
+      if(!exportable){reply({ok:false,blocked:true,reason:result?el("eligibility").textContent:el("status").textContent,...info});return;}
+      const file=exportFile();
+      reply({ok:true,csv:await file.text(),filename:file.name,...info});
+    }catch(error){
+      reply({ok:false,blocked:true,reason:"Could not process this PDF. "+(error&&error.message?error.message:""),status:el("status").textContent,pages:0,scanned:false,rows:0,checks:null,issues:[],leftOut:0,needsYear:false});
+    }
+  });
+  post({type:"obsidian-ready",tool:"pdf-to-csv"});
+})();
 
 </script></body></html>

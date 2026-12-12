@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://gateway.umami.is; frame-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>OBSIDIAN Catch-up: convert, clean and check old statements | OBSIDIAN Venture Systems</title>
+  <meta name="description" content="Drop in old PDF statements and bank or card CSVs. Convert, clean and check them on your own computer, then take away the files and one review report.">
+  <link rel="canonical" href="https://obsidianventuresystems.tech/catch-up/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;polygon points='50,10 90,50 50,90 10,50' fill='%2317694F'/&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="/homepage.css">
+  <link rel="stylesheet" href="./catch-up.css">
+  <link rel="stylesheet" href="/tools-nav.css">
+  <script defer src="/count.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="OBSIDIAN Venture Systems home"><span class="brand-mark" aria-hidden="true"></span>OBSIDIAN</a>
+      <nav class="main-nav" aria-label="Main">
+        <a href="/catch-up/" aria-current="page">OBSIDIAN Catch-up</a>
+        <a href="/pdf-to-csv/">Convert</a>
+        <a href="/dataproof-lite/">Clean</a>
+        <a href="/catchup-check/">Check</a>
+        <a href="/contact-cleaner/">Contact lists</a>
+      </nav>
+      <a class="text-link header-link" href="/trust/">How we handle files</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <div class="cu-hero-band">
+      <section class="wrap cu-hero" aria-labelledby="cu-title">
+        <p class="eyebrow">Catch-up bookkeeping</p>
+        <h1 id="cu-title">OBSIDIAN Catch-up</h1>
+        <p class="cu-lead">Drop in old PDF statements and bank or card CSVs. Convert, clean and check them in one place, on your own computer. You take away the files and one review report.</p>
+        <p class="cu-privacy" id="privacy-line">Your files stay on this computer. The live site uses cookie-free analytics that never sends file names or contents. <a href="/trust/">How we handle your files</a></p>
+      </section>
+    </div>
+
+    <section class="wrap cu-section" aria-labelledby="step-drop">
+      <div class="cu-row">
+        <h2 id="step-drop">1. Drop anything</h2>
+        <button id="try-samples" class="cu-button cu-secondary" type="button">Try it with sample files</button>
+      </div>
+      <p id="sample-notice" class="cu-notice" role="status" hidden>Sample data: made-up accounts, not real statements.</p>
+      <div id="drop" class="cu-drop">
+        <label for="files" class="cu-drop-label">Choose PDF statements and CSV files</label>
+        <input id="files" type="file" multiple accept=".pdf,application/pdf,.csv,text/csv,.tsv,text/tab-separated-values,.txt">
+        <p class="cu-hint">You can also drop files here. Files are sorted by what they contain, not by their name.</p>
+      </div>
+      <p class="cu-hint" id="pdf-note">PDF statements: deposit accounts only for now (not credit-card PDFs).</p>
+      <p class="cu-hint" id="limits">Per-file limits: PDF 15 MiB and 100 pages, with scanned-page reading on up to 10 pages. Cleaned copies: up to 200 rows per file.</p>
+      <p class="cu-total" id="total" role="status" aria-live="polite">No files chosen yet. Total 0 files, 0.0 MiB.</p>
+      <div id="file-list" class="cu-files" aria-live="polite"></div>
+    </section>
+
+    <section class="wrap cu-section" aria-labelledby="step-run">
+      <h2 id="step-run">2. Convert, clean and check</h2>
+      <p class="cu-hint">PDFs are converted one at a time. A statement whose printed balances do not check stays out of the results and tells you why. Originals are never changed.</p>
+      <label class="cu-inline"><input id="clean-on" type="checkbox"> Also make cleaned copies of my CSV files (you see every change; the originals stay as they are)</label>
+      <div class="cu-actions">
+        <button id="run" class="cu-button cu-primary" type="button" disabled>Convert, clean and check</button>
+        <button id="cancel" class="cu-button cu-secondary" type="button" hidden>Cancel</button>
+      </div>
+      <p id="status" class="cu-status" role="status" aria-live="polite">Choose files to begin.</p>
+      <div id="engines" class="cu-engines" aria-hidden="true"></div>
+    </section>
+
+    <div id="results" hidden>
+      <section class="wrap cu-section" aria-labelledby="res-convert">
+        <h2 id="res-convert">Converted statements</h2>
+        <ul id="converted" class="cu-list"></ul>
+      </section>
+      <section class="wrap cu-section" id="clean-section" aria-labelledby="res-clean" hidden>
+        <h2 id="res-clean">Cleaned copies</h2>
+        <ul id="cleaned" class="cu-list"></ul>
+      </section>
+      <section class="wrap cu-section" aria-labelledby="res-duplicates">
+        <h2 id="res-duplicates">Likely duplicates</h2>
+        <p class="cu-hint">Rows with matching fields are candidates only. Nothing is removed or merged.</p>
+        <ul id="duplicates" class="cu-list"></ul>
+      </section>
+      <section class="wrap cu-section" aria-labelledby="res-unusual">
+        <h2 id="res-unusual">Unusual transactions</h2>
+        <p class="cu-hint">Each prompt names its rule and the amount of selected history available.</p>
+        <ul id="unusual" class="cu-list"></ul>
+      </section>
+      <section class="wrap cu-section" aria-labelledby="res-missing">
+        <h2 id="res-missing">Coverage, balance and transfer review</h2>
+        <p class="cu-hint">Coverage and balance prompts are check requests. A gap can also mean no activity or an incomplete export.</p>
+        <ul id="missing" class="cu-list"></ul>
+      </section>
+      <section id="missing-request-section" class="wrap cu-section" aria-labelledby="missing-request-title" hidden>
+        <h2 id="missing-request-title">Ask the client for what's missing</h2>
+        <label class="cu-label" for="missing-request-message">Editable client message</label>
+        <textarea id="missing-request-message" rows="8" spellcheck="false"></textarea>
+        <button id="copy-missing-request" class="cu-button cu-secondary" type="button">Copy message</button>
+        <p id="missing-request-status" class="cu-hint" role="status" aria-live="polite"></p>
+      </section>
+      <section class="wrap cu-section" aria-labelledby="step-download">
+        <h2 id="step-download">3. One download</h2>
+        <div class="cu-actions">
+          <button id="download-pack" class="cu-button cu-primary" type="button" disabled>Download everything (ZIP)</button>
+          <button id="download-report" class="cu-button cu-secondary" type="button" disabled>Download review report</button>
+          <button id="download-findings" class="cu-button cu-secondary" type="button" disabled>Download findings (CSV)</button>
+        </div>
+        <p id="summary" class="cu-hint"></p>
+        <p class="cu-hint">The ZIP and the report contain your client's transactions; save them only where you keep client files. We don't guarantee a QuickBooks or Xero import will succeed.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <p class="footer-brand">OBSIDIAN Venture Systems</p>
+        <p>Review the original bank or card statement before acting on a prompt.</p>
+      </div>
+      <div class="footer-links">
+        <a class="text-link" href="/trust/">How we handle your files and data</a>
+        <a class="text-link" href="/">Home</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/catchup-check/checker.js"></script>
+  <script src="./zip.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

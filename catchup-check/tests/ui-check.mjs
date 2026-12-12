@@ -10,14 +10,21 @@ const app = resolve(here, '..');
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const fixture = name => join(here, 'fixtures', name);
-const contentTypes = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8' };
+const contentTypes = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.csv':'text/csv; charset=utf-8', '.zip':'application/zip' };
 const routes = new Map([
-  ['/','index.html'], ['/index.html','index.html'], ['/checker.js','checker.js'], ['/style.css','style.css']
+  ['/','index.html'], ['/index.html','index.html'], ['/checker.js','checker.js'], ['/style.css','style.css'],
+  ['/samples/sample-chequing.csv','samples/sample-chequing.csv'],
+  ['/samples/sample-savings.csv','samples/sample-savings.csv'],
+  ['/samples/sample-visa.csv','samples/sample-visa.csv'],
+  ['/samples/catchup-samples.zip','samples/catchup-samples.zip']
 ]);
 let requestCount = 0;
+const servedPaths = [];
 const server = createServer((request, response) => {
   requestCount += 1;
-  const file = routes.get(new URL(request.url, 'http://127.0.0.1').pathname);
+  const pathname = new URL(request.url, 'http://127.0.0.1').pathname;
+  servedPaths.push(pathname);
+  const file = routes.get(pathname);
   if (request.method !== 'GET' || !file) { response.writeHead(404); response.end(); return; }
   const path = join(app, file);
   response.writeHead(200, {
@@ -105,12 +112,36 @@ try {
   assert.doesNotMatch(missingList, /equal-opposite-transfer[^\n]*Possibly missing/i);
   await page.screenshot({ path:join(here, 'artifacts', 'transfer-review.png'), fullPage:true });
 
+  await page.locator('#try-samples').click();
+  await page.waitForFunction(() => document.querySelector('#status')?.textContent.includes('Review ready'));
+  assert.equal(await page.locator('#sample-notice').innerText(), 'Sample data: made-up accounts, not real statements.');
+  assert.equal(await page.locator('#file-options fieldset').count(), 3);
+  assert.equal(await page.locator('#duplicates .review-item').count(), 1);
+  assert.equal(await page.locator('#missing .review-item').count(), 5);
+  assert.equal(await page.locator('#unusual .review-item').count(), 8);
+  const sampleFindings = await page.locator('#missing').innerText();
+  for (const rule of ['declared-coverage-gap','balance-chain-break','unmatched-transfer-candidate']) assert.match(sampleFindings, new RegExp(rule));
+  assert.equal((sampleFindings.match(/Matched transfer candidate/g) || []).length, 2);
+  assert.match(sampleFindings, /Maple Street Bakery Savings/);
+  assert.match(sampleFindings, /Maple Street Bakery Visa/);
+  const sampleLink = page.locator('#download-samples');
+  assert.equal(await sampleLink.getAttribute('href'), './samples/catchup-samples.zip');
+  const sampleZipPromise = page.waitForEvent('download');
+  await sampleLink.click();
+  const sampleZip = await sampleZipPromise;
+  assert.equal(sampleZip.suggestedFilename(), 'catchup-samples.zip');
+  console.log('SAMPLE_BUTTON_OK structuralFindings=6; informationalFirstTime=8; sampleFiles=3; zipDownload=PASS');
+
   const browserCounts = await page.evaluate(() => ({ storage:window.__catchupStorageWrites, database:window.__catchupDatabaseWrites }));
   assert.deepEqual(browserCounts, { storage:0, database:0 });
-  assert.deepEqual(postLoadRequests, [], 'analysis and download must make zero post-load network requests');
+  const postLoadPaths = postLoadRequests.map(url => new URL(url).pathname).sort();
+  assert.deepEqual(postLoadPaths, [
+    '/samples/sample-chequing.csv', '/samples/sample-savings.csv', '/samples/sample-visa.csv'
+  ], 'only the three fictional CSVs may be fetched for sample analysis');
+  assert.ok(servedPaths.includes('/samples/catchup-samples.zip'), 'the download link must retrieve the ZIP from this same site');
   assert.deepEqual(pageErrors, [], 'the page must not raise browser errors');
   assert.ok(requestCount >= 3, 'the local server should have served the page, stylesheet, and checker');
-  console.log(`PLAYWRIGHT_UI_PRIVACY_OK localInitialRequests=${requestCount}; postLoadRequests=${postLoadRequests.length}; storageWrites=${browserCounts.storage}; indexedDbWrites=${browserCounts.database}; downloadedCsvRows=${downloadedCsv.trim().split(/\r?\n/).length - 1}; screenshots=2`);
+  console.log(`PLAYWRIGHT_UI_PRIVACY_OK localRequests=${requestCount}; sampleRequests=${postLoadRequests.length}; storageWrites=${browserCounts.storage}; indexedDbWrites=${browserCounts.database}; downloadedCsvRows=${downloadedCsv.trim().split(/\r?\n/).length - 1}; screenshots=2`);
   await context.close();
 } finally {
   if (browser) await browser.close();

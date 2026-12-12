@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://gateway.umami.is; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://gateway.umami.is; worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Clean messy CSV online - free in-browser CSV cleaner | DataProof Lite</title>
 <meta name="description" content="Clean a messy CSV or TSV in your browser: trim spaces, fix unambiguous dates to YYYY-MM-DD, flag duplicate rows and unsafe formula cells, keep leading zeros. Your file is never uploaded.">
 <meta name="robots" content="index,follow">
@@ -71,9 +71,24 @@ ul.tight li { margin: .25rem 0; }
 @media (max-width: 40rem) { .row { align-items: stretch; } .row > * { width: 100%; } }
 </style>
 <script defer src="/count.js"></script>
+  <link rel="stylesheet" href="/tools-nav.css">
 </head>
 <body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>OBSIDIAN</a>
+    <nav class="main-nav" aria-label="Main">
+<a href="/catch-up/">OBSIDIAN Catch-up</a>
+<a href="/pdf-to-csv/">Convert</a>
+<a href="/dataproof-lite/" aria-current="page">Clean</a>
+<a href="/catchup-check/">Check</a>
+<a href="/contact-cleaner/">Contact lists</a>
+    </nav>
+    <a class="text-link header-link" href="/trust/">How we handle files</a>
+  </div>
+</header>
 <div class="wrap">
+  <p class="also-catch-up">Also in <a href="/catch-up/">OBSIDIAN Catch-up</a></p>
 <header class="hero">
   <p class="badge">Free tool - no account - no upload</p>
   <h1>Clean a messy CSV in your browser</h1>
@@ -976,6 +991,44 @@ $("importready").addEventListener("change", () => {
 if (location.hash === "#sample") {
   $("sample").click();
 }
+// OBSIDIAN Catch-up embed hook (same-origin frame only). Inert unless this page is framed.
+// It accepts messages only from this site's own parent window, runs the page's own cleaner,
+// keeps the free row limit, and adds no network call.
+(() => {
+  if (window.parent === window || !location.origin || location.origin === "null") return;
+  const origin = location.origin;
+  const post = (m) => { try { window.parent.postMessage(m, origin); } catch (_) {} };
+  addEventListener("message", async (e) => {
+    if (e.origin !== origin || e.source !== window.parent || !e.data || typeof e.data !== "object") return;
+    const d = e.data;
+    if (d.type !== "obsidian-clean" || !(d.file instanceof File)) return;
+    const reply = (extra) => post({ type: "obsidian-clean-result", id: d.id, ...extra });
+    try {
+      const buffer = new Uint8Array(await d.file.arrayBuffer());
+      if (looksLikeWorkbook(buffer, d.file.name)) {
+        reply({ ok: false, reason: "CSV or TSV only. This looks like an Excel workbook (" + d.file.name + "); export it to CSV first." });
+        return;
+      }
+      const result = cleanTable(decodeBytes(buffer));
+      const summary = summarise(result);
+      if (summary.rowsIn > FREE_ROW_LIMIT) {
+        reply({ ok: false, reason: "This file has " + summary.rowsIn + " rows, over the free limit of " + FREE_ROW_LIMIT + ".", rowsIn: summary.rowsIn });
+        return;
+      }
+      const base = String(d.file.name || "file").replace(/\.[^.]+$/, "");
+      reply({
+        ok: true, filename: "cleaned-" + base + ".csv", csv: toCsv([result.header, ...result.cleaned]),
+        rowsIn: summary.rowsIn, rowsOut: summary.rowsOut,
+        changes: result.changes.map((c) => ({ row: c.row, column: c.column, rule: c.rule, from: c.from, to: c.to })),
+        exceptions: result.exceptions.map((x) => ({ row: x.row, column: x.column, type: x.type, detail: x.detail }))
+      });
+    } catch (error) {
+      reply({ ok: false, reason: "Could not clean this file. " + (error && error.message ? error.message : "") });
+    }
+  });
+  post({ type: "obsidian-ready", tool: "dataproof-lite" });
+})();
+
 </script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 """Check the live sitemap, checkout links, offer claims, and Lite CSV download."""
 import csv
+import argparse
 from html.parser import HTMLParser
 import os
 from pathlib import Path
@@ -54,12 +55,14 @@ class AnchorParser(HTMLParser):
             self.hrefs.append(attributes["href"])
 
 
-def fetch(url, nonce):
+def fetch(url, nonce, base_url=ORIGIN):
     parts = urlsplit(url)
-    if parts.scheme != "https" or parts.netloc != urlsplit(ORIGIN).netloc:
+    original = urlsplit(ORIGIN)
+    base = urlsplit(base_url)
+    if (parts.scheme, parts.netloc) not in {(original.scheme, original.netloc), (base.scheme, base.netloc)}:
         raise ValueError(f"Unexpected sitemap URL: {url}")
     query = parts.query + ("&" if parts.query else "") + urlencode({"cb": nonce})
-    target = urlunsplit((parts.scheme, parts.netloc, parts.path or "/", query, ""))
+    target = urlunsplit((base.scheme, base.netloc, parts.path or "/", query, ""))
     request = Request(target, headers={
         "User-Agent": "Mozilla/5.0 (SiteLiveCheck/1.0)",
         "Cache-Control": "no-cache, no-store, max-age=0",
@@ -89,12 +92,12 @@ def claim_violations(html):
     return violations
 
 
-def check_site(expected_count, nonce):
-    sitemap = fetch(f"{ORIGIN}/sitemap.xml", nonce)
+def check_site(expected_count, nonce, base_url=ORIGIN):
+    sitemap = fetch(f"{base_url.rstrip('/')}/sitemap.xml", nonce, base_url)
     locations = [node.text.strip() for node in ET.fromstring(sitemap).findall(".//{*}loc") if node.text and node.text.strip()]
     if not locations:
         raise ValueError("Sitemap has no URLs")
-    pages = {url: fetch(url, nonce) for url in locations}
+    pages = {url: fetch(url, nonce, base_url) for url in locations}
     print(f"PASS sitemap: {len(pages)}/{len(locations)} HTTP 200", flush=True)
 
     home = next((body for url, body in pages.items() if urlsplit(url).path in ("", "/")), None)
@@ -120,15 +123,15 @@ def check_site(expected_count, nonce):
     print(f"PASS claims: {len(pages)} pages", flush=True)
 
 
-def check_lite(nonce):
-    chrome = shutil.which("google-chrome") or shutil.which("chromium")
+def check_lite(nonce, base_url=ORIGIN):
+    chrome = os.environ.get("STATEMENT_BROWSER") or shutil.which("google-chrome") or shutil.which("chromium")
     if not chrome:
         raise RuntimeError("Chrome or Chromium is not available")
     with tempfile.TemporaryDirectory() as directory:
         fixture = Path(directory) / "input.csv"
         download = Path(directory) / "download.csv"
         fixture.write_text("ID,Description,Amount\n1,=1+1,+12.30\n", encoding="utf-8")
-        env = dict(os.environ, CHROME_PATH=chrome, CHECK_URL=f"{ORIGIN}/dataproof-lite/?release={nonce}",
+        env = dict(os.environ, CHROME_PATH=chrome, CHECK_URL=f"{base_url.rstrip('/')}/dataproof-lite/?release={nonce}",
                    FIXTURE=str(fixture), DOWNLOAD=str(download))
         subprocess.run(["node", "-e", BROWSER_CHECK], env=env, check=True, timeout=120)
         with download.open(encoding="utf-8-sig", newline="") as stream:
@@ -139,11 +142,15 @@ def check_lite(nonce):
     print("PASS Lite download: formula guarded and signed amount preserved", flush=True)
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base-url", default=ORIGIN, help="Use a local static server for offline verification")
+    args = parser.parse_args(argv)
     expected_count = int(os.environ.get("EXPECTED_STRIPE_COUNT", "4"))
     nonce = uuid4().hex[:12]
-    check_site(expected_count, nonce)
-    check_lite(nonce)
+    check_site(expected_count, nonce, args.base_url)
+    check_lite(nonce, args.base_url)
+    print("SITE_CHECK_OK", flush=True)
 
 
 if __name__ == "__main__":
