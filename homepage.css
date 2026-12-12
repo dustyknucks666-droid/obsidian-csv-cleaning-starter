@@ -537,4 +537,9 @@ h3 { font-size: 1.25rem; letter-spacing: -.015em; }
     color: #12553f !important;
   }
 }
-
+.steps-action { margin-top: 24px; }
+.tools-other { margin-top: 20px; color: var(--muted); max-width: 78ch; }
+.tools-other a { font-weight: 650; }
+@media (min-width: 761px) {
+  .service-rates .rate-card:last-of-type { grid-column: 1 / -1; }
+}
